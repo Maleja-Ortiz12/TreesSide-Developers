@@ -173,6 +173,37 @@ for (const [slug, expected] of Object.entries(BACKUP_PLANS)) {
   });
 }
 
+// service-pages-seo S2-S5: commercial sections, FAQ with mirrored FAQPage, related services, quote CTA and own metadata.
+const SEO_PAGES = {
+  restaurantes: ['sitios-web', 'reservas-y-citas', 'sistemas-de-gestion'],
+  ecommerce: ['marketplaces', 'sitios-web', 'logistica'],
+  'sistemas-de-gestion': ['automatizacion', 'datos-y-analitica', 'logistica'],
+};
+const plain = html => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/\s+/g, ' ').trim();
+test('service SEO pages explain the service, answer FAQs, link related services and invite a quote', async () => {
+  const titles = new Set(), descriptions = new Set();
+  for (const [slug, related] of Object.entries(SEO_PAGES)) {
+    const { status, html } = await get(`/servicios/${slug}`);
+    assert.equal(status, 200);
+    const title = html.match(/<title>([^<]*)<\/title>/)?.[1], description = html.match(/<meta name="description" content="([^"]*)"/)?.[1];
+    assert.match(title, /\| TreesSet Developers$/, `${slug} title`);
+    titles.add(title); descriptions.add(description);
+    assert.ok(html.includes(`rel="canonical" href="${site}/servicios/${slug}"`), `${slug} canonical on treesset.com`);
+    const body = bodyOf(html);
+    for (const id of ['audiencia-title', 'problemas-title', 'alcance-title', 'process-title', 'preguntas-servicio-title', 'relacionados-title']) assert.ok(body.includes(`id="${id}"`), `${slug} #${id}`);
+    const questions = [...body.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>/g)].map(match => plain(match[1]));
+    assert.ok(questions.length >= 4, `${slug} questions`);
+    const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(match => JSON.parse(match[1])).filter(data => data['@type'] === 'FAQPage');
+    assert.equal(faq.length, 1, `${slug} one FAQPage`);
+    assert.deepEqual(faq[0].mainEntity.map(entry => entry.name), questions);
+    for (const entry of faq[0].mainEntity) assert.ok(plain(body).includes(entry.acceptedAnswer.text), `${slug} answer visible: ${entry.name}`);
+    for (const other of related) assert.ok(body.includes(`href="/servicios/${other}"`), `${slug} links ${other}`);
+    assert.match(body, new RegExp(`<a\\b[^>]*href="/contacto\\?servicio=${slug}"[^>]*>[^<]*[Cc]otiza`), `${slug} quote CTA`);
+  }
+  assert.equal(titles.size, 3, 'unique titles');
+  assert.equal(descriptions.size, 3, 'unique descriptions');
+});
+
 test('/servicios lists every category and keeps its services', async () => {
   const { html } = await get('/servicios');
   const section = html.match(/<section[^>]*id="categorias"[\s\S]*?<\/section>/)?.[0] ?? '';

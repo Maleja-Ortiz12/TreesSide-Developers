@@ -12,6 +12,7 @@ import { ProjectImage } from '@/components/ProjectImage';
 import { HomeClosing } from '@/components/home/HomeClosing';
 import { CUSTOM_LAYOUTS } from '@/components/services/layouts';
 import { PlansLink } from '@/components/services/PlansLink';
+import { ServiceExtras } from '@/components/services/ServiceExtras';
 import styles from './category.module.css';
 
 type Props = { params: Promise<{ categoria: string }> };
@@ -141,6 +142,8 @@ export default async function ServiceCategoryPage({ params }: Props) {
               ))}
             </ol>
           </section>
+
+          <ServiceExtras category={category} />
 
           <section aria-labelledby="cta-title" className={styles.cta}>
             <MessageCircle size={40} strokeWidth={1.5} aria-hidden="true" />

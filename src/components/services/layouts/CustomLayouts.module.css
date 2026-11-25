@@ -49,6 +49,9 @@
 .reference { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #5ff4c430; }
 .reference h2 { text-align: left; }
 .reference p { margin-bottom: 1.3rem; }
+.delivered { display: grid; gap: .45rem; margin: -.6rem 0 1.2rem; padding-left: 1.2rem; color: #c8dbd2; line-height: 1.5; }
+.delivered li::marker { color: var(--mint); }
+.root .illustrative { font-size: .85rem; font-style: italic; color: #a9c7bb; }
 .referenceImage { position: relative; aspect-ratio: 16/10; overflow: hidden; border-radius: 14px; border: 1px solid #5ff4c470; }
 .projectLink { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; color: var(--mint); font-size: .9rem; }
 .gameHero { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 1rem; min-height: 400px; padding-top: 1rem; }

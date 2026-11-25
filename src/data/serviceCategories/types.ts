@@ -2,6 +2,9 @@ import type { LucideIcon } from 'lucide-react';
 
 export type IconItem = { icon: LucideIcon; title: string; text: string };
 
+export type TextItem = { title: string; text: string };
+export type FaqItem = { question: string; answer: string };
+
 export type ServicePlan = {
   name: string;
   /** Short label above the name, e.g. "Plan 1". */
@@ -45,4 +48,13 @@ export type ServiceCategory = {
   references?: { title: string; lead: string; projectIds: string[] };
   process: { title: string; lead: string; steps: IconItem[] };
   cta: { title: string; text: string; button: string };
+  /** Optional commercial content rendered by ServiceExtras (who it is for, problems, modules, FAQ, related services). */
+  audience?: { title: string; lead: string; items: string[] };
+  problems?: { title: string; lead: string; items: TextItem[] };
+  /** Modules that can be included depending on the agreed scope; never a promise that every project has them. */
+  scopeFeatures?: { title: string; lead: string; items: TextItem[] };
+  /** Visible questions; the FAQPage JSON-LD mirrors them exactly. No prices, durations or plan names. */
+  faq?: { title: string; lead: string; items: FaqItem[] };
+  /** Slugs of existing visible categories, linked with their labels. */
+  related?: { title: string; lead: string; slugs: string[] };
 };

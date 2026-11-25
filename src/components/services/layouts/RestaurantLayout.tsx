@@ -6,6 +6,7 @@ import { FEATURED_PROJECTS } from '@/data/content';
 import { ProjectImage } from '@/components/ProjectImage';
 import { SectorNav } from './SectorNav';
 import { PlansLink } from '../PlansLink';
+import { ServiceExtras, ServiceQuote } from '../ServiceExtras';
 import styles from './CustomLayouts.module.css';
 
 const starts = [
@@ -18,6 +19,14 @@ const steps = [
   { icon: Target, title: 'Definimos', text: 'el alcance' },
   { icon: Code2, title: 'Configuramos', text: 'o desarrollamos' },
   { icon: ShieldCheck, title: 'Probamos', text: 'en tu flujo' },
+];
+
+// Only what La Lupe's website actually has (data/cases.ts); it has no POS, kitchen, cash register or inventory modules.
+const LUPE_DELIVERED = [
+  'Presentación del restaurante y su propuesta de comida mexicana.',
+  'Menú con precios y un enlace directo a cada plato.',
+  'Platos destacados en carrusel, con fotos reales.',
+  'Sección de catering con un botón que abre WhatsApp con el mensaje de cotización.',
 ];
 
 export function RestaurantLayout({ category }: { category: ServiceCategory }) {
@@ -36,7 +45,7 @@ export function RestaurantLayout({ category }: { category: ServiceCategory }) {
           <Link href="#soluciones" className="btn btn-primary">Explorar soluciones <ArrowRight size={18} aria-hidden="true" /></Link>
           <Link href="#sistema" className="btn btn-secondary">Ver sistema completo</Link>
         </div>
-        <p className={styles.caption}>Vista conceptual</p>
+        <p className={styles.caption}>Vista conceptual · propuesta ilustrativa</p>
       </header>
       <section id="soluciones" aria-labelledby="starts-title" className={styles.section}>
         <h2 id="starts-title">Elige el <span>punto de partida</span> de tu restaurante.</h2>
@@ -58,7 +67,7 @@ export function RestaurantLayout({ category }: { category: ServiceCategory }) {
         <div className={styles.artStage} data-art-3d="pos" data-tilt="">
           <Image src="/images/services/restaurantes/pos-ai.webp" alt={category.concept.alt} width={2752} height={1368} sizes="(max-width: 800px) 94vw, 1100px" />
         </div>
-        <p className={styles.caption}>Vista conceptual</p>
+        <p className={styles.caption}>Vista conceptual · propuesta ilustrativa</p>
       </section>
       <PlansLink />
       <section aria-labelledby="modes-title" className={styles.section}>
@@ -73,10 +82,17 @@ export function RestaurantLayout({ category }: { category: ServiceCategory }) {
         <h2 id="process-title">Primero conocemos <span>tu operación.</span></h2>
         <ol className={styles.steps}>{steps.map(({ icon: Icon, title, text }) => <li key={title}><Icon size={30} aria-hidden="true" /><h3>{title}</h3><p>{text}</p></li>)}</ol>
       </section>
+      <ServiceExtras category={category} />
       {project && <section className={styles.reference} aria-labelledby="lupe-title">
-        <div><h2 id="lupe-title">La Lupe</h2><p>Un restaurante de comida mexicana con presencia digital alineada a su esencia: carta, sedes y contacto, en una experiencia clara y atractiva.</p><Link href={`/contacto?servicio=${category.slug}`} className="btn btn-primary">Hablemos de cómo trabaja tu restaurante. <ArrowRight size={18} aria-hidden="true" /></Link><Link href={`/proyectos#${project.id}`} className={styles.projectLink}>Ver proyecto real: La Lupe <ArrowRight size={16} aria-hidden="true" /></Link></div>
+        <div>
+          <h2 id="lupe-title">La Lupe</h2>
+          <p>Proyecto real de nuestro equipo: el sitio web de un restaurante de comida mexicana. Lo que se entregó:</p>
+          <ul className={styles.delivered} data-delivered="">{LUPE_DELIVERED.map(item => <li key={item}>{item}</li>)}</ul>
+          <p className={styles.illustrative} data-illustrative-note="">Las vistas de punto de venta, cocina y caja de esta página son propuestas ilustrativas: no forman parte del sitio de La Lupe ni muestran datos de un cliente real.</p>
+          <Link href={`/contacto?servicio=${category.slug}`} className="btn btn-primary">Hablemos de cómo trabaja tu restaurante. <ArrowRight size={18} aria-hidden="true" /></Link><Link href={`/proyectos#${project.id}`} className={styles.projectLink}>Ver proyecto real: La Lupe <ArrowRight size={16} aria-hidden="true" /></Link></div>
         <div className={styles.referenceImage}><ProjectImage src={project.image} alt={project.title} fill sizes="(max-width: 760px) 90vw, 520px" /></div>
       </section>}
+      <ServiceQuote category={category} />
     </div>
   );
 }
