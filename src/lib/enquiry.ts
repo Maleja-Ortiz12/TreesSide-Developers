@@ -55,6 +55,12 @@ export function enquiryWhatsAppUrl(context: EnquiryContext, draft: { mensaje: st
   return url.toString();
 }
 
+/** Page-specific WhatsApp link to the configured CONTACT_INFO number; the message is percent-encoded (spaces as %20). */
+export function whatsAppMessageUrl(message: string) {
+  const { origin, pathname } = new URL(CONTACT_INFO.whatsappUrl);
+  return `${origin}${pathname}?text=${encodeURIComponent(message)}`;
+}
+
 /** Use the same validation as the consumer when producing a contextual form link. */
 export function enquiryHref(selection: Partial<Record<EnquiryKind, string>>) {
   const params = new URLSearchParams(selection);

@@ -12,7 +12,7 @@ import { ProjectImage } from '@/components/ProjectImage';
 import { HomeClosing } from '@/components/home/HomeClosing';
 import { CUSTOM_LAYOUTS } from '@/components/services/layouts';
 import { PlansLink } from '@/components/services/PlansLink';
-import { ServiceExtras } from '@/components/services/ServiceExtras';
+import { ServiceDevelopment, ServiceFaq, ServiceIntro, ServiceQuote } from '@/components/services/ServiceExtras';
 import styles from './category.module.css';
 
 type Props = { params: Promise<{ categoria: string }> };
@@ -69,17 +69,22 @@ export default async function ServiceCategoryPage({ params }: Props) {
             </div>
           </header>
 
-          <section aria-labelledby="offers-title" className={styles.offers}>
-            <div className={styles.offersIntro}>
-              <h2 id="offers-title">{offers.title}</h2>
-              {offers.lead && <p>{offers.lead}</p>}
-            </div>
-            <ul className={styles.offerGrid} style={{ '--cols': offers.items.length } as React.CSSProperties}>
-              {offers.items.map(({ icon: ItemIcon, title, text }) => (
-                <li key={title}><ItemIcon size={30} strokeWidth={1.6} aria-hidden="true" /><h3>{title}</h3><p>{text}</p></li>
-              ))}
-            </ul>
-          </section>
+          <ServiceIntro category={category} />
+
+          {/* "What we can develop" replaces the mockup offers when the category has it, so the page never lists both. */}
+          {category.scopeFeatures ? <ServiceDevelopment category={category} /> : (
+            <section aria-labelledby="offers-title" className={styles.offers}>
+              <div className={styles.offersIntro}>
+                <h2 id="offers-title">{offers.title}</h2>
+                {offers.lead && <p>{offers.lead}</p>}
+              </div>
+              <ul className={styles.offerGrid} style={{ '--cols': offers.items.length } as React.CSSProperties}>
+                {offers.items.map(({ icon: ItemIcon, title, text }) => (
+                  <li key={title}><ItemIcon size={30} strokeWidth={1.6} aria-hidden="true" /><h3>{title}</h3><p>{text}</p></li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {flow && (
             <section aria-labelledby="flow-title" className={styles.flow}>
@@ -95,7 +100,7 @@ export default async function ServiceCategoryPage({ params }: Props) {
 
           <section aria-labelledby="concept-title" className={styles.concept}>
             <div className={styles.conceptCopy}>
-              <p className={styles.pill}>Vista conceptual</p>
+              <p className={styles.pill}>{concept.label ?? 'Vista conceptual'}</p>
               <h2 id="concept-title">{concept.title}</h2>
               <p>{concept.text}</p>
             </div>
@@ -129,7 +134,7 @@ export default async function ServiceCategoryPage({ params }: Props) {
           <section aria-labelledby="process-title" className={styles.process}>
             <div className={styles.sectionHead}>
               <h2 id="process-title">{process.title}</h2>
-              <p>{process.lead}</p>
+              {process.lead && <p>{process.lead}</p>}
             </div>
             <ol className={styles.steps}>
               {process.steps.map(({ icon: StepIcon, title, text }, index) => (
@@ -143,16 +148,18 @@ export default async function ServiceCategoryPage({ params }: Props) {
             </ol>
           </section>
 
-          <ServiceExtras category={category} />
+          <ServiceFaq category={category} />
 
-          <section aria-labelledby="cta-title" className={styles.cta}>
-            <MessageCircle size={40} strokeWidth={1.5} aria-hidden="true" />
-            <div>
-              <h2 id="cta-title">{cta.title}</h2>
-              <p>{cta.text}</p>
-            </div>
-            <Link href={`/contacto?servicio=${category.slug}`} className="btn btn-primary">{cta.button} <ArrowRight size={18} aria-hidden="true" /></Link>
-          </section>
+          {cta.whatsapp ? <ServiceQuote category={category} /> : (
+            <section aria-labelledby="cta-title" className={styles.cta}>
+              <MessageCircle size={40} strokeWidth={1.5} aria-hidden="true" />
+              <div>
+                <h2 id="cta-title">{cta.title}</h2>
+                <p>{cta.text}</p>
+              </div>
+              <Link href={`/contacto?servicio=${category.slug}`} className="btn btn-primary">{cta.button} <ArrowRight size={18} aria-hidden="true" /></Link>
+            </section>
+          )}
         </div>
       </article>
     </SitePage>

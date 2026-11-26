@@ -1,18 +1,19 @@
-import { Boxes, ChartColumn, CircleCheck, Code, FileText, Layers, Leaf, Network, Search, Settings, Users } from 'lucide-react';
-import type { ServiceCategory } from './types';
+import { Boxes, ChartColumn, FileText, Layers, Leaf, Network, Settings, Users } from 'lucide-react';
+import { SCOPE_PROCESS_STEPS, type ServiceCategory } from './types';
 
-// Copy from Images/Sistemas de gestión a medida-2.png.
+// Commercial and SEO copy from the client (odd/tasks/service-pages-copy-v2.md S5, verbatim); the conceptual view and plans
+// keep the copy of Images/Sistemas de gestión a medida-2.png.
 export const sistemasDeGestion: ServiceCategory = {
   slug: 'sistemas-de-gestion',
   label: 'Sistemas de gestión',
   icon: Layers,
-  metaTitle: 'Sistemas de gestión a medida para tu operación | TreesSet Developers',
-  metaDescription: 'Software de gestión modular para ordenar registros, procesos, roles y reportes de tu equipo en un solo lugar. Definimos el alcance contigo y lo cotizamos.',
+  metaTitle: 'Software de gestión a medida | TreesSet Developers',
+  metaDescription: 'Creamos sistemas de gestión a medida para organizar procesos, coordinar equipos y centralizar información. Define tu proyecto con TreesSet Developers.',
   hero: {
-    title: 'Una operación conectada.',
-    highlight: 'Un sistema hecho para ti.',
-    lead: 'Diseñamos e implementamos sistemas de gestión modulares que organizan tu operación, centralizan la información y se adaptan a la forma de trabajar de tu equipo.',
-    cta: 'Solicitar una consulta',
+    title: 'Software de gestión a medida',
+    highlight: 'para empresas',
+    lead: 'Centraliza la información y organiza los procesos que hoy manejas entre mensajes, hojas de cálculo y herramientas desconectadas. Desarrollamos software adaptado a la operación de tu empresa.',
+    cta: 'Hablemos de mi operación',
   },
   offers: {
     title: '¿Qué puedes hacer con tu sistema?',
@@ -25,6 +26,7 @@ export const sistemasDeGestion: ServiceCategory = {
   },
   concept: {
     title: 'Panel de operación',
+    label: 'Interfaz conceptual · Propuesta ilustrativa',
     text: 'Tu sistema de gestión reúne registros, procesos, reportes y roles en un panel de operación, con los procesos en curso y la actividad de la operación a la vista. Imagen ilustrativa con datos de ejemplo.',
     alt: 'Vista conceptual: panel de operación de un sistema de gestión con accesos a registros, procesos, reportes y roles, procesos en curso y un gráfico de actividad.',
   },
@@ -39,62 +41,49 @@ export const sistemasDeGestion: ServiceCategory = {
     notes: ['Suscripción disponible cuando exista una plataforma compatible con tu operación; condiciones por acordar.', 'El alcance, los entregables y los costos externos se acuerdan antes de iniciar.'],
   },
   process: {
-    title: 'Proceso de entrega',
-    lead: 'Un camino claro y colaborativo para que tu sistema quede en operación.',
-    steps: [
-      { icon: Search, title: 'Operación', text: 'Entendemos tu operación, objetivos y necesidades.' },
-      { icon: Layers, title: 'Módulos', text: 'Definimos los módulos, roles, procesos y alcance del sistema.' },
-      { icon: Code, title: 'Construcción', text: 'Diseñamos, desarrollamos y configuramos la solución de acuerdo con lo definido.' },
-      { icon: CircleCheck, title: 'Validación', text: 'Probamos el sistema contigo, ajustamos lo necesario y lo dejamos en operación.' },
-    ],
+    title: 'Empezamos por entender tu operación',
+    lead: 'Primero entendemos cómo trabaja tu equipo. Después identificamos las prioridades y proponemos los módulos necesarios. Podemos plantear una primera versión y ampliar sus funciones por etapas.',
+    steps: SCOPE_PROCESS_STEPS,
   },
-  cta: { title: 'Cotiza tu sistema de gestión', text: 'Cuéntanos cómo trabaja hoy tu equipo y qué proceso quieres ordenar primero. Con esa información definimos el alcance y te enviamos una cotización.', button: 'Cotizar mi sistema' },
+  cta: {
+    title: '¿Qué proceso te está quitando más tiempo?',
+    text: 'Explícanos cómo lo gestionas actualmente, cuántas personas participan y qué necesitas controlar. Con eso podremos proponer una solución y estimar su alcance.',
+    button: 'Cotizar mi sistema de gestión',
+    whatsapp: 'Hola, quiero cotizar un sistema de gestión. Actualmente manejamos ___ con ___ y necesitamos mejorar ___.',
+  },
   audience: {
     title: '¿Para quién es?',
-    lead: 'Para equipos cuya operación ya no cabe en hojas de cálculo, correos y mensajes.',
-    items: [
-      'Empresas y pymes con la información repartida en archivos, correos y chats.',
-      'Áreas operativas que necesitan seguir solicitudes, órdenes o casos por etapas.',
-      'Organizaciones con varios roles que deben consultar o editar información distinta.',
-      'Negocios con procesos propios que no encajan en un software genérico.',
-    ],
+    text: 'Para empresas y equipos que necesitan coordinar personas, consultar información y dar seguimiento a sus procesos desde un mismo sistema.',
   },
   problems: {
-    title: 'Problemas que resuelve',
-    lead: 'Señales de que tu operación necesita un sistema propio.',
+    title: 'Organiza los procesos que sostienen tu negocio',
     items: [
-      { title: 'Información dispersa', text: 'Cada persona guarda los datos en su propio archivo. El sistema reúne los registros en un solo lugar.' },
-      { title: 'Procesos que dependen de la memoria', text: 'Las tareas avanzan a punta de recordatorios. Los flujos de trabajo muestran en qué etapa está cada caso y quién lo atiende.' },
-      { title: 'Accesos sin control', text: 'Todos ven todo o nadie sabe quién cambió qué. Los roles y permisos definen qué puede consultar o editar cada persona.' },
-      { title: 'Reportes armados a mano', text: 'Preparar un informe implica copiar y pegar datos. Los reportes salen de la información que el equipo ya registró.' },
+      'Información duplicada o dispersa.',
+      'Falta de claridad sobre estados y responsables.',
+      'Tareas repetitivas que consumen tiempo.',
+      'Dificultad para consultar datos y preparar reportes.',
     ],
   },
   scopeFeatures: {
-    title: 'Funcionalidades según el alcance',
-    lead: 'Son módulos que pueden incluirse según el alcance acordado; empezamos por lo que tu operación necesita primero.',
+    title: '¿Qué podemos desarrollar?',
     items: [
-      { title: 'Registros', text: 'Formularios y listados para clientes, productos, activos u otra información de tu operación.' },
-      { title: 'Flujos de trabajo', text: 'Etapas, responsables y estados para solicitudes, órdenes o casos.' },
-      { title: 'Roles y permisos', text: 'Accesos diferenciados según el cargo o el área.' },
-      { title: 'Reportes y tableros', text: 'Consultas, filtros y exportación de la información clave.' },
-      { title: 'Notificaciones', text: 'Avisos cuando un proceso cambia de etapa o requiere una acción.' },
-      { title: 'Integraciones', text: 'Conexión con herramientas o fuentes de datos que ya usas, cuando lo permiten.' },
+      'Paneles administrativos: información y acciones según cada función.',
+      'Usuarios y permisos: accesos adecuados para cada integrante.',
+      'Gestión de procesos: pedidos, servicios, tareas, reservas o inventario.',
+      'Seguimiento: estados, responsables y registro de cambios.',
+      'Reportes: consultas, filtros y exportaciones según tus necesidades.',
+      'Integraciones: conexión con otras herramientas cuando sea técnicamente viable.',
+      'Automatización: acciones para reducir tareas repetitivas.',
     ],
   },
   faq: {
-    title: 'Preguntas frecuentes sobre sistemas de gestión',
-    lead: 'Lo que suelen preguntarnos los equipos antes de empezar.',
+    title: 'Preguntas frecuentes',
     items: [
-      { question: '¿Por qué un sistema a medida y no un software ya hecho?', answer: 'Un software genérico obliga a adaptar tu proceso a sus pantallas. Un sistema a medida se construye alrededor de cómo trabaja tu equipo, con los módulos que realmente usas. Si una herramienta existente te sirve, también te lo diremos.' },
-      { question: '¿Podemos empezar con un solo proceso?', answer: 'Sí. Puedes empezar por el proceso que más pesa en tu operación y sumar módulos después, sobre la misma base.' },
-      { question: '¿Qué pasa con la información que ya tenemos en hojas de cálculo?', answer: 'Revisamos tus archivos actuales y, si el alcance lo incluye, preparamos la carga inicial de esos datos en el sistema.' },
-      { question: '¿Quién puede usar el sistema?', answer: 'Las personas que definas. Cada usuario entra con su propia cuenta y ve solo lo que su rol le permite.' },
-      { question: '¿Cómo se cotiza un sistema de gestión?', answer: 'Primero entendemos tu operación y definimos módulos, roles y procesos. Con ese alcance acordado preparamos la cotización.' },
+      { question: '¿Debo reemplazar todas mis herramientas?', answer: 'No necesariamente. Primero revisamos cuáles conviene conservar, cuáles pueden integrarse y qué procesos requieren una solución nueva.' },
+      { question: '¿Pueden conectar el sistema con herramientas que ya usamos?', answer: 'Podemos evaluar integraciones según las APIs, permisos, documentación y restricciones de cada proveedor.' },
+      { question: '¿Podemos desarrollar el sistema por módulos?', answer: 'Sí, podemos proponer una primera versión con los procesos prioritarios y definir ampliaciones posteriores, según la arquitectura y el alcance acordados.' },
+      { question: '¿Cómo se calcula el presupuesto?', answer: 'Revisamos los procesos, roles de usuario, módulos, integraciones y necesidades de implementación. Con esa información preparamos una propuesta.' },
     ],
   },
-  related: {
-    title: 'Servicios relacionados',
-    lead: 'Servicios que complementan un sistema de gestión.',
-    slugs: ['automatizacion', 'datos-y-analitica', 'logistica'],
-  },
+  related: { title: 'Servicios relacionados', slugs: ['automatizacion'] },
 };

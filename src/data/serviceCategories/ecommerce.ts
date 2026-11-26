@@ -1,18 +1,19 @@
-import { Blocks, Boxes, CreditCard, Layers, Laptop, Package, ShoppingCart, Tag } from 'lucide-react';
-import type { ServiceCategory } from './types';
+import { Boxes, CreditCard, Layers, Package, ShoppingCart, Tag } from 'lucide-react';
+import { SCOPE_PROCESS_STEPS, type ServiceCategory } from './types';
 
-// Copy from Images/Servicios y planes de e-commerce-1.png.
+// Commercial and SEO copy from the client (odd/tasks/service-pages-copy-v2.md S4, verbatim); the conceptual view and plans
+// keep the copy of Images/Servicios y planes de e-commerce-1.png.
 export const ecommerce: ServiceCategory = {
   slug: 'ecommerce',
   label: 'E-commerce',
   icon: ShoppingCart,
-  metaTitle: 'Desarrollo de tienda online a la medida | TreesSet Developers',
-  metaDescription: 'Creamos tu tienda online con catálogo, carrito, medios de pago, pedidos e inventario, adaptada a cómo vendes. Cuéntanos tu proyecto y cotiza tu e-commerce.',
+  metaTitle: 'Desarrollo de tiendas virtuales | TreesSet Developers',
+  metaDescription: 'Desarrollamos tiendas virtuales a medida con catálogo, carrito y opciones de pago y envío según tu proyecto. Cuéntanos qué necesita tu negocio.',
   hero: {
-    title: 'Tu tienda, conectada con',
-    highlight: 'tu negocio.',
-    lead: 'Desarrollamos tu tienda online para que muestres tus productos, recibas compras, gestiones pedidos y controles tu inventario desde un solo lugar.',
-    cta: 'Solicita tu tienda online',
+    title: 'Desarrollo de tiendas virtuales',
+    highlight: 'para tu negocio',
+    lead: 'Convierte tu catálogo en una experiencia de compra clara y fácil de usar. Creamos tiendas virtuales adaptadas a tus productos, tus clientes y la manera en que administras tu negocio.',
+    cta: 'Cotizar mi tienda virtual',
   },
   offers: {
     title: '¿Qué incluye el servicio?',
@@ -26,6 +27,7 @@ export const ecommerce: ServiceCategory = {
   },
   concept: {
     title: 'Así se conecta tu tienda',
+    label: 'Vista conceptual · Propuesta ilustrativa',
     text: 'Así se conecta la experiencia de tu cliente con la operación de tu negocio: el cliente explora tus productos por categorías, completa el checkout y tú gestionas pedidos, productos e inventario desde un panel. Imagen ilustrativa con datos de ejemplo.',
     alt: 'Vista conceptual: tienda con catálogo, checkout de pago y panel de administración de pedidos, productos e inventario.',
   },
@@ -39,65 +41,47 @@ export const ecommerce: ServiceCategory = {
     ],
     notes: ['El alcance, los entregables y los costos externos se acuerdan antes de iniciar.', 'El mantenimiento (actualizaciones, ajustes y soporte) es un servicio opcional, con cotización por separado.'],
   },
-  process: {
-    title: 'Proceso de entrega',
-    lead: 'Un proceso claro y colaborativo para poner tu tienda en línea.',
-    steps: [
-      { icon: Tag, title: 'Catálogo', text: 'Definimos tus productos, categorías y la estructura de tu tienda.' },
-      { icon: Laptop, title: 'Experiencia', text: 'Diseñamos la experiencia de navegación y compra, centrada en tus clientes.' },
-      { icon: Blocks, title: 'Integración', text: 'Desarrollamos la tienda y configuramos pagos, pedidos y administración.' },
-      { icon: ShoppingCart, title: 'Pruebas de compra', text: 'Validamos el flujo completo de compra, pagos y gestión de pedidos antes del lanzamiento.' },
-    ],
+  process: { title: 'Cómo definimos el alcance', steps: SCOPE_PROCESS_STEPS },
+  cta: {
+    title: 'Construyamos la tienda que necesita tu marca',
+    text: 'Cuéntanos qué vendes, cuántos productos tienes, a dónde realizas envíos y cómo quieres recibir los pagos.',
+    button: 'Quiero cotizar mi tienda',
+    whatsapp: 'Hola, quiero cotizar una tienda virtual. Vendo ___, tengo aproximadamente ___ productos y necesito vender en ___.',
   },
-  cta: { title: 'Cotiza tu tienda online', text: 'Cuéntanos qué vendes, cómo recibes hoy los pedidos y qué te gustaría mejorar. Te ayudamos a definir el alcance y te enviamos una cotización.', button: 'Cotizar mi tienda online' },
   audience: {
     title: '¿Para quién es?',
-    lead: 'Para negocios que ya venden, o están por empezar, y quieren hacerlo también en línea con orden.',
-    items: [
-      'Marcas y tiendas físicas que quieren abrir un canal de venta en internet.',
-      'Negocios que hoy venden por WhatsApp o redes sociales y pierden pedidos entre mensajes.',
-      'Emprendimientos con productos propios que necesitan mostrarlos de forma profesional.',
-      'Empresas que requieren reglas comerciales propias o conectar la tienda con otras herramientas.',
-    ],
+    text: 'Para marcas y comercios que quieren empezar a vender por internet, renovar su tienda o dejar de gestionar todo su catálogo y sus pedidos de forma manual.',
   },
   problems: {
-    title: 'Problemas que resuelve',
-    lead: 'Lo que suele complicarse cuando las ventas en línea crecen sin una tienda propia.',
+    title: 'Facilita el camino entre descubrir un producto y comprarlo',
     items: [
-      { title: 'Pedidos dispersos', text: 'Los pedidos llegan por varios canales y cuesta saber cuáles están pagados o pendientes. La tienda los reúne en un panel con su estado.' },
-      { title: 'Compras que se quedan a medias', text: 'Cuando comprar depende de escribir y esperar respuesta, el proceso se alarga. El carrito y el pago en línea permiten completar la compra en la misma visita.' },
-      { title: 'Productos sin disponibilidad', text: 'Publicar productos agotados genera reclamos. La tienda y el inventario trabajan con la misma información.' },
-      { title: 'Trabajo manual repetido', text: 'Copiar pedidos a hojas de cálculo consume tiempo y produce errores. El panel de administración centraliza productos, pedidos y existencias.' },
+      'Catálogos desactualizados o difíciles de consultar.',
+      'Consultas repetitivas sobre precios, opciones y disponibilidad.',
+      'Pedidos repartidos entre mensajes y registros manuales.',
+      'Experiencias de compra que resultan confusas en el celular.',
     ],
   },
   scopeFeatures: {
-    title: 'Funcionalidades según el alcance',
-    lead: 'Son módulos que pueden incluirse en tu tienda según el alcance que acordemos; no todos los proyectos los necesitan.',
+    title: '¿Qué podemos desarrollar?',
     items: [
-      { title: 'Catálogo por categorías', text: 'Fichas de producto con fotos, descripción, variantes y búsqueda.' },
-      { title: 'Carrito y checkout', text: 'Proceso de compra con datos de envío y resumen del pedido.' },
-      { title: 'Medios de pago', text: 'Integración con una pasarela de pagos compatible con tu país y tu negocio.' },
-      { title: 'Seguimiento de pedidos', text: 'Estados de cada pedido, visibles para tu equipo en el panel.' },
-      { title: 'Inventario', text: 'Existencias por producto y control de disponibilidad en la tienda.' },
-      { title: 'Promociones y reglas comerciales', text: 'Descuentos, cupones o condiciones especiales para tus clientes.' },
-      { title: 'Integraciones', text: 'Conexión con facturación, logística u otras herramientas que ya usas.' },
+      'Catálogo organizado: categorías, fotografías y fichas de producto.',
+      'Variaciones: tallas, colores u otras opciones que necesites.',
+      'Carrito y compra: selección de productos y proceso de pedido.',
+      'Pagos: integración de pasarelas según el país, proveedor y requisitos.',
+      'Envíos: configuración de zonas, tarifas y condiciones acordadas.',
+      'Administración: gestión de productos, existencias y pedidos.',
+      'Cuentas de clientes: historial de compras y funciones definidas para el proyecto.',
     ],
+    note: 'Las integraciones, costos de terceros y funcionalidades se especifican en la cotización.',
   },
   faq: {
-    title: 'Preguntas frecuentes sobre tiendas online',
-    lead: 'Dudas habituales antes de poner una tienda en línea.',
+    title: 'Preguntas frecuentes',
     items: [
-      { question: '¿Puedo administrar los productos yo mismo?', answer: 'Sí. Cuando el alcance incluye el panel de administración, puedes crear, editar y ocultar productos, actualizar existencias y revisar pedidos sin depender de nosotros para cada cambio.' },
-      { question: '¿Qué medios de pago se pueden integrar?', answer: 'Trabajamos con pasarelas de pago que operen en tu país y se ajusten a tu negocio. En la conversación inicial revisamos cuál usas o cuál te conviene; sus condiciones y comisiones las define cada proveedor.' },
-      { question: '¿La tienda se verá bien en el celular?', answer: 'Sí. Diseñamos la navegación y la compra pensando primero en el celular, y las probamos en distintos tamaños de pantalla antes de publicar la tienda.' },
-      { question: '¿Pueden conectar la tienda con mi inventario o mi facturación?', answer: 'Es posible cuando el sistema que usas lo permite. Lo revisamos al definir el alcance y te contamos qué se puede conectar y cómo.' },
-      { question: '¿Qué pasa después del lanzamiento?', answer: 'Si lo necesitas, te acompañamos con ajustes, actualizaciones y soporte como un servicio aparte, acordado contigo.' },
-      { question: '¿Cómo se cotiza una tienda online?', answer: 'Depende de los módulos, las integraciones y el diseño que necesites. Primero acordamos el alcance contigo y con base en eso te enviamos la cotización.' },
+      { question: '¿Puedo empezar con un catálogo y añadir compra en línea después?', answer: 'Podemos evaluar una implementación por etapas. Conviene definir desde el inicio qué funciones necesitarás incorporar para planear la solución.' },
+      { question: '¿Qué métodos de pago puedo ofrecer?', answer: 'Depende del país, de las pasarelas disponibles y de los requisitos de tu negocio. Revisamos las opciones antes de definir la integración.' },
+      { question: '¿Puedo administrar mis productos y pedidos?', answer: 'Podemos incluir herramientas para gestionar productos, precios, existencias y pedidos, según el alcance acordado.' },
+      { question: '¿La cotización incluye dominio, alojamiento y comisiones de pago?', answer: 'La propuesta debe indicar qué incluye y qué servicios tienen costos externos o recurrentes, como dominio, alojamiento, pasarelas o herramientas de terceros.' },
     ],
   },
-  related: {
-    title: 'Servicios relacionados',
-    lead: 'Soluciones que suelen acompañar una tienda online.',
-    slugs: ['marketplaces', 'sitios-web', 'logistica'],
-  },
+  related: { title: 'Servicios relacionados', slugs: ['sistemas-de-gestion', 'automatizacion'] },
 };

@@ -21,8 +21,8 @@ const assertNoPlans = (html, plans = []) => {
 };
 // slug → [breadcrumb label, fragment of the mockup headline, first former plan name (now only on /planes)]
 const CATEGORIES = {
-  ecommerce: ['E-commerce', 'Tu tienda, conectada', 'Catálogo digital'],
-  'sistemas-de-gestion': ['Sistemas de gestión', 'Una operación conectada.', 'Módulo esencial'],
+  ecommerce: ['E-commerce', 'Desarrollo de tiendas virtuales para tu negocio', 'Catálogo digital'],
+  'sistemas-de-gestion': ['Sistemas de gestión', 'Software de gestión a medida para empresas', 'Módulo esencial'],
   'datos-y-analitica': ['Datos y analítica', 'Tus datos tienen', 'Diagnóstico de datos'],
   logistica: ['Logística empresarial', 'Control para cada', 'Herramienta puntual'],
   'streaming-y-redes': ['Streaming y redes sociales', 'Tu contenido', 'Streaming web'],
@@ -72,13 +72,13 @@ test('category illustrations sit on tilting 3D stages', async () => {
 const CUSTOM = {
   restaurantes: {
     label: 'Restaurantes',
-    headline: 'Tu restaurante funciona mejor cuando todo está conectado.',
-    texts: ['De la carta al cierre de caja, una experiencia para clientes y equipo.', 'Una mesa. Todo conectado.', 'Explorar soluciones', 'Ver sistema completo',
-      'Elige el punto de partida', 'Presencia digital', 'Plan básico', 'Ventas en línea', 'Plan medio', 'Operación integral', 'Plan completo',
+    headline: 'Desarrollo web y soluciones digitales para restaurantes',
+    texts: ['Haz que tus clientes conozcan tu restaurante, exploren tu menú y encuentren cómo contactarte.', 'Cotizar mi proyecto', 'Conocer La Lupe',
+      '¿Para quién es?', 'Tu restaurante, más fácil de conocer y gestionar', '¿Qué podemos desarrollar?', 'Definimos contigo las funciones necesarias y las incluimos expresamente en la propuesta.',
       'Del pedido al cierre', 'Meseros', 'Cocina y bar', 'Caja', 'Inventarios', 'Administración',
-      'El sistema completo,', 'Suscripción', 'Desarrollo personalizado · pago único', 'Primero conocemos',
-      'Escuchamos', 'Definimos', 'Configuramos', 'Probamos', 'La Lupe', 'Hablemos de cómo trabaja tu restaurante.'],
-    links: ['/proyectos#equipo-la-lupe'],
+      'Un proyecto que puedes conocer', 'La Lupe', 'Cómo definimos el alcance', 'Descubrimos', 'Definimos', 'Diseñamos y desarrollamos', 'Lanzamos',
+      '¿Qué necesita tu restaurante?', 'Cotizar mi solución para restaurante'],
+    links: ['/casos/la-lupe', 'https://lalupe.co/', '/servicios/sistemas-de-gestion'],
     art: ['hero', 'pos'],
   },
   videojuegos: {
@@ -137,7 +137,9 @@ test('restaurant preserves the updated mockup images with AI enhancement, not ol
   const { html } = await get('/servicios/restaurantes');
   for (const old of ['restaurantes-hero.webp', 'restaurantes-concept.webp']) assert.ok(!html.includes(`src="/images/services/${old}"`), 'older mockup not substituted');
   assert.ok(!html.includes('data-service-preview='), 'no native icon/emoji preview substitutions');
-  for (const art of ['hero', 'pos', 'web', 'ventas', 'operacion']) {
+  // service-pages-copy-v2: the plan-tier starting cards (and their web/ventas/operacion art) gave way to the development list.
+  for (const art of ['web', 'ventas', 'operacion']) assert.ok(!html.includes(`src="/images/services/restaurantes/${art}-ai.webp"`), `${art}: plan-tier card removed`);
+  for (const art of ['hero', 'pos']) {
     const image = `/images/services/restaurantes/${art}-ai.webp`;
     assert.ok(html.includes(`src="${image}"`), `${art}: actual updated-mockup image rendered`);
     const response = await fetch(`${base}${image}`);
@@ -149,7 +151,7 @@ test('restaurant preserves the updated mockup images with AI enhancement, not ol
   }
 });
 
-// S1: the former backup plans now live only on /planes. 'Presencia digital' and 'Ventas en línea' stay as restaurant starting-point cards.
+// S1: the former backup plans now live only on /planes.
 const BACKUP_PLANS = {
   restaurantes: {
     names: ['Gestión integral'],
@@ -173,35 +175,70 @@ for (const [slug, expected] of Object.entries(BACKUP_PLANS)) {
   });
 }
 
-// service-pages-seo S2-S5: commercial sections, FAQ with mirrored FAQPage, related services, quote CTA and own metadata.
-const SEO_PAGES = {
-  restaurantes: ['sitios-web', 'reservas-y-citas', 'sistemas-de-gestion'],
-  ecommerce: ['marketplaces', 'sitios-web', 'logistica'],
-  'sistemas-de-gestion': ['automatizacion', 'datos-y-analitica', 'logistica'],
+// service-pages-copy-v2 S3-S8: exact SEO copy, H1, commercial order, FAQ, page WhatsApp message and contextual links.
+const V2_PAGES = {
+  restaurantes: {
+    title: 'Desarrollo web para restaurantes | TreesSet Developers',
+    description: 'Creamos páginas web, menús digitales y soluciones a medida para restaurantes. Presenta tu cocina y organiza pedidos o reservas según tus necesidades.',
+    h1: 'Desarrollo web y soluciones digitales para restaurantes',
+    buttons: ['Cotizar mi proyecto', 'Cotizar mi solución para restaurante'],
+    faq: ['¿Puedo empezar solo con una página y un menú digital?', '¿Puedo actualizar los productos y los precios?', '¿Los pedidos por WhatsApp incluyen pagos en línea?', '¿Cuánto cuesta y cuánto tarda?'],
+    whatsapp: 'Hola, quiero cotizar una solución para mi restaurante. Mi negocio es ___ y necesito ___.',
+    links: ['/servicios/sistemas-de-gestion', '/casos/la-lupe', 'https://lalupe.co/'],
+  },
+  ecommerce: {
+    title: 'Desarrollo de tiendas virtuales | TreesSet Developers',
+    description: 'Desarrollamos tiendas virtuales a medida con catálogo, carrito y opciones de pago y envío según tu proyecto. Cuéntanos qué necesita tu negocio.',
+    h1: 'Desarrollo de tiendas virtuales para tu negocio',
+    buttons: ['Cotizar mi tienda virtual', 'Quiero cotizar mi tienda'],
+    faq: ['¿Puedo empezar con un catálogo y añadir compra en línea después?', '¿Qué métodos de pago puedo ofrecer?', '¿Puedo administrar mis productos y pedidos?', '¿La cotización incluye dominio, alojamiento y comisiones de pago?'],
+    whatsapp: 'Hola, quiero cotizar una tienda virtual. Vendo ___, tengo aproximadamente ___ productos y necesito vender en ___.',
+    links: ['/servicios/sistemas-de-gestion', '/servicios/automatizacion'],
+  },
+  'sistemas-de-gestion': {
+    title: 'Software de gestión a medida | TreesSet Developers',
+    description: 'Creamos sistemas de gestión a medida para organizar procesos, coordinar equipos y centralizar información. Define tu proyecto con TreesSet Developers.',
+    h1: 'Software de gestión a medida para empresas',
+    buttons: ['Hablemos de mi operación', 'Cotizar mi sistema de gestión'],
+    faq: ['¿Debo reemplazar todas mis herramientas?', '¿Pueden conectar el sistema con herramientas que ya usamos?', '¿Podemos desarrollar el sistema por módulos?', '¿Cómo se calcula el presupuesto?'],
+    whatsapp: 'Hola, quiero cotizar un sistema de gestión. Actualmente manejamos ___ con ___ y necesitamos mejorar ___.',
+    links: ['/servicios/automatizacion'],
+  },
 };
-const plain = html => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/\s+/g, ' ').trim();
-test('service SEO pages explain the service, answer FAQs, link related services and invite a quote', async () => {
-  const titles = new Set(), descriptions = new Set();
-  for (const [slug, related] of Object.entries(SEO_PAGES)) {
+const decode = value => value.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+const plain = html => decode(html.replace(/<!--[\s\S]*?-->|<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const metaContent = (html, attr, name) => { const value = html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1]; return value === undefined ? undefined : decode(value); };
+test('service pages v2 render their exact SEO copy, commercial sections, FAQ, page WhatsApp message and contextual links', async () => {
+  for (const [slug, page] of Object.entries(V2_PAGES)) {
     const { status, html } = await get(`/servicios/${slug}`);
     assert.equal(status, 200);
-    const title = html.match(/<title>([^<]*)<\/title>/)?.[1], description = html.match(/<meta name="description" content="([^"]*)"/)?.[1];
-    assert.match(title, /\| TreesSet Developers$/, `${slug} title`);
-    titles.add(title); descriptions.add(description);
+    assert.equal(decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? ''), page.title, `${slug} title`);
+    assert.equal(metaContent(html, 'name', 'description'), page.description, `${slug} description`);
+    assert.equal(metaContent(html, 'property', 'og:title'), page.title, `${slug} og:title`);
+    assert.equal(metaContent(html, 'property', 'og:description'), page.description, `${slug} og:description`);
     assert.ok(html.includes(`rel="canonical" href="${site}/servicios/${slug}"`), `${slug} canonical on treesset.com`);
+    // S8 "No añadas meta keywords": the page adds none of its own; at most it inherits the existing site-wide tag.
+    assert.equal(metaContent(html, 'name', 'keywords'), metaContent((await get('/')).html, 'name', 'keywords'), `${slug} adds no page keywords`);
+    assert.doesNotMatch(html, /<meta name="robots" content="[^"]*noindex/, `${slug} indexable`);
     const body = bodyOf(html);
-    for (const id of ['audiencia-title', 'problemas-title', 'alcance-title', 'process-title', 'preguntas-servicio-title', 'relacionados-title']) assert.ok(body.includes(`id="${id}"`), `${slug} #${id}`);
+    assert.equal((body.match(/<h1\b/g) || []).length, 1, `${slug} one h1`);
+    assert.equal(plain(body.match(/<h1\b[\s\S]*?<\/h1>/)[0]), page.h1, `${slug} h1`);
+    const order = ['audiencia-title', 'problemas-title', 'desarrollo-title', 'process-title', 'preguntas-servicio-title', 'cotizar-title'].map(id => body.indexOf(`id="${id}"`));
+    assert.ok(order.every(index => index >= 0), `${slug} sections`);
+    assert.deepEqual([...order].sort((a, b) => a - b), order, `${slug} commercial order`);
     const questions = [...body.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>/g)].map(match => plain(match[1]));
-    assert.ok(questions.length >= 4, `${slug} questions`);
+    assert.deepEqual(questions, page.faq, `${slug} FAQ`);
     const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(match => JSON.parse(match[1])).filter(data => data['@type'] === 'FAQPage');
     assert.equal(faq.length, 1, `${slug} one FAQPage`);
     assert.deepEqual(faq[0].mainEntity.map(entry => entry.name), questions);
     for (const entry of faq[0].mainEntity) assert.ok(plain(body).includes(entry.acceptedAnswer.text), `${slug} answer visible: ${entry.name}`);
-    for (const other of related) assert.ok(body.includes(`href="/servicios/${other}"`), `${slug} links ${other}`);
-    assert.match(body, new RegExp(`<a\\b[^>]*href="/contacto\\?servicio=${slug}"[^>]*>[^<]*[Cc]otiza`), `${slug} quote CTA`);
+    const quotes = [...body.matchAll(/<a\b[^>]*href="\/contacto\?servicio=([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(match => [match[1], plain(match[2])]);
+    assert.deepEqual(quotes, page.buttons.map(label => [slug, label]), `${slug} quote buttons`);
+    const whatsapp = [...body.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/g)].map(match => decode(match[1])).filter(href => new URL(href).searchParams.get('text') === page.whatsapp);
+    assert.deepEqual(whatsapp, [`https://wa.me/573057173986?text=${encodeURIComponent(page.whatsapp)}`], `${slug} encoded WhatsApp message`);
+    for (const href of page.links) assert.ok(body.includes(`href="${href}"`), `${slug} links ${href}`);
+    for (const href of page.links.filter(href => href.startsWith('/'))) assert.equal((await get(href)).status, 200, href);
   }
-  assert.equal(titles.size, 3, 'unique titles');
-  assert.equal(descriptions.size, 3, 'unique descriptions');
 });
 
 test('/servicios lists every category and keeps its services', async () => {

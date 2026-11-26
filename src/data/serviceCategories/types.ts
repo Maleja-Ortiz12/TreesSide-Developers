@@ -1,9 +1,16 @@
-import type { LucideIcon } from 'lucide-react';
+import { Code, FileText, Rocket, Search, type LucideIcon } from 'lucide-react';
 
 export type IconItem = { icon: LucideIcon; title: string; text: string };
 
-export type TextItem = { title: string; text: string };
 export type FaqItem = { question: string; answer: string };
+
+/** Shared delivery process of the service pages with commercial copy (service-pages-copy-v2 S6); no durations or included support. */
+export const SCOPE_PROCESS_STEPS: IconItem[] = [
+  { icon: Search, title: 'Descubrimos', text: 'Entendemos el negocio y sus necesidades.' },
+  { icon: FileText, title: 'Definimos', text: 'Acordamos funcionalidades, entregables y alcance.' },
+  { icon: Code, title: 'Diseñamos y desarrollamos', text: 'Compartimos avances revisables.' },
+  { icon: Rocket, title: 'Lanzamos', text: 'Realizamos las verificaciones y la entrega acordadas.' },
+];
 
 export type ServicePlan = {
   name: string;
@@ -39,22 +46,25 @@ export type ServiceCategory = {
     secondary?: { label: string; href: string };
     chips?: string[];
   };
+  /** Not rendered by the generic template when `scopeFeatures` describes what can be developed. */
   offers: { title: string; lead?: string; items: IconItem[] };
   /** Optional flow between offers and the conceptual view (restaurantes). */
   flow?: { title: string; lead: string; steps: IconItem[] };
-  concept: { title: string; text: string; alt: string };
+  /** `label` is the visible notice over the illustration; "Vista conceptual" by default. */
+  concept: { title: string; text: string; alt: string; label?: string };
   plans: { title: string; lead: string; items: ServicePlan[]; notes: string[] };
   /** Real projects from FEATURED_PROJECTS shown as references, with their original images. */
   references?: { title: string; lead: string; projectIds: string[] };
-  process: { title: string; lead: string; steps: IconItem[] };
-  cta: { title: string; text: string; button: string };
-  /** Optional commercial content rendered by ServiceExtras (who it is for, problems, modules, FAQ, related services). */
-  audience?: { title: string; lead: string; items: string[] };
-  problems?: { title: string; lead: string; items: TextItem[] };
-  /** Modules that can be included depending on the agreed scope; never a promise that every project has them. */
-  scopeFeatures?: { title: string; lead: string; items: TextItem[] };
+  process: { title: string; lead?: string; steps: IconItem[] };
+  /** `whatsapp` is the page-specific message sent to CONTACT_INFO's number from the closing section. */
+  cta: { title: string; text: string; button: string; whatsapp?: string };
+  /** Optional commercial content rendered by ServiceExtras (who it is for, problems, what can be developed, FAQ, related services). */
+  audience?: { title: string; text: string };
+  problems?: { title: string; items: string[] };
+  /** Options subject to the agreed scope, written as "Label: detail."; never a promise that every project has them. */
+  scopeFeatures?: { title: string; items: string[]; note?: string };
   /** Visible questions; the FAQPage JSON-LD mirrors them exactly. No prices, durations or plan names. */
-  faq?: { title: string; lead: string; items: FaqItem[] };
+  faq?: { title: string; items: FaqItem[] };
   /** Slugs of existing visible categories, linked with their labels. */
-  related?: { title: string; lead: string; slugs: string[] };
+  related?: { title: string; slugs: string[] };
 };

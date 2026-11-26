@@ -5,7 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import ts from 'typescript';
 
-// service-pages-seo S1-S5: richer, truthful content for restaurantes, ecommerce and sistemas-de-gestion.
+// service-pages-copy-v2 S1-S9: the user's exact commercial and SEO copy for restaurantes, ecommerce and sistemas-de-gestion.
 // Production modules rendered without a server (same harness as services-without-plans.test.mjs).
 function harness() {
   const cache = new Map();
@@ -42,150 +42,302 @@ const expand = tree => {
 };
 const nodes = tree => !tree || typeof tree !== 'object' ? [] : Array.isArray(tree) ? tree.flatMap(nodes) : [tree, ...[tree.props?.children].flat(Infinity).flatMap(nodes)];
 const text = tree => tree == null || typeof tree === 'boolean' ? '' : typeof tree !== 'object' ? String(tree) : Array.isArray(tree) ? tree.map(text).join('') : [tree.props?.children].flat(Infinity).map(text).join('');
+const clean = tree => text(tree).replace(/\s+/g, ' ').trim();
 const links = tree => nodes(tree).filter(node => node.type === 'next/link' || node.type === 'a');
-const section = (tree, titleId) => nodes(tree).find(node => node.type === 'section' && node.props['aria-labelledby'] === titleId);
+const sections = (tree, titleId) => nodes(tree).filter(node => node.type === 'section' && node.props['aria-labelledby'] === titleId);
+const section = (tree, titleId) => sections(tree, titleId)[0];
+const byType = (tree, type) => nodes(tree).filter(node => node.type === type);
 
 const h = harness();
-const { SERVICE_CATEGORIES, LEGACY_SERVICE_CATEGORIES, serviceCategory } = h.load('src/data/serviceCategories/index.ts');
-const ALL = [...SERVICE_CATEGORIES, ...LEGACY_SERVICE_CATEGORIES];
-const VISIBLE = SERVICE_CATEGORIES.map(category => category.slug);
-const render = async slug => expand(await h.load('src/app/servicios/[categoria]/page.tsx').default({ params: Promise.resolve({ categoria: slug }) }));
-const SLUGS = ['restaurantes', 'ecommerce', 'sistemas-de-gestion'];
+const { SERVICE_CATEGORIES, serviceCategory } = h.load('src/data/serviceCategories/index.ts');
+const { CONTACT_INFO } = h.load('src/data/content.ts');
+const { CASE_STUDIES } = h.load('src/data/cases.ts');
+const enquiry = h.load('src/lib/enquiry.ts');
+const page = h.load('src/app/servicios/[categoria]/page.tsx');
+const render = async slug => expand(await page.default({ params: Promise.resolve({ categoria: slug }) }));
+const WA = 'https://wa.me/573057173986';
 
-/** Every string written for this feature: metadata, the new optional fields, CTA and process copy. */
-const newCopy = category => [
-  category.metaTitle, category.metaDescription,
-  category.audience?.title, category.audience?.lead, ...(category.audience?.items ?? []),
-  category.problems?.title, category.problems?.lead, ...(category.problems?.items ?? []).flatMap(item => [item.title, item.text]),
-  category.scopeFeatures?.title, category.scopeFeatures?.lead, ...(category.scopeFeatures?.items ?? []).flatMap(item => [item.title, item.text]),
-  category.faq?.title, category.faq?.lead, ...(category.faq?.items ?? []).flatMap(item => [item.question, item.answer]),
-  category.related?.title, category.related?.lead,
-  category.cta.title, category.cta.text, category.cta.button,
-  category.process.lead, ...category.process.steps.flatMap(step => [step.title, step.text]),
-].filter(value => value !== undefined);
-const PRICE = /\$|\bCOP\b|\bdesde\b|por cotizar/i;
-const DURATION = /\b(semanas?|d[ií]as?|mes(es)?|plazos?)\b/i;
-const TESTIMONIAL = /testimonio|reseña|calificaci|estrellas|★|\d+\s*%/i;
-const LUPE_UNDELIVERED = /\bPOS\b|punto de venta|cocina|caja|inventario|pedido|comanda|mesero/i;
-const planStrings = category => [
-  ...category.plans.items.flatMap(plan => [plan.name, plan.summary, ...plan.scope, ...(plan.billing ? [plan.billing] : [])]),
-  ...category.plans.notes, 'Implementación (pago único)',
+// S6: the same four process steps on every page.
+const PROCESS = [
+  ['Descubrimos', 'Entendemos el negocio y sus necesidades.'],
+  ['Definimos', 'Acordamos funcionalidades, entregables y alcance.'],
+  ['Diseñamos y desarrollamos', 'Compartimos avances revisables.'],
+  ['Lanzamos', 'Realizamos las verificaciones y la entrega acordadas.'],
 ];
 
-test('S3 service metaTitles and metaDescriptions are unique across every category', () => {
-  const titles = ALL.map(category => category.metaTitle), descriptions = ALL.map(category => category.metaDescription);
-  assert.equal(new Set(titles).size, titles.length, 'unique metaTitles');
-  assert.equal(new Set(descriptions).size, descriptions.length, 'unique metaDescriptions');
+// S3, S4, S5 and L1 verbatim.
+const PAGES = {
+  restaurantes: {
+    title: 'Desarrollo web para restaurantes | TreesSet Developers',
+    description: 'Creamos páginas web, menús digitales y soluciones a medida para restaurantes. Presenta tu cocina y organiza pedidos o reservas según tus necesidades.',
+    h1: 'Desarrollo web y soluciones digitales para restaurantes',
+    lead: 'Haz que tus clientes conozcan tu restaurante, exploren tu menú y encuentren cómo contactarte. En TreesSet Developers creamos páginas web y herramientas a medida para presentar tu cocina y organizar tu operación.',
+    cta: 'Cotizar mi proyecto',
+    secondary: ['Conocer La Lupe', '/casos/la-lupe'],
+    audience: 'Para restaurantes, cafeterías y negocios de comida que necesitan mejorar su presencia en internet o gestionar sus procesos con herramientas adaptadas a su forma de trabajar.',
+    problems: ['Tu restaurante, más fácil de conocer y gestionar', [
+      'Información y menús dispersos entre publicaciones y mensajes.',
+      'Dificultad para mantener actualizados productos, precios y horarios.',
+      'Pedidos y reservas que requieren demasiadas conversaciones.',
+      'Procesos operativos que necesitan mayor organización.',
+    ]],
+    develop: [
+      'Web del restaurante: concepto, fotografías, platos destacados, horarios y sedes.',
+      'Menú digital: categorías, productos, descripciones y precios.',
+      'Pedidos por WhatsApp: selección de productos y envío del pedido para confirmar disponibilidad.',
+      'Reservas: solicitudes o gestión de disponibilidad, según el alcance.',
+      'Panel administrativo: actualización de información, productos y pedidos.',
+      'Gestión operativa: herramientas para cocina, caja e inventario, si el proyecto lo requiere.',
+    ],
+    note: 'Definimos contigo las funciones necesarias y las incluimos expresamente en la propuesta.',
+    process: ['Cómo definimos el alcance', undefined],
+    faq: [
+      ['¿Puedo empezar solo con una página y un menú digital?', 'Sí. Podemos definir una primera versión enfocada en presentar tu restaurante, mostrar el menú y facilitar el contacto, y evaluar nuevas funciones más adelante.'],
+      ['¿Puedo actualizar los productos y los precios?', 'Podemos incluir un panel para gestionar esa información. Esta funcionalidad debe formar parte del alcance acordado.'],
+      ['¿Los pedidos por WhatsApp incluyen pagos en línea?', 'Son funciones distintas. Podemos plantear pedidos enviados por WhatsApp o evaluar una integración de pagos, según lo que necesite el proyecto.'],
+      ['¿Cuánto cuesta y cuánto tarda?', 'Depende del número de páginas, las funcionalidades, las integraciones y los materiales disponibles. Definimos el alcance antes de presentar el presupuesto y el plazo estimado.'],
+    ],
+    closing: ['¿Qué necesita tu restaurante?', 'Cuéntanos cuántas sedes tienes, cómo recibes los pedidos y qué te gustaría mejorar. Con esa información definimos el alcance y preparamos una cotización.', 'Cotizar mi solución para restaurante'],
+    whatsapp: 'Hola, quiero cotizar una solución para mi restaurante. Mi negocio es ___ y necesito ___.',
+    related: ['sistemas-de-gestion'],
+    concept: /Vista conceptual/,
+  },
+  ecommerce: {
+    title: 'Desarrollo de tiendas virtuales | TreesSet Developers',
+    description: 'Desarrollamos tiendas virtuales a medida con catálogo, carrito y opciones de pago y envío según tu proyecto. Cuéntanos qué necesita tu negocio.',
+    h1: 'Desarrollo de tiendas virtuales para tu negocio',
+    lead: 'Convierte tu catálogo en una experiencia de compra clara y fácil de usar. Creamos tiendas virtuales adaptadas a tus productos, tus clientes y la manera en que administras tu negocio.',
+    cta: 'Cotizar mi tienda virtual',
+    audience: 'Para marcas y comercios que quieren empezar a vender por internet, renovar su tienda o dejar de gestionar todo su catálogo y sus pedidos de forma manual.',
+    problems: ['Facilita el camino entre descubrir un producto y comprarlo', [
+      'Catálogos desactualizados o difíciles de consultar.',
+      'Consultas repetitivas sobre precios, opciones y disponibilidad.',
+      'Pedidos repartidos entre mensajes y registros manuales.',
+      'Experiencias de compra que resultan confusas en el celular.',
+    ]],
+    develop: [
+      'Catálogo organizado: categorías, fotografías y fichas de producto.',
+      'Variaciones: tallas, colores u otras opciones que necesites.',
+      'Carrito y compra: selección de productos y proceso de pedido.',
+      'Pagos: integración de pasarelas según el país, proveedor y requisitos.',
+      'Envíos: configuración de zonas, tarifas y condiciones acordadas.',
+      'Administración: gestión de productos, existencias y pedidos.',
+      'Cuentas de clientes: historial de compras y funciones definidas para el proyecto.',
+    ],
+    note: 'Las integraciones, costos de terceros y funcionalidades se especifican en la cotización.',
+    process: ['Cómo definimos el alcance', undefined],
+    faq: [
+      ['¿Puedo empezar con un catálogo y añadir compra en línea después?', 'Podemos evaluar una implementación por etapas. Conviene definir desde el inicio qué funciones necesitarás incorporar para planear la solución.'],
+      ['¿Qué métodos de pago puedo ofrecer?', 'Depende del país, de las pasarelas disponibles y de los requisitos de tu negocio. Revisamos las opciones antes de definir la integración.'],
+      ['¿Puedo administrar mis productos y pedidos?', 'Podemos incluir herramientas para gestionar productos, precios, existencias y pedidos, según el alcance acordado.'],
+      ['¿La cotización incluye dominio, alojamiento y comisiones de pago?', 'La propuesta debe indicar qué incluye y qué servicios tienen costos externos o recurrentes, como dominio, alojamiento, pasarelas o herramientas de terceros.'],
+    ],
+    closing: ['Construyamos la tienda que necesita tu marca', 'Cuéntanos qué vendes, cuántos productos tienes, a dónde realizas envíos y cómo quieres recibir los pagos.', 'Quiero cotizar mi tienda'],
+    whatsapp: 'Hola, quiero cotizar una tienda virtual. Vendo ___, tengo aproximadamente ___ productos y necesito vender en ___.',
+    related: ['sistemas-de-gestion', 'automatizacion'],
+    concept: /Propuesta ilustrativa/,
+  },
+  'sistemas-de-gestion': {
+    title: 'Software de gestión a medida | TreesSet Developers',
+    description: 'Creamos sistemas de gestión a medida para organizar procesos, coordinar equipos y centralizar información. Define tu proyecto con TreesSet Developers.',
+    h1: 'Software de gestión a medida para empresas',
+    lead: 'Centraliza la información y organiza los procesos que hoy manejas entre mensajes, hojas de cálculo y herramientas desconectadas. Desarrollamos software adaptado a la operación de tu empresa.',
+    cta: 'Hablemos de mi operación',
+    audience: 'Para empresas y equipos que necesitan coordinar personas, consultar información y dar seguimiento a sus procesos desde un mismo sistema.',
+    problems: ['Organiza los procesos que sostienen tu negocio', [
+      'Información duplicada o dispersa.',
+      'Falta de claridad sobre estados y responsables.',
+      'Tareas repetitivas que consumen tiempo.',
+      'Dificultad para consultar datos y preparar reportes.',
+    ]],
+    develop: [
+      'Paneles administrativos: información y acciones según cada función.',
+      'Usuarios y permisos: accesos adecuados para cada integrante.',
+      'Gestión de procesos: pedidos, servicios, tareas, reservas o inventario.',
+      'Seguimiento: estados, responsables y registro de cambios.',
+      'Reportes: consultas, filtros y exportaciones según tus necesidades.',
+      'Integraciones: conexión con otras herramientas cuando sea técnicamente viable.',
+      'Automatización: acciones para reducir tareas repetitivas.',
+    ],
+    note: undefined,
+    process: ['Empezamos por entender tu operación', 'Primero entendemos cómo trabaja tu equipo. Después identificamos las prioridades y proponemos los módulos necesarios. Podemos plantear una primera versión y ampliar sus funciones por etapas.'],
+    faq: [
+      ['¿Debo reemplazar todas mis herramientas?', 'No necesariamente. Primero revisamos cuáles conviene conservar, cuáles pueden integrarse y qué procesos requieren una solución nueva.'],
+      ['¿Pueden conectar el sistema con herramientas que ya usamos?', 'Podemos evaluar integraciones según las APIs, permisos, documentación y restricciones de cada proveedor.'],
+      ['¿Podemos desarrollar el sistema por módulos?', 'Sí, podemos proponer una primera versión con los procesos prioritarios y definir ampliaciones posteriores, según la arquitectura y el alcance acordados.'],
+      ['¿Cómo se calcula el presupuesto?', 'Revisamos los procesos, roles de usuario, módulos, integraciones y necesidades de implementación. Con esa información preparamos una propuesta.'],
+    ],
+    closing: ['¿Qué proceso te está quitando más tiempo?', 'Explícanos cómo lo gestionas actualmente, cuántas personas participan y qué necesitas controlar. Con eso podremos proponer una solución y estimar su alcance.', 'Cotizar mi sistema de gestión'],
+    whatsapp: 'Hola, quiero cotizar un sistema de gestión. Actualmente manejamos ___ con ___ y necesitamos mejorar ___.',
+    related: ['automatizacion'],
+    concept: /Propuesta ilustrativa|Interfaz conceptual/,
+  },
+};
+
+const FORBIDDEN = [
+  [/Plan (básico|medio|completo)/, 'plan badge'],
+  [/\$\s?\d|\bCOP\b|por cotizar/i, 'price'],
+  [/\d+\s*(semanas?|d[ií]as?|mes(es)?|horas?)\b/i, 'duration'],
+  [/testimonio|reseña|calificaci|estrellas|★|\d+\s*%/i, 'testimonial or rating'],
+  [/ilimitad|mantenimiento incluido|garantizad|primer lugar en Google/i, 'unconfirmed promise'],
+  [/pago único|cuota recurrente/i, 'plan billing'],
+];
+const closing = tree => nodes(tree).find(node => node.type === 'section' && node.props['data-service-closing'] !== undefined);
+const waHref = message => `${WA}?text=${encodeURIComponent(message)}`;
+
+test('S7 the page WhatsApp helper encodes the message for the configured number', () => {
+  const message = PAGES.restaurantes.whatsapp;
+  assert.equal(new URL(CONTACT_INFO.whatsappUrl).pathname, '/573057173986');
+  assert.equal(enquiry.whatsAppMessageUrl(message), waHref(message));
+  assert.equal(new URL(enquiry.whatsAppMessageUrl(message)).searchParams.get('text'), message);
 });
 
-for (const slug of SLUGS) {
-  const category = serviceCategory(slug);
-
-  test(`S3 /servicios/${slug} has its own title and a natural 70-160 character description without plan names`, () => {
-    assert.match(category.metaTitle, / \| TreesSet Developers$/);
-    const length = [...category.metaDescription].length;
-    assert.ok(length >= 70 && length <= 160, `description length ${length}`);
-    for (const plan of category.plans.items) assert.ok(!category.metaDescription.includes(plan.name), `no plan name ${plan.name}`);
+for (const [slug, copy] of Object.entries(PAGES)) {
+  test(`S8 /servicios/${slug} has the exact SEO title and description, mirrored in Open Graph, canonical and no keywords`, async () => {
+    const category = serviceCategory(slug);
+    assert.equal(category.metaTitle, copy.title);
+    assert.equal(category.metaDescription, copy.description);
+    const meta = await page.generateMetadata({ params: Promise.resolve({ categoria: slug }) });
+    assert.equal(meta.title, copy.title);
+    assert.equal(meta.description, copy.description);
+    assert.equal(meta.openGraph.title, copy.title);
+    assert.equal(meta.openGraph.description, copy.description);
+    assert.equal(meta.openGraph.url, `/servicios/${slug}`);
+    assert.ok(meta.openGraph.images?.length, 'Open Graph image');
+    assert.equal(meta.alternates.canonical, `/servicios/${slug}`);
+    assert.equal(meta.keywords, undefined, 'no meta keywords');
+    assert.equal(meta.robots, undefined, 'no noindex');
   });
 
-  test(`S2 /servicios/${slug} explains audience, problems, features by scope, process and FAQ`, async () => {
-    assert.ok(category.audience?.items.length >= 3, 'audience data');
-    assert.ok(category.problems?.items.length >= 3, 'problems data');
-    assert.ok(category.scopeFeatures?.items.length >= 4, 'features data');
-    assert.match(category.scopeFeatures.lead, /alcance/i, 'features framed by the agreed scope');
-    assert.ok(category.faq?.items.length >= 4 && category.faq.items.length <= 6, 'four to six FAQs');
+  test(`S3-S5 /servicios/${slug} hero: one exact H1, presentation and one principal quote CTA`, async () => {
     const tree = await render(slug);
-    const audience = section(tree, 'audiencia-title'), problems = section(tree, 'problemas-title'), features = section(tree, 'alcance-title');
-    assert.ok(audience && problems && features, 'audience, problems and features sections');
-    for (const item of category.audience.items) assert.ok(text(audience).includes(item), item);
-    for (const item of category.problems.items) assert.ok(text(problems).includes(item.title) && text(problems).includes(item.text), item.title);
-    for (const item of category.scopeFeatures.items) assert.ok(text(features).includes(item.title) && text(features).includes(item.text), item.title);
+    const h1 = byType(tree, 'h1');
+    assert.equal(h1.length, 1, 'one h1');
+    assert.equal(clean(h1[0]), copy.h1);
+    const hero = byType(tree, 'header').find(node => nodes(node).includes(h1[0]));
+    assert.ok(hero, 'hero header');
+    assert.ok(byType(hero, 'p').some(node => clean(node) === copy.lead), 'exact presentation');
+    const primary = links(hero).filter(link => String(link.props.className).includes('btn-primary'));
+    assert.equal(primary.length, 1, 'one principal hero button');
+    assert.equal(clean(primary[0]), copy.cta);
+    assert.equal(primary[0].props.href, `/contacto?servicio=${slug}`);
+    const secondary = links(hero).filter(link => String(link.props.className).includes('btn-secondary'));
+    if (copy.secondary) {
+      assert.equal(secondary.length, 1);
+      assert.deepEqual([clean(secondary[0]), secondary[0].props.href], copy.secondary);
+    } else assert.equal(secondary.length, 0, 'no secondary hero button');
+    // The quote is the only contact action: hero and closing, both to /contacto?servicio=<slug>.
+    const contact = links(tree).filter(link => String(link.props.href).startsWith('/contacto'));
+    assert.deepEqual(contact.map(link => [link.props.href, clean(link)]), [[`/contacto?servicio=${slug}`, copy.cta], [`/contacto?servicio=${slug}`, copy.closing[2]]]);
+    assert.equal(links(tree).filter(link => link.props.href === '/planes' && clean(link) === 'Ver planes').length, 1, 'single "Ver planes"');
+  });
+
+  test(`S2 /servicios/${slug} sections follow the commercial order with the exact copy and no duplicates`, async () => {
+    const tree = await render(slug), all = nodes(tree);
+    const ids = ['audiencia-title', 'problemas-title', 'desarrollo-title', 'process-title', 'preguntas-servicio-title'];
+    for (const id of ids) assert.equal(sections(tree, id).length, 1, `one #${id}`);
+    for (const id of ['offers-title', 'alcance-title', 'modes-title', 'starts-title']) assert.equal(sections(tree, id).length, 0, `no #${id}`);
+    const order = [...ids.map(id => section(tree, id)), closing(tree)].map(node => all.indexOf(node));
+    assert.ok(order.every(index => index >= 0), 'every section rendered');
+    assert.deepEqual([...order].sort((a, b) => a - b), order, 'sections in commercial order');
+
+    const audience = section(tree, 'audiencia-title');
+    assert.equal(clean(byType(audience, 'h2')[0]), '¿Para quién es?');
+    assert.ok(byType(audience, 'p').some(node => clean(node) === copy.audience), 'exact audience');
+    const problems = section(tree, 'problemas-title');
+    assert.equal(clean(byType(problems, 'h2')[0]), copy.problems[0]);
+    assert.deepEqual(byType(problems, 'li').map(clean), copy.problems[1]);
+    const develop = section(tree, 'desarrollo-title');
+    assert.equal(clean(byType(develop, 'h2')[0]), '¿Qué podemos desarrollar?');
+    assert.deepEqual(byType(develop, 'li').map(clean), copy.develop);
+    const notes = byType(develop, 'p').filter(node => node.props['data-scope-note'] !== undefined).map(clean);
+    assert.deepEqual(notes, copy.note ? [copy.note] : []);
+
     const process = section(tree, 'process-title');
-    assert.ok(process && nodes(process).filter(node => node.type === 'li').length >= 4, 'process steps');
-    assert.doesNotMatch(text(process), DURATION, 'process without durations');
-    const faq = section(tree, 'preguntas-servicio-title');
-    assert.ok(faq, 'FAQ section');
-    const details = nodes(faq).filter(node => node.type === 'details');
-    assert.equal(details.length, category.faq.items.length, 'one details per question');
-    details.forEach((item, index) => {
-      assert.equal(text(nodes(item).find(node => node.type === 'summary')).trim(), category.faq.items[index].question);
-      assert.equal(text(nodes(item).find(node => node.type === 'p')).trim(), category.faq.items[index].answer);
-    });
+    assert.equal(clean(byType(process, 'h2')[0]), copy.process[0]);
+    assert.equal(byType(process, 'ol').length, 1);
+    const lead = byType(process, 'p').filter(node => !nodes(byType(process, 'ol')[0]).includes(node)).map(clean);
+    assert.deepEqual(lead, copy.process[1] ? [copy.process[1]] : []);
+    const steps = byType(byType(process, 'ol')[0], 'li').map(item => [clean(byType(item, 'h3')[0]), clean(byType(item, 'p')[0])]);
+    assert.deepEqual(steps, PROCESS);
+
+    const end = closing(tree);
+    assert.equal(clean(byType(end, 'h2')[0]), copy.closing[0]);
+    assert.ok(byType(end, 'p').some(node => clean(node) === copy.closing[1]), 'exact closing text');
+    const button = links(end).find(link => link.props.href === `/contacto?servicio=${slug}`);
+    assert.equal(clean(button), copy.closing[2]);
+    assert.ok(String(button.props.className).includes('btn-primary'), 'closing button is the principal action');
+    const whatsapp = links(end).filter(link => String(link.props.href).startsWith('https://wa.me/'));
+    assert.equal(whatsapp.length, 1, 'one WhatsApp link');
+    assert.equal(whatsapp[0].props.href, waHref(copy.whatsapp));
+    assert.equal(new URL(whatsapp[0].props.href).searchParams.get('text'), copy.whatsapp);
+    assert.match(whatsapp[0].props.rel, /noopener/);
+    assert.match(clean(whatsapp[0]), /WhatsApp/);
+    assert.equal(links(tree).filter(link => String(link.props.href).startsWith('https://wa.me/')).length, 1, 'WhatsApp only in the closing');
   });
 
-  test(`S2 /servicios/${slug} FAQPage JSON-LD mirrors the visible questions and answers`, async () => {
+  test(`S2 /servicios/${slug} answers exactly the four FAQs, mirrored once in FAQPage JSON-LD`, async () => {
     const tree = await render(slug);
+    const faq = section(tree, 'preguntas-servicio-title');
+    const details = byType(faq, 'details');
+    assert.deepEqual(details.map(item => [clean(byType(item, 'summary')[0]), clean(byType(item, 'p')[0])]), copy.faq);
     const schemas = nodes(tree).filter(node => node.type === 'script' && node.props.type === 'application/ld+json')
       .map(node => JSON.parse(node.props.dangerouslySetInnerHTML.__html)).filter(schema => schema['@type'] === 'FAQPage');
     assert.equal(schemas.length, 1, 'one FAQPage');
-    const faq = section(tree, 'preguntas-servicio-title');
-    const visible = nodes(faq).filter(node => node.type === 'details').map(item => ({
-      '@type': 'Question',
-      name: text(nodes(item).find(node => node.type === 'summary')).trim(),
-      acceptedAnswer: { '@type': 'Answer', text: text(nodes(item).find(node => node.type === 'p')).trim() },
-    }));
-    assert.equal(schemas[0]['@context'], 'https://schema.org');
-    assert.deepEqual(schemas[0].mainEntity, visible);
+    assert.deepEqual(schemas[0], {
+      '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: copy.faq.map(([name, answer]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text: answer } })),
+    });
   });
 
-  test(`S5 /servicios/${slug} links to related existing services by label and to a quote`, async () => {
-    const slugs = [...(category.related?.slugs ?? [])]; // copied out of the vm realm for deepEqual
-    assert.ok(slugs.length >= 2, 'related services');
-    assert.equal(new Set(slugs).size, slugs.length, 'no duplicates');
-    for (const related of slugs) assert.ok(VISIBLE.includes(related) && related !== slug, `existing related slug ${related}`);
+  test(`S8 /servicios/${slug} links contextually to existing service routes`, async () => {
     const tree = await render(slug);
     const block = section(tree, 'relacionados-title');
-    assert.ok(block, 'related section');
+    assert.ok(block, 'related services');
     const related = links(block).filter(link => String(link.props.href).startsWith('/servicios/'));
-    assert.deepEqual(related.map(link => link.props.href), slugs.map(item => `/servicios/${item}`));
-    related.forEach((link, index) => assert.ok(text(link).includes(serviceCategory(slugs[index]).label), `label of ${slugs[index]}`));
-    const quote = links(tree).filter(link => link.props.href === `/contacto?servicio=${slug}` && /cotiza/i.test(text(link)));
-    assert.ok(quote.length >= 1, 'clear quote CTA to /contacto?servicio=<slug>');
+    assert.deepEqual(related.map(link => link.props.href), copy.related.map(item => `/servicios/${item}`));
+    related.forEach((link, index) => {
+      const target = SERVICE_CATEGORIES.find(category => category.slug === copy.related[index]);
+      assert.ok(target, `route /servicios/${copy.related[index]} exists`);
+      assert.ok(clean(link).includes(target.label), `descriptive label ${target.label}`);
+    });
   });
 
-  test(`S4 /servicios/${slug} new copy invents no prices, durations, testimonials or plan content`, () => {
-    const copy = newCopy(category);
-    for (const value of copy) {
-      assert.doesNotMatch(value, PRICE, `no price: ${value}`);
-      assert.doesNotMatch(value, DURATION, `no duration: ${value}`);
-      assert.doesNotMatch(value, TESTIMONIAL, `no testimonial: ${value}`);
-      for (const plan of planStrings(category)) assert.ok(!value.includes(plan), `no plan text "${plan}" in: ${value}`);
+  test(`S2 S9 /servicios/${slug} invents no prices, plazos, testimonials or plan badges and labels conceptual images`, async () => {
+    const tree = await render(slug), body = clean(tree);
+    for (const [pattern, what] of FORBIDDEN) assert.doesNotMatch(body, pattern, `no ${what}`);
+    assert.match(body, copy.concept, 'visible conceptual notice');
+    const images = byType(tree, 'next/image');
+    assert.ok(images.length >= 2, 'illustrations kept');
+    for (const image of images) {
+      const src = String(image.props.src);
+      if (src.startsWith('/images/services/')) assert.ok(image.props.alt === '' || /^Vista conceptual/.test(image.props.alt), `${src} alt`);
+      else assert.equal(src, '/images/projects/la-lupe.webp', `only real project images: ${src}`);
     }
-  });
-
-  test(`S4 /servicios/${slug} keeps conceptual images labelled`, async () => {
-    const tree = await render(slug);
-    assert.ok(text(tree).includes('Vista conceptual'), 'visible "Vista conceptual" label');
-    const images = nodes(tree).filter(node => node.type === 'next/image' && String(node.props.src).startsWith('/images/services/'));
-    assert.ok(images.length >= 2, 'service illustrations');
-    for (const image of images) if (image.props.alt) assert.match(image.props.alt, /^Vista conceptual/, image.props.src);
   });
 }
 
-test('S4 La Lupe appears only on restaurantes and only with delivered features', async () => {
-  for (const slug of ['ecommerce', 'sistemas-de-gestion']) {
-    assert.ok(!text(await render(slug)).includes('La Lupe'), `${slug}: no La Lupe`);
-    assert.ok(!newCopy(serviceCategory(slug)).some(value => value.includes('La Lupe')), `${slug}: no La Lupe in data`);
-  }
+test('S3 restaurantes presents La Lupe with its real image, internal case and external site, without undelivered modules', async () => {
+  for (const slug of ['ecommerce', 'sistemas-de-gestion']) assert.ok(!clean(await render(slug)).includes('La Lupe'), `${slug}: no La Lupe`);
+  assert.ok(CASE_STUDIES.some(item => item.slug === 'la-lupe'), '/casos/la-lupe exists');
   const tree = await render('restaurantes');
   const block = section(tree, 'lupe-title');
   assert.ok(block, 'La Lupe block');
-  const delivered = nodes(block).find(node => node.props?.['data-delivered'] !== undefined);
-  assert.ok(delivered, 'delivered features list');
-  const items = nodes(delivered).filter(node => node.type === 'li').map(text);
-  assert.equal(items.length, 4);
-  for (const [index, pattern] of [/presentación/i, /menú con precios/i, /platos destacados.*fotos reales/i, /catering.*WhatsApp/i].entries()) assert.match(items[index], pattern);
-  for (const item of items) assert.doesNotMatch(item, LUPE_UNDELIVERED, item);
+  assert.equal(clean(byType(block, 'h2')[0]), 'Un proyecto que puedes conocer');
+  assert.equal(clean(byType(block, 'h3')[0]), 'La Lupe');
+  assert.ok(byType(block, 'p').some(node => clean(node) === 'Desarrollamos una web para presentar la identidad del restaurante, su menú y sus platos destacados, con contacto por WhatsApp.'));
+  const internal = links(block).filter(link => link.props.href === '/casos/la-lupe');
+  assert.equal(internal.length, 1, 'internal case link');
+  assert.match(clean(internal[0]), /La Lupe/);
+  const external = links(block).filter(link => link.props.href === 'https://lalupe.co/');
+  assert.equal(external.length, 1, 'external site button');
+  assert.match(external[0].props.rel, /noopener/);
+  assert.match(clean(external[0]), /La Lupe/);
+  const images = byType(block, 'next/image');
+  assert.deepEqual(images.map(image => image.props.src), ['/images/projects/la-lupe.webp']);
+  assert.match(images[0].props.alt, /La Lupe/);
   const note = nodes(block).find(node => node.props?.['data-illustrative-note'] !== undefined);
-  assert.ok(note, 'illustrative note');
-  assert.match(text(note), /ilustrativ/i);
-  assert.match(text(note), /punto de venta|POS/);
-  assert.match(text(note), /cocina/);
-  assert.match(text(note), /caja/);
-  // Outside the illustrative note, nothing ties La Lupe to modules it does not have.
-  const claims = nodes(tree).filter(node => ['p', 'li', 'h3', 'summary'].includes(node.type) && node !== note && !nodes(note).includes(node) && text(node).includes('La Lupe'));
-  for (const claim of claims) assert.doesNotMatch(text(claim), LUPE_UNDELIVERED, text(claim));
-  for (const item of serviceCategory('restaurantes').faq?.items ?? []) {
-    if (`${item.question} ${item.answer}`.includes('La Lupe')) assert.doesNotMatch(item.answer, LUPE_UNDELIVERED, item.answer);
-  }
+  const claims = nodes(tree).filter(node => ['p', 'li', 'h3', 'summary', 'figcaption'].includes(node.type) && !(note && nodes(note).includes(node)) && text(node).includes('La Lupe'));
+  for (const claim of claims) assert.doesNotMatch(clean(claim), /panel|reserva|pago|inventario/i, clean(claim));
+  for (const image of byType(tree, 'next/image')) if (/La Lupe/.test(image.props.alt)) assert.equal(image.props.src, '/images/projects/la-lupe.webp');
 });
