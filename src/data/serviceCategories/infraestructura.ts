@@ -1,19 +1,22 @@
 import { Activity, AppWindow, Cloud, CodeXml, Database, Layers, Network, Rocket, Search, Server, Settings } from 'lucide-react';
 import type { ServiceCategory } from './types';
 
-// Copy from Images/Infraestructura tecnológica para crecer-14.png.
+// Copy from Images/Infraestructura tecnológica para crecer-14.png; commercial and SEO content per
+// odd/tasks/service-pages-remaining.md S14: only the confirmed capabilities (servidores en la nube, redes, despliegues
+// y dominios, respaldos y monitoreo), implementation distinguished from recurring administration, no uptime or
+// security promises. Certificates are not part of the confirmed scope (dato pendiente de confirmar).
 export const infraestructura: ServiceCategory = {
   slug: 'infraestructura',
   label: 'Infraestructura',
   icon: Server,
-  metaTitle: 'Infraestructura tecnológica y nube | TreesSet Developers',
-  metaDescription: 'Diseñamos, implementamos y operamos la infraestructura que tu software necesita: servidores en la nube, redes seguras, despliegues con dominio y respaldo continuo.',
+  metaTitle: 'Infraestructura en la nube y despliegues | TreesSet Developers',
+  metaDescription: 'Configuramos servidores en la nube, redes, despliegues, dominios, respaldos y monitoreo para tus aplicaciones. Implementación o administración recurrente.',
   hero: {
     badge: 'Infraestructura',
-    title: 'La base tecnológica',
-    highlight: 'para seguir creciendo.',
-    lead: 'Diseñamos, implementamos y operamos la infraestructura que tu software necesita, con servidores en la nube, redes seguras, despliegues con dominio y respaldo continuo.',
-    cta: 'Hablemos de tu infraestructura',
+    title: 'Infraestructura en la nube',
+    highlight: 'para tus aplicaciones',
+    lead: 'Preparamos el entorno donde funcionan tus aplicaciones: servidores, redes, despliegues, dominios y respaldos. Puedes contratar solo la implementación o sumar una administración recurrente.',
+    cta: 'Hablemos de mi infraestructura',
   },
   offers: {
     title: '¿Qué incluye este servicio?',
@@ -25,8 +28,9 @@ export const infraestructura: ServiceCategory = {
     ],
   },
   concept: {
-    title: 'Panel de entornos, estado y respaldos',
-    text: 'Una vista centralizada para gestionar tus entornos (producción, staging y desarrollo), consultar su estado y controlar los respaldos.',
+    title: 'Entornos, estado y respaldos',
+    label: 'Vista conceptual · Propuesta ilustrativa',
+    text: 'Así podrían organizarse los entornos de producción, pruebas y desarrollo, con su estado y su último respaldo. Imagen ilustrativa con datos de ejemplo.',
     alt: 'Vista conceptual: panel de infraestructura con los entornos de producción, staging y desarrollo, su estado y su último respaldo.',
   },
   plans: {
@@ -40,14 +44,54 @@ export const infraestructura: ServiceCategory = {
     notes: ['Proveedores de nube, dominios, licencias y consumo se pagan según contratación.', 'No se garantiza un tiempo de disponibilidad (uptime).', 'El alcance, los entregables y los costos externos se acuerdan antes de iniciar.'],
   },
   process: {
-    title: 'Proceso de entrega',
-    lead: 'Un proceso claro y colaborativo para dejar tu infraestructura lista y en operación.',
+    title: 'De tu arquitectura actual al entorno acordado',
     steps: [
-      { icon: Search, title: 'Diagnóstico', text: 'Entendemos tus necesidades, requisitos y el contexto del proyecto.' },
-      { icon: Layers, title: 'Arquitectura', text: 'Definimos la arquitectura, los componentes y el alcance de la infraestructura.' },
+      { icon: Search, title: 'Diagnóstico', text: 'Revisamos tu arquitectura actual, proveedores, aplicaciones y necesidades operativas.' },
+      { icon: Layers, title: 'Arquitectura', text: 'Definimos los componentes y el alcance de la implementación.' },
       { icon: CodeXml, title: 'Implementación', text: 'Configuramos, desplegamos y validamos el entorno acordado.' },
-      { icon: Activity, title: 'Seguimiento', text: 'Acompañamos la operación, con mantenimiento, respaldos y ajustes dentro del alcance.' },
+      { icon: Activity, title: 'Administración opcional', text: 'Si la contratas, damos seguimiento al entorno dentro del alcance recurrente acordado.' },
     ],
   },
-  cta: { title: 'Agenda una consulta de infraestructura', text: 'Conversemos sobre tus necesidades y definamos el plan más adecuado.', button: 'Hablemos ahora' },
+  cta: {
+    title: '¿En qué punto está tu infraestructura?',
+    text: 'Cuéntanos cómo está montada hoy tu aplicación, qué proveedores usas y qué necesitas resolver: publicarla, ordenar el entorno o mantenerlo en el tiempo.',
+    button: 'Cotizar mi infraestructura',
+    whatsapp: 'Hola, quiero cotizar un servicio de infraestructura. Mi aplicación es ___, hoy usamos ___ y necesito ___.',
+  },
+  audience: {
+    title: '¿Para quién es?',
+    text: 'Para empresas y equipos que tienen una aplicación lista para publicar, necesitan ordenar un entorno existente o quieren apoyo para administrarlo después de la implementación.',
+  },
+  problems: {
+    title: 'Una base técnica más clara y ordenada',
+    items: [
+      'Aplicaciones publicadas sin un proceso de despliegue definido.',
+      'Dominios, servidores y accesos configurados por distintas personas sin un registro común.',
+      'Respaldos que no se hacen con regularidad o que nadie ha verificado.',
+      'Poca visibilidad sobre el estado del entorno.',
+    ],
+  },
+  scopeFeatures: {
+    title: '¿Qué podemos configurar?',
+    items: [
+      'Servidores en la nube: aprovisionamiento y configuración según las necesidades de tu aplicación.',
+      'Redes y accesos: conectividad y permisos de acceso definidos para el entorno.',
+      'Despliegues: publicación de tu aplicación en el entorno acordado.',
+      'Dominios: configuración del dominio con el que se accede a tu aplicación.',
+      'Respaldos: copias de seguridad según la frecuencia y el alcance acordados.',
+      'Monitoreo: seguimiento del estado del entorno.',
+      'Administración recurrente: mantenimiento, respaldos y ajustes del entorno, como servicio aparte de la implementación.',
+    ],
+    note: 'Proveedores de nube, dominios, licencias y consumo se pagan según cada contratación. No prometemos disponibilidad absoluta (uptime) ni seguridad total.',
+  },
+  faq: {
+    title: 'Preguntas frecuentes',
+    items: [
+      { question: '¿Qué diferencia hay entre implementar y administrar la infraestructura?', answer: 'La implementación deja configurado el entorno acordado. La administración recurrente es un servicio aparte para dar seguimiento, mantener los respaldos y hacer ajustes dentro de un alcance definido.' },
+      { question: '¿Pueden trabajar con mi proveedor de nube actual?', answer: 'Revisamos tu proveedor y tu arquitectura actuales antes de proponer cambios. La viabilidad depende de los accesos y servicios disponibles en tu cuenta.' },
+      { question: '¿Quién paga los servidores, el dominio y el consumo?', answer: 'Se pagan aparte del servicio, según la contratación con cada proveedor. Antes de iniciar te indicamos qué servicios externos se necesitan.' },
+      { question: '¿Mi aplicación quedará siempre en línea y protegida?', answer: 'Ningún entorno está libre de interrupciones o riesgos. Configuramos respaldos y monitoreo según el alcance, pero no prometemos disponibilidad absoluta ni seguridad total.' },
+    ],
+  },
+  related: { title: 'Servicios relacionados', slugs: ['soporte-tecnico', 'sistemas-de-gestion'] },
 };

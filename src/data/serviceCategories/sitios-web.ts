@@ -1,19 +1,21 @@
 import { Building2, CodeXml, FileText, Layers, Monitor, Network, Rocket, Settings, TabletSmartphone, Tag } from 'lucide-react';
 import type { ServiceCategory } from './types';
 
-// Copy from Images/Servicios web y planes a medida-15.png.
+// Copy from Images/Servicios web y planes a medida-15.png; commercial and SEO content per
+// odd/tasks/service-pages-remaining.md S15 (no Google rankings or accessibility certifications). La Lupe and
+// Bendita Gracia are shown only with the features they actually delivered.
 export const sitiosWeb: ServiceCategory = {
   slug: 'sitios-web',
   label: 'Webs corporativas e institucionales',
   icon: Building2,
   metaTitle: 'Sitios web corporativos e institucionales | TreesSet Developers',
-  metaDescription: 'Diseñamos y desarrollamos sitios web corporativos e institucionales que comunican tu propósito y presentan tus servicios, con una experiencia clara y administrable.',
+  metaDescription: 'Diseñamos sitios web corporativos e institucionales para presentar tus servicios, organizar tu información y facilitar el contacto con tu público.',
   hero: {
-    title: 'Una presencia digital',
-    highlight: 'a la altura de lo que haces.',
-    lead: 'Diseñamos y desarrollamos sitios web corporativos e institucionales que comunican tu propósito, presentan tus servicios y te conectan con tus públicos, con una experiencia clara, moderna y administrable.',
+    title: 'Diseño de sitios web',
+    highlight: 'corporativos e institucionales',
+    lead: 'Presenta lo que hace tu organización con un sitio claro y fácil de recorrer. Organizamos tus servicios, proyectos e información de contacto para que tu público encuentre lo que busca.',
     cta: 'Solicitar propuesta',
-    chips: ['Corporativas', 'Institucionales', 'Portafolios', 'CMS'],
+    chips: ['Corporativas', 'Institucionales', 'Portafolios', 'Contenido administrable'],
   },
   offers: {
     title: '¿Qué incluye este servicio?',
@@ -25,8 +27,9 @@ export const sitiosWeb: ServiceCategory = {
     ],
   },
   concept: {
-    title: 'Estructura clara, contenido editable y orientada a tus objetivos.',
-    text: 'Así podría organizarse tu sitio: un mapa de navegación simple y un diseño moderno, con secciones clave y contenido que puedes administrar (según el plan).',
+    title: 'Estructura clara y contenido orientado a tus objetivos',
+    label: 'Vista conceptual · Propuesta ilustrativa',
+    text: 'Así podría organizarse tu sitio: un mapa de navegación simple con secciones como inicio, nosotros, servicios y contacto. Imagen ilustrativa con contenido de ejemplo.',
     alt: 'Vista conceptual: mapa de navegación del sitio (Inicio, Nosotros, Servicios, Recursos, Contacto) junto a las pantallas Quiénes somos y Nuestros servicios.',
   },
   plans: {
@@ -39,15 +42,60 @@ export const sitiosWeb: ServiceCategory = {
     ],
     notes: ['El alcance, los entregables y los costos externos se acuerdan antes de iniciar.', 'Dominio, hosting, contenido y mantenimiento según alcance.'],
   },
+  references: {
+    title: 'Sitios que puedes conocer',
+    lead: 'Bendita Gracia es un sitio con catálogo de velas y pedidos por WhatsApp. La Lupe es la web de un restaurante con su presentación, menú, platos destacados y contacto por WhatsApp. Te mostramos solo las funciones que se entregaron.',
+    projectIds: ['equipo-bendita-gracia', 'equipo-la-lupe'],
+  },
   process: {
-    title: 'Proceso de entrega',
-    lead: 'Un proceso claro, colaborativo y enfocado en un resultado que te represente.',
+    title: 'Cómo construimos tu sitio',
     steps: [
-      { icon: Tag, title: 'Identidad', text: 'Revisamos tu marca, objetivos y público para definir la dirección del sitio.' },
-      { icon: FileText, title: 'Contenido', text: 'Organizamos y estructuramos la información: secciones, textos e insumos necesarios.' },
-      { icon: CodeXml, title: 'Diseño y desarrollo', text: 'Diseñamos la experiencia visual y desarrollamos tu sitio según el plan elegido.' },
-      { icon: Rocket, title: 'Publicación', text: 'Realizamos las pruebas, ajustes finales y ponemos tu sitio en línea (según el alcance).' },
+      { icon: Tag, title: 'Objetivos', text: 'Revisamos tu marca, tus objetivos y el público al que te diriges.' },
+      { icon: FileText, title: 'Estructura', text: 'Organizamos las secciones, los textos y los materiales disponibles.' },
+      { icon: CodeXml, title: 'Diseño y desarrollo', text: 'Diseñamos y desarrollamos el sitio, con avances que puedes revisar.' },
+      { icon: Rocket, title: 'Publicación', text: 'Hacemos las pruebas acordadas y publicamos el sitio según el alcance.' },
     ],
   },
-  cta: { title: '¿Hacemos realidad tu sitio web?', text: 'Conversemos sobre tus objetivos, el alcance y el plan más adecuado para tu organización.', button: 'Solicita una consulta' },
+  cta: {
+    title: '¿Qué debe comunicar tu sitio?',
+    text: 'Cuéntanos tus objetivos, a qué público te diriges, qué secciones e idiomas necesitas y qué materiales tienes listos.',
+    button: 'Cotizar mi sitio web',
+    whatsapp: 'Hola, quiero cotizar un sitio web corporativo. Mi organización es ___ y necesito ___.',
+  },
+  audience: {
+    title: '¿Para quién es?',
+    text: 'Para empresas, profesionales, fundaciones e instituciones que necesitan presentar sus servicios, proyectos o información con una imagen profesional.',
+  },
+  problems: {
+    title: 'Que tu sitio comunique lo que haces',
+    items: [
+      'Información desactualizada o repartida en varios canales.',
+      'Servicios que no se explican con claridad.',
+      'Visitantes que no saben cómo contactarte.',
+      'Un sitio difícil de leer en el celular.',
+    ],
+  },
+  scopeFeatures: {
+    title: '¿Qué podemos desarrollar?',
+    items: [
+      'Presentación: quiénes son, qué hacen y qué los diferencia.',
+      'Servicios: secciones organizadas para explicar cada servicio o área.',
+      'Proyectos o portafolio: muestras de trabajo con la información que decidas publicar.',
+      'Formularios y contacto: canales para recibir consultas, como un formulario o WhatsApp.',
+      'Contenido administrable: panel para actualizar textos, imágenes o secciones definidas.',
+      'Diseño adaptable: lectura cómoda en computador, tablet y celular.',
+    ],
+    note: 'Dominio, alojamiento, redacción de contenidos y mantenimiento se definen en la propuesta, según el alcance.',
+  },
+  faq: {
+    title: 'Preguntas frecuentes',
+    items: [
+      { question: '¿Qué materiales necesito para empezar mi sitio web?', answer: 'Logotipo, textos, fotografías y la información de tus servicios o proyectos. Si falta parte del material, lo identificamos al definir el alcance.' },
+      { question: '¿Podré actualizar el contenido del sitio por mi cuenta?', answer: 'Si el proyecto incluye un panel administrable, podrás editar los textos, imágenes o secciones que se definan en la propuesta.' },
+      { question: '¿Mi sitio aparecerá en los primeros resultados de Google?', answer: 'Preparamos una estructura ordenada, con títulos y descripciones adecuados, pero las posiciones en buscadores dependen de muchos factores externos y no las prometemos.' },
+      { question: '¿El sitio puede estar en varios idiomas?', answer: 'Podemos evaluarlo. Cuéntanos qué idiomas necesitas y quién preparará las traducciones para incluirlo en el alcance.' },
+      { question: '¿El sitio cumple normas de accesibilidad?', answer: 'Cuidamos aspectos como el contraste, la jerarquía de títulos y la navegación según el alcance, pero no entregamos certificaciones de accesibilidad.' },
+    ],
+  },
+  related: { title: 'Servicios relacionados', slugs: ['ecommerce', 'redes-sociales'] },
 };
