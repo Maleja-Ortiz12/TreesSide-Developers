@@ -1,18 +1,19 @@
-import { ChartColumn, CircleCheck, ClipboardList, Database, FileText, MessageCircle, Monitor, RefreshCw, Search } from 'lucide-react';
+import { ChartColumn, CircleCheck, ClipboardList, Database, FileText, Monitor, RefreshCw, Search } from 'lucide-react';
 import type { ServiceCategory } from './types';
 
-// Copy from Images/Datos visibles, decisiones más claras-3.png.
+// Commercial and SEO copy per odd/tasks/service-pages-remaining.md S3 (consulta e interpretación de información, S20); the
+// conceptual view and plans keep the copy of Images/Datos visibles, decisiones más claras-3.png.
 export const datosYAnalitica: ServiceCategory = {
   slug: 'datos-y-analitica',
   label: 'Datos y analítica',
   icon: ChartColumn,
-  metaTitle: 'Datos, BI y analítica para tu negocio | TreesSet Developers',
-  metaDescription: 'Transformamos tus datos en información clara: limpieza de datos, BI, exploración y reportes.',
+  metaTitle: 'Análisis de datos y reportes para empresas | TreesSet Developers',
+  metaDescription: 'Organizamos tu información, conectamos fuentes de datos y creamos reportes y tableros con los indicadores que tu equipo necesita consultar.',
   hero: {
-    title: 'Tus datos tienen historias.',
-    highlight: 'Hagámoslas visibles.',
-    lead: 'Transformamos tus datos en información clara y útil para tomar mejores decisiones, con procesos de calidad, visualizaciones efectivas y análisis a la medida de tu negocio.',
-    cta: 'Solicitar una consulta',
+    title: 'Análisis de datos y reportes',
+    highlight: 'para tu empresa',
+    lead: 'Reúne la información que hoy está repartida entre hojas de cálculo, sistemas y archivos. Organizamos tus datos y creamos reportes y tableros para que tu equipo consulte e interprete lo que necesita.',
+    cta: 'Cotizar mi proyecto de datos',
   },
   offers: {
     title: '¿Qué ofrecemos en este servicio?',
@@ -26,7 +27,8 @@ export const datosYAnalitica: ServiceCategory = {
   },
   concept: {
     title: 'Panel de análisis del negocio',
-    text: 'Un panel que reúne tus indicadores, la evolución de cada indicador y su composición, con accesos a resumen, análisis y reportes.',
+    label: 'Vista conceptual · Propuesta ilustrativa',
+    text: 'Un panel que reúne tus indicadores, la evolución de cada indicador y su composición, con accesos a resumen, análisis y reportes. Imagen ilustrativa con datos de ejemplo.',
     alt: 'Vista conceptual: panel de análisis del negocio con cuatro indicadores, un gráfico de evolución del indicador y un gráfico de composición.',
   },
   plans: {
@@ -39,15 +41,60 @@ export const datosYAnalitica: ServiceCategory = {
     ],
     notes: ['Fuentes, volumen y licencias se acuerdan.', 'El alcance, los entregables y los costos externos se acuerdan antes de iniciar.'],
   },
+  // Personal analysis exercises of a team member (L2); their images are conceptual views.
+  references: {
+    title: 'Ejercicios de análisis del equipo',
+    lead: 'Son ejercicios personales de análisis de un integrante del equipo; no son proyectos para clientes y sus imágenes son vistas conceptuales.',
+    projectIds: ['equipo-dashboard-bi-superstore', 'equipo-eda-renta-ciudadana', 'equipo-analisis-de-ventas-de-cafeteria'],
+  },
   process: {
-    title: 'Proceso de entrega',
-    lead: 'Un flujo claro y colaborativo, desde la necesidad hasta la puesta en marcha.',
+    title: 'Cómo trabajamos con tus datos',
     steps: [
-      { icon: MessageCircle, title: 'Preguntas', text: 'Entendemos tus objetivos, necesidades y contexto.' },
-      { icon: Database, title: 'Fuentes', text: 'Validamos y preparamos las fuentes de datos acordadas.' },
-      { icon: ChartColumn, title: 'Análisis', text: 'Exploramos, limpiamos y modelamos los datos para generar insights.' },
-      { icon: CircleCheck, title: 'Validación', text: 'Revisamos resultados contigo, ajustamos lo necesario y dejamos todo en marcha.' },
+      { icon: Search, title: 'Entendemos las preguntas', text: 'Identificamos qué necesitas consultar y quién usará la información.' },
+      { icon: Database, title: 'Revisamos las fuentes', text: 'Evaluamos los datos disponibles, su calidad y sus accesos.' },
+      { icon: ChartColumn, title: 'Construimos reportes y tableros', text: 'Compartimos avances para validar indicadores y vistas.' },
+      { icon: CircleCheck, title: 'Validamos contigo', text: 'Revisamos los resultados con tu equipo y hacemos la entrega acordada.' },
     ],
   },
-  cta: { title: 'Conversemos sobre tus datos', text: 'Conversemos sobre tus datos, necesidades y el plan más adecuado para tu negocio.', button: 'Agendar una consulta' },
+  cta: {
+    title: '¿Qué información necesitas consultar?',
+    text: 'Cuéntanos qué fuentes de datos usas, qué indicadores necesitas y quiénes serán los usuarios que consultarán la información. Con eso definimos el alcance y preparamos una cotización.',
+    button: 'Cotizar reportes y tableros',
+    whatsapp: 'Hola, quiero cotizar una solución de datos y analítica. Mi negocio es ___ y necesito consultar ___.',
+  },
+  audience: {
+    title: '¿Para quién es?',
+    text: 'Para empresas y equipos que ya registran información en hojas de cálculo, sistemas o plataformas y necesitan consultarla con orden, compararla y presentarla en reportes claros.',
+  },
+  problems: {
+    title: 'Información que existe, pero cuesta consultar',
+    items: [
+      'Datos repartidos entre archivos, sistemas y plataformas que no se comunican.',
+      'Reportes que se arman a mano cada vez que alguien los pide.',
+      'Cifras distintas para una misma pregunta según quién prepare el informe.',
+      'Indicadores difíciles de seguir o de explicar al resto del equipo.',
+    ],
+  },
+  scopeFeatures: {
+    title: '¿Qué podemos desarrollar?',
+    items: [
+      'Organización de datos: revisión, limpieza y estructura de la información acordada.',
+      'Conexión de fuentes: hojas de cálculo, bases de datos o sistemas, según sus accesos.',
+      'Reportes: consultas y resúmenes con la información que tu equipo necesita.',
+      'Tableros de indicadores: gráficos y filtros para seguir los indicadores definidos contigo.',
+      'Análisis exploratorio: revisión de tendencias y patrones en los datos disponibles.',
+      'Accesos: vistas según quién consulta la información.',
+    ],
+    note: 'Los indicadores se definen contigo a partir de tus datos. Las licencias de herramientas de visualización y otros costos de terceros se indican en la cotización.',
+  },
+  faq: {
+    title: 'Preguntas frecuentes',
+    items: [
+      { question: '¿Qué información necesitan para empezar un proyecto de datos?', answer: 'Las fuentes donde hoy guardas la información, como hojas de cálculo, bases de datos o sistemas, los indicadores que quieres seguir y quiénes los consultarán. Con eso evaluamos el alcance.' },
+      { question: '¿Pueden trabajar con datos incompletos o desordenados?', answer: 'Sí. Revisamos su calidad antes de construir reportes. Si faltan datos o hay inconsistencias, te lo indicamos y acordamos cómo tratarlas; no completamos cifras por suposición.' },
+      { question: '¿Los reportes se actualizan solos?', answer: 'Depende de cómo se accede a cada fuente. Cuando una fuente permite conexión directa, evaluamos la actualización automática; en otros casos se definen cargas periódicas de información.' },
+      { question: '¿Ustedes sacan las conclusiones por nosotros?', answer: 'Te ayudamos a leer los reportes y a explicar lo que muestran los datos. Las conclusiones y decisiones de negocio siguen siendo de tu equipo.' },
+    ],
+  },
+  related: { title: 'Servicios relacionados', slugs: ['sistemas-de-gestion', 'automatizacion', 'inteligencia-artificial'] },
 };
