@@ -26,6 +26,19 @@
 .related a:hover, .related a:focus-visible { border-color: var(--primary-green); color: var(--primary-green); }
 .related a:focus-visible, .whatsapp:focus-visible { outline: 2px solid var(--primary-cyan); outline-offset: 3px; }
 
+/* Verified team projects: real capture beside its provenance, summary and links. */
+.root .referencesLead { max-width: 760px; margin: 10px 0 0; color: #c4dcd2; font-size: .95rem; line-height: 1.55; }
+.references { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; margin-top: 18px; }
+.reference { display: grid; grid-template-rows: auto 1fr; min-width: 0; overflow: hidden; border: 1px solid #a9ffdc45; border-radius: 18px; background: var(--panel-bg); box-shadow: var(--panel-shadow); }
+.referenceImage { position: relative; aspect-ratio: 16 / 9; background: #04140f; border-bottom: 1px solid #a9ffdc33; }
+.referenceCopy { display: grid; align-content: start; gap: 8px; padding: 18px 20px 20px; }
+.root .referenceCopy p { margin: 0; color: #d8e9e2; font-size: .93rem; line-height: 1.55; }
+.root .referenceCopy .evidence { color: var(--primary-green); font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.referenceLinks { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 4px; }
+.referenceLinks a { display: inline-flex; align-items: center; gap: 6px; color: var(--primary-green); font-size: .9rem; font-weight: 600; text-decoration: none; }
+.referenceLinks a:hover { text-decoration: underline; }
+.referenceLinks a:focus-visible { outline: 2px solid var(--primary-cyan); outline-offset: 3px; border-radius: 4px; }
+
 .quote { display: flex; align-items: center; gap: 22px; margin-top: clamp(2.6rem, 5vw, 3.3rem); padding: 24px 30px; border: 1px solid #a9ffdc55; border-radius: 22px; background: linear-gradient(110deg, #0f3527e6, #071a14f2); box-shadow: var(--panel-shadow); }
 .quote > svg { flex: none; color: var(--primary-green); }
 .quote .quoteCopy { flex: 1; min-width: 0; }

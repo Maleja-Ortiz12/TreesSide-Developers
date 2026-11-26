@@ -14,6 +14,7 @@
 .hero { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 1rem; padding-top: 1.2rem; }
 .hero h1 { max-width: 11.5em; font-size: clamp(2.4rem, 4.4vw, 4.2rem); line-height: 1.05; letter-spacing: -.035em; margin-bottom: 1.4rem; }
 .lead { max-width: 25em; font-size: 1.12rem; }
+.root .sectionLead { max-width: 760px; margin-top: .9rem; font-size: 1rem; }
 
 .heroStage, .artStage { position: relative; transform: perspective(1300px) rotateX(2deg); transform-style: preserve-3d; transition: transform .3s ease; }
 .heroStage img, .artStage img { display: block; width: 100%; height: auto; border-radius: 18px; }
@@ -46,6 +47,7 @@
 .cta .ctaRight { justify-self: end; max-width: 260px; }
 .ctaCopy { display: grid; justify-items: center; gap: 1.1rem; align-self: center; padding: 1.6rem 0; text-align: center; }
 .root .ctaCopy h2 { font-size: clamp(1.3rem, 2.2vw, 2rem); }
+.root .ctaText { max-width: 34em; font-size: .95rem; color: #e0eee8; }
 .ctaButton { display: inline-flex; align-items: center; gap: .6rem; padding: .7rem 2.2rem; border-radius: 999px; background: var(--mint); color: #03140f; font-size: 1.1rem; font-weight: 700; text-decoration: none; box-shadow: 0 0 28px #5ff4c466; transition: box-shadow .2s ease; }
 .ctaButton:hover { box-shadow: 0 0 40px #5ff4c499; }
 

@@ -53,8 +53,11 @@ export type ServiceCategory = {
   /** `label` is the visible notice over the illustration; "Vista conceptual" by default. */
   concept: { title: string; text: string; alt: string; label?: string };
   plans: { title: string; lead: string; items: ServicePlan[]; notes: string[] };
-  /** Real projects from FEATURED_PROJECTS shown as references, with their original images. */
-  references?: { title: string; lead: string; projectIds: string[] };
+  /**
+   * Real projects from FEATURED_PROJECTS shown as references, with their original images.
+   * `summaries` (by project id) holds verified wording that replaces catalogue descriptions carrying unconfirmed figures.
+   */
+  references?: { title: string; lead: string; projectIds: string[]; summaries?: Record<string, string> };
   process: { title: string; lead?: string; steps: IconItem[] };
   /** `whatsapp` is the page-specific message sent to CONTACT_INFO's number from the closing section. */
   cta: { title: string; text: string; button: string; whatsapp?: string };

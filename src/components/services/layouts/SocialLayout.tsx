@@ -3,12 +3,18 @@ import Link from 'next/link';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import type { ServiceCategory } from '@/data/serviceCategories/types';
 import { PlansLink } from '../PlansLink';
+import { ServiceDevelopment, ServiceFaq, ServiceIntro, ServiceWhatsApp } from '../ServiceExtras';
 import { SectorNav } from './SectorNav';
 import styles from './SocialLayout.module.css';
 
 const ART = '/images/services/redes-sociales';
 
-/** Social media page following its updated mockup; the shared HomeClosing footer comes from the parent SitePage. */
+/**
+ * Social media page following its updated mockup (hero, offer cards, conceptual band, process chips, illustrated CTA),
+ * around the shared commercial sections: audience and problems, what each proposal includes, FAQ and related services.
+ * The illustrated CTA is this page's quote closing, with its page WhatsApp message. The shared HomeClosing footer comes
+ * from the parent SitePage.
+ */
 export function SocialLayout({ category }: { category: ServiceCategory }) {
   const { hero, offers, concept, process, cta } = category;
   // The mockup highlights the closing words of the CTA ("tu marca.").
@@ -26,6 +32,8 @@ export function SocialLayout({ category }: { category: ServiceCategory }) {
         </div>
       </header>
 
+      <ServiceIntro category={category} />
+
       <section id="que-hacemos" aria-labelledby="que-hacemos-title" className={styles.section}>
         <h2 id="que-hacemos-title" className={styles.underlined}>{offers.title}</h2>
         <ul className={styles.offers}>
@@ -37,6 +45,8 @@ export function SocialLayout({ category }: { category: ServiceCategory }) {
           ))}
         </ul>
       </section>
+
+      <ServiceDevelopment category={category} />
 
       <section id="vista-conceptual" aria-labelledby="vista-conceptual-caption" className={styles.concept}>
         <figure>
@@ -52,6 +62,7 @@ export function SocialLayout({ category }: { category: ServiceCategory }) {
 
       <section id="proceso" aria-labelledby="proceso-title" className={styles.section}>
         <h2 id="proceso-title" className={styles.underlined}>{process.title}</h2>
+        {process.lead && <p className={styles.sectionLead}>{process.lead}</p>}
         <ol className={styles.steps}>
           {process.steps.map(({ icon: Icon, title }) => (
             <li key={title}>
@@ -62,11 +73,15 @@ export function SocialLayout({ category }: { category: ServiceCategory }) {
         </ol>
       </section>
 
-      <section id="contacto-redes" aria-labelledby="contacto-redes-title" className={styles.cta}>
+      <ServiceFaq category={category} />
+
+      <section id="contacto-redes" aria-labelledby="contacto-redes-title" className={styles.cta} data-service-closing="">
         <Image src={`${ART}/cta-left-ai.webp`} alt="" width={1080} height={568} sizes="(max-width: 700px) 46vw, 300px" className={styles.ctaLeft} />
         <div className={styles.ctaCopy}>
           <h2 id="contacto-redes-title">{ctaLead}{ctaHighlight && <> <span className={styles.highlight}>{ctaHighlight}</span></>}</h2>
+          {cta.text && <p className={styles.ctaText}>{cta.text}</p>}
           <Link href={`/contacto?servicio=${category.slug}`} className={styles.ctaButton}><MessageCircle size={22} aria-hidden="true" />{cta.button}</Link>
+          {cta.whatsapp && <ServiceWhatsApp message={cta.whatsapp} />}
         </div>
         <Image src={`${ART}/cta-right-ai.webp`} alt="" width={780} height={412} sizes="(max-width: 700px) 46vw, 260px" className={styles.ctaRight} />
       </section>

@@ -43,8 +43,10 @@
 .projectLink:hover { text-decoration: underline; }
 .projectLink:focus-visible { outline: 2px solid var(--primary-cyan); outline-offset: 3px; border-radius: 4px; }
 .gameHero { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 1rem; min-height: 400px; padding-top: 1rem; }
-.gameHero h1 { margin-bottom: 1rem; }
+.gameHero h1 { margin-bottom: 1rem; font-size: clamp(2.2rem, 3.5vw, 3.5rem); }
 .gameHero p { margin-bottom: 1.5rem; }
+.root .gameLead { max-width: 34em; font-size: 1.05rem; }
+.gameHero .heroStage { margin-bottom: 0; }
 .gameHero .heroStage img { min-height: 330px; object-fit: cover; object-position: center; mask-image: linear-gradient(to right, transparent, #000 12%); }
 .offerGrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 .offerCard { position: relative; isolation: isolate; min-height: 230px; border: 1px solid #5ff4c470; border-radius: 16px; padding: 1.3rem; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
@@ -68,7 +70,7 @@
 .gameCta { display: flex; align-items: center; justify-content: space-between; gap: 2rem; background: linear-gradient(100deg, #14483e, #0d2a25); border: 1px solid #5ff4c455; border-radius: 16px; padding: 1.7rem; margin-top: 1.2rem; }
 .gameCta h2 { font-size: 1.8rem; margin-bottom: .5rem; }
 .gameCta a { flex-shrink: 0; }
-@media (max-width: 1000px) { .gameHero { grid-template-columns: 1fr 1fr; } .gameHero h1 { font-size: 2.6rem; } .mechanics { grid-template-columns: 1.3fr 1fr; } .exploration { grid-template-columns: repeat(3, 1fr); } .exploration > div { grid-column: 1 / -1; } .gameCta { flex-wrap: wrap; } }
+@media (max-width: 1000px) { .gameHero { grid-template-columns: 1fr 1fr; } .gameHero h1 { font-size: 2.4rem; } .mechanics { grid-template-columns: 1.3fr 1fr; } .exploration { grid-template-columns: repeat(3, 1fr); } .exploration > div { grid-column: 1 / -1; } .gameCta { flex-wrap: wrap; } }
 @media (max-width: 700px) {
  .root h1 { font-size: 2.25rem; } .root h2 { font-size: 1.8rem; } .section { margin-top: 2.4rem; }
  .flow { grid-template-columns: repeat(3, 1fr); row-gap: 1.5rem; } .flow li::after { display: none; } .flow h3 { font-size: .8rem; }

@@ -1,14 +1,18 @@
 import Image from 'next/image';
-import Link from 'next/link';
-import { ArrowRight, Radio } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { ServiceCategory } from '@/data/serviceCategories/types';
 import { PlansLink } from '../PlansLink';
+import { ServiceDevelopment, ServiceFaq, ServiceIntro, ServiceQuote, ServiceReferences } from '../ServiceExtras';
 import { SectorNav } from './SectorNav';
 import styles from './StreamingLayout.module.css';
 
-/** Streaming page following its updated mockup; the shared HomeClosing footer comes from the parent SitePage. */
+/**
+ * Streaming page following its updated mockup (hero art, option cards, conceptual portal, process), around the shared
+ * commercial sections: audience and problems, what can be developed, verified team projects, FAQ and the quote closing.
+ * The shared HomeClosing footer comes from the parent SitePage.
+ */
 export function StreamingLayout({ category }: { category: ServiceCategory }) {
-  const { hero, offers, concept, process, cta } = category;
+  const { hero, offers, concept, process } = category;
   return (
     <div className={`${styles.root} container`}>
       <SectorNav slug={category.slug} label={category.label} />
@@ -23,12 +27,23 @@ export function StreamingLayout({ category }: { category: ServiceCategory }) {
         </div>
       </header>
 
-      <section id="capacidades" aria-labelledby="capacidades-title" className={styles.section}>
-        <h2 id="capacidades-title" className={styles.underlined}>{offers.title}</h2>
+      <ServiceIntro category={category} />
+
+      {/* S5: a web that embeds the current provider's player versus a custom streaming platform. */}
+      <section id="opciones" aria-labelledby="opciones-title" className={styles.section}>
+        <h2 id="opciones-title" className={styles.underlined}>{offers.title}</h2>
+        {offers.lead && <p className={styles.sectionLead}>{offers.lead}</p>}
         <ul className={styles.capabilities}>
-          {offers.items.map(({ icon: Icon, title }) => <li key={title}><Icon size={30} strokeWidth={1.6} aria-hidden="true" /><h3>{title}</h3></li>)}
+          {offers.items.map(({ icon: Icon, title, text }) => (
+            <li key={title}>
+              <div className={styles.stepHead}><Icon size={30} strokeWidth={1.6} aria-hidden="true" /><h3>{title}</h3></div>
+              {text && <p>{text}</p>}
+            </li>
+          ))}
         </ul>
       </section>
+
+      <ServiceDevelopment category={category} />
 
       <section id="vista-conceptual" aria-labelledby="vista-conceptual-title" className={styles.concept}>
         <div className={styles.artStage} data-art-3d="concept" data-tilt="">
@@ -42,8 +57,11 @@ export function StreamingLayout({ category }: { category: ServiceCategory }) {
 
       <PlansLink />
 
+      <ServiceReferences category={category} />
+
       <section id="proceso" aria-labelledby="proceso-title" className={styles.section}>
         <h2 id="proceso-title" className={styles.trailing}>{process.title}</h2>
+        {process.lead && <p className={styles.sectionLead}>{process.lead}</p>}
         <ol className={styles.steps}>
           {process.steps.map(({ icon: Icon, title, text }) => (
             <li key={title}>
@@ -55,9 +73,8 @@ export function StreamingLayout({ category }: { category: ServiceCategory }) {
         </ol>
       </section>
 
-      <section id="contacto-streaming" aria-labelledby="contacto-streaming-title" className={styles.cta}>
-        <h2 id="contacto-streaming-title"><Link href={`/contacto?servicio=${category.slug}`}><Radio size={30} aria-hidden="true" />{cta.title}</Link></h2>
-      </section>
+      <ServiceFaq category={category} />
+      <ServiceQuote category={category} />
     </div>
   );
 }

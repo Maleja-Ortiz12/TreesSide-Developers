@@ -13,11 +13,14 @@ const textOf = markup => markup.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').
 const section = (html, id) => html.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?<\\/section>`))?.[0] ?? '';
 const h3s = markup => [...markup.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/g)].map(([, inner]) => textOf(inner));
 
-// Copy from Images/Marca, fotografía y presencia digital-2 redes mockup actualizado.png.
-const H1 = 'Haz que tu marca se vea, se entienda y conecte.';
+// Layout, offers and art from Images/Marca, fotografía y presencia digital-2 redes mockup actualizado.png; commercial copy
+// from service-pages-remaining S6 hosted in the shared sections (audience, problems, proposal contents, FAQ, related).
+const H1 = 'Redes sociales y marca para que tu negocio se vea y conecte.';
 const LEAD = 'Estrategia, contenido visual y presencia digital para mostrar mejor lo que hace tu negocio.';
 // S1 (services-without-plans): the plan cards moved to /planes; a short block links there instead.
-const HEADINGS = ['¿Qué hacemos por tu marca?', '¿Buscas un plan?', 'Nuestro proceso', 'Démosle una presencia clara a tu marca.'];
+const HEADINGS = ['¿Para quién es?', 'Tu marca, más clara en cada canal', '¿Qué hacemos por tu marca?', '¿Qué incluye cada propuesta?', '¿Buscas un plan?', 'Nuestro proceso', 'Preguntas frecuentes', 'Servicios relacionados', 'Démosle una presencia clara a tu marca.'];
+const PROCESS_LEAD = 'Primero revisamos tus objetivos, tus canales actuales y los materiales disponibles. Después acordamos en la propuesta los canales, las piezas, las revisiones y las sesiones.';
+const WHATSAPP = 'Hola, quiero cotizar un servicio de redes sociales y marca. Mi negocio es ___ y necesito ___.';
 const OFFERS = [
   ['Gestión de redes sociales', 'Estrategia, calendario, programación de contenido y manejo de comunidad dentro del alcance acordado.'],
   ['Marketing digital', 'Campañas con objetivos, configuración de publicidad y reporte de resultados.'],
@@ -51,15 +54,15 @@ test('social hero follows its mockup: breadcrumb, one h1, lead and no hero CTA',
 });
 
 test('social sections keep the mockup order and copy, with no invented concept heading', async () => {
-  const { rendered } = await page();
+  const { html, rendered } = await page();
   const h2s = [...rendered.matchAll(/<h2\b[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, inner]) => ({ id, text: textOf(inner) }));
   const own = h2s.filter(({ id }) => id !== 'closing-title');
   assert.deepEqual(own.map(({ text }) => text), HEADINGS, 'only the mockup headings, in order');
   for (const { id, text } of own) assert.match(rendered, new RegExp(`<section[^>]*aria-labelledby="${id}"`), `${text} labels its section`);
-  const ids = ['social-title', 'que-hacemos', 'vista-conceptual', 'ver-planes', 'proceso', 'contacto-redes', 'closing-title'];
+  const ids = ['social-title', 'audiencia-title', 'problemas-title', 'que-hacemos', 'desarrollo-title', 'vista-conceptual', 'ver-planes', 'proceso', 'preguntas-servicio-title', 'relacionados-title', 'contacto-redes', 'closing-title'];
   const order = ids.map(id => rendered.indexOf(`id="${id}"`));
   assert.ok(order.every(index => index >= 0), `all sections present: ${ids.filter((_, i) => order[i] < 0)}`);
-  assert.deepEqual([...order].sort((a, b) => a - b), order, 'hero, offers, concept, plans link, process, CTA, shared closing');
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'hero, audience, problems, offers, proposal, concept, plans link, process, FAQ, related, CTA, shared closing');
 
   const offers = section(rendered, 'que-hacemos');
   assert.equal((offers.match(/<li\b/g) || []).length, 5, 'five offer cards');
@@ -73,11 +76,18 @@ test('social sections keep the mockup order and copy, with no invented concept h
 
   const process = section(rendered, 'proceso');
   assert.deepEqual(h3s(process), STEPS);
-  assert.ok(!/<p\b/.test(process.replace(/<h2\b[\s\S]*?<\/h2>/, '')), 'process titles without invented paragraphs');
-  assert.equal(textOf(process.replace(/<h2\b[\s\S]*?<\/h2>/, '')), STEPS.join(' '), 'only the step titles');
+  const steps = process.replace(/<h2\b[\s\S]*?<\/h2>/, '');
+  assert.equal((steps.match(/<p\b/g) || []).length, 1, 'only the scope lead; step titles without invented paragraphs');
+  assert.equal(textOf(steps), `${PROCESS_LEAD} ${STEPS.join(' ')}`, 'scope lead, then only the step titles');
 
   const cta = section(rendered, 'contacto-redes');
-  assert.match(cta, /<a\b[^>]*href="\/contacto\?servicio=[^"]+"[^>]*>[\s\S]*?Hablemos[\s\S]*?<\/a>/, 'Hablemos links to contact');
+  assert.match(cta, /<a\b[^>]*href="\/contacto\?servicio=redes-sociales"[^>]*>[\s\S]*?Hablemos[\s\S]*?<\/a>/, 'Hablemos links to contact');
+  assert.match(cta, /data-service-closing/, 'the illustrated CTA is the quote closing');
+  assert.ok(cta.includes(`href="https://wa.me/573057173986?text=${encodeURIComponent(WHATSAPP)}"`), 'page WhatsApp message');
+  const faq = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(match => JSON.parse(match[1])).filter(data => data['@type'] === 'FAQPage');
+  assert.equal(faq.length, 1, 'one FAQPage');
+  assert.deepEqual(faq[0].mainEntity.map(entry => entry.name), [...rendered.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>/g)].map(([, inner]) => textOf(inner)));
+  for (const slug of ['sitios-web', 'ecommerce']) assert.ok(rendered.includes(`href="/servicios/${slug}"`), slug);
   for (const [file, width, height] of CTA_ART) {
     const img = cta.match(new RegExp(`<img\\b[^>]*src="/images/services/redes-sociales/${file}"[^>]*>`))?.[0] ?? '';
     assert.ok(img.includes(`width="${width}"`) && img.includes(`height="${height}"`), `${file} CTA side art`);
@@ -121,8 +131,8 @@ test('social keeps the actual mockup art on tilting 3D stages', async () => {
 
 test('social has its own metadata and canonical URL', async () => {
   const { html } = await page();
-  assert.ok(html.includes('<title>Marca, fotografía y presencia digital | TreesSet Developers</title>'));
+  assert.ok(html.includes('<title>Redes sociales, marketing y marca | TreesSet Developers</title>'));
   assert.ok(html.includes(`rel="canonical" href="${site}${path}"`));
   assert.ok(html.includes(`property="og:url" content="${site}${path}"`));
-  assert.match(html, /<meta name="description" content="Estrategia, contenido visual y presencia digital[^"]{60,}"/);
+  assert.match(html, /<meta name="description" content="Gestión de redes sociales, marketing digital[^"]{60,}"/);
 });
