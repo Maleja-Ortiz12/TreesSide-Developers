@@ -14,6 +14,10 @@ export interface CommercialPlan {
   recurring: string[];
   requirements: string[];
   delivery: string;
+  /** Short card promise shown in the /planes grid. */
+  tagline?: string;
+  /** Three card highlights; the complete scope stays in `includes`. */
+  highlights?: string[];
 }
 
 /** Starting implementation prices in COP; final scope and taxes belong in the written quote. */
@@ -23,6 +27,8 @@ export const COMMERCIAL_PLANS: CommercialPlan[] = [
     name: 'Impulso Web',
     price: 500000,
     line: 'Presencia y ventas digitales',
+    tagline: 'Presenta tu negocio y recibe consultas.',
+    highlights: ['Presentación de servicios', 'Diseño adaptable', 'Contacto por WhatsApp'],
     audience: 'Para restaurantes, profesionales y pequeños negocios que necesitan presentar su oferta y recibir consultas.',
     outcome: 'Un sitio informativo claro, adaptable a celular y listo para que tus clientes te encuentren y te contacten.',
     includes: [
@@ -56,6 +62,8 @@ export const COMMERCIAL_PLANS: CommercialPlan[] = [
     price: 900000,
     line: 'Presencia y ventas digitales',
     includesPlan: 'impulso-web',
+    tagline: 'Actualiza tus productos cuando lo necesites.',
+    highlights: ['Incluye Impulso Web', 'Catálogo de productos', 'Panel de administración'],
     audience: 'Para comercios que quieren mostrar sus productos y actualizar el catálogo sin depender del desarrollador para cada cambio.',
     outcome: 'Tu sitio con un catálogo y un panel administrativo para cambiar precios, agregar o quitar productos y organizar sus categorías y existencias básicas.',
     includes: [
@@ -89,6 +97,8 @@ export const COMMERCIAL_PLANS: CommercialPlan[] = [
     price: 1490000,
     line: 'Presencia y ventas digitales',
     includesPlan: 'catalogo-administrable',
+    tagline: 'Dale a tus clientes una forma de comprar online.',
+    highlights: ['Incluye Catálogo Administrable', 'Carrito de compras', 'Integración de pasarela externa'],
     audience: 'Para comercios que necesitan una tienda desarrollada con código a medida, con catálogo administrable y pagos en línea.',
     outcome: 'Tu web, el panel de productos y una tienda con carrito y pasarela externa. El precio varía según la cantidad de productos, la carga inicial y la complejidad de la tienda.',
     includes: [
@@ -124,6 +134,8 @@ export const COMMERCIAL_PLANS: CommercialPlan[] = [
     price: 3490000,
     line: 'Web, ventas y automatización',
     includesPlan: 'vende-online',
+    tagline: 'Conecta tu tienda con parte de tu operación.',
+    highlights: ['Incluye Vende Online', 'Automatización de un proceso', 'Alcance definido contigo'],
     audience: 'Para negocios que quieren reunir presencia web, catálogo administrable, ventas en línea y automatización en una misma solución.',
     outcome: 'Incluye la web de Impulso Web, el panel de Catálogo Administrable y la tienda de Vende Online, más un flujo para automatizar un proceso del negocio.',
     includes: [
