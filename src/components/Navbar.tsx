@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from './Logo';
 import { ServicesSubmenu } from './ServicesSubmenu';
-import { Menu, X, Send, House, Layers, Tag, Monitor, Sprout, Users, Mail, MessageCircle, type LucideIcon } from 'lucide-react';
+import { Menu, X, Send, House, Layers, Tag, Monitor, Sprout, Users, Mail, BookOpen, MessageCircle, type LucideIcon } from 'lucide-react';
 
 export const NAV_LINKS = [
   { label: 'Inicio', href: '/' },
@@ -14,6 +14,7 @@ export const NAV_LINKS = [
   { label: 'Proyectos', href: '/proyectos' },
   { label: 'Sobre Nosotros', href: '/nosotros' },
   { label: 'Equipo', href: '/equipo' },
+  { label: 'Blog', href: '/blog' },
 ];
 
 // The mockup's vertical rail: one icon over a short label per page, Contacto last.
@@ -24,6 +25,7 @@ const RAIL_LINKS: { label: string; href: string; icon: LucideIcon }[] = [
   { label: 'Proyectos', href: '/proyectos', icon: Monitor },
   { label: 'Nosotros', href: '/nosotros', icon: Sprout },
   { label: 'Equipo', href: '/equipo', icon: Users },
+  { label: 'Blog', href: '/blog', icon: BookOpen },
   { label: 'Contacto', href: '/contacto', icon: Mail },
 ];
 
@@ -42,6 +44,8 @@ export function Navbar() {
   useEffect(() => setMobileMenuOpen(false), [pathname]);
 
   const isCurrent = (href: string) => pathname === href;
+  // Highlights a section link on its child pages too (e.g. Blog on an article); aria-current stays on the exact page.
+  const inSection = (href: string) => isCurrent(href) || (href === '/blog' && pathname.startsWith('/blog/'));
   const servicesActive = pathname === '/servicios' || pathname.startsWith('/servicios/');
 
   return (
@@ -80,7 +84,7 @@ export function Navbar() {
             key={href}
             href={href}
             aria-current={isCurrent(href) ? 'page' : undefined}
-            className={`rail-link${isCurrent(href) ? ' is-active' : ''}`}
+            className={`rail-link${inSection(href) ? ' is-active' : ''}`}
           >
             <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
             <span>{label}</span>
@@ -99,7 +103,7 @@ export function Navbar() {
               key={item.href}
               href={item.href}
               aria-current={isCurrent(item.href) ? 'page' : undefined}
-              className={`drawer-link${isCurrent(item.href) ? ' is-active' : ''}`}
+              className={`drawer-link${inSection(item.href) ? ' is-active' : ''}`}
             >
               {item.label}
             </Link>

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { WEBSITE_COST_POST } from '../src/data/blog/cuanto-cuesta-una-pagina-web.ts';
 import { BOOKING_SYSTEM_POST } from '../src/data/blog/sistema-de-reservas-y-citas-para-negocios.ts';
 import { DIGITAL_MENU_POST } from '../src/data/blog/menu-digital-para-restaurantes.ts';
@@ -131,4 +132,20 @@ test('S3 both footers link the blog', async () => {
   for (const path of ['/', '/servicios/logistica', '/blog', `/blog/${POSTS[0].slug}`]) {
     assert.match(footers(await page(path)), /href="\/blog"/, `${path} footer links /blog`);
   }
+});
+
+test('S3 the side rail and the mobile menu link the blog, active on the blog and its articles', async () => {
+  // The rail <nav> contains the nested services submenu <nav>, so select the rail link by its class instead.
+  const blogLink = html => html.match(/<a[^>]*class="[^"]*rail-link[^"]*"[^>]*href="\/blog"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+  const home = blogLink(await page('/'));
+  assert.match(home, />Blog</, 'rail link labelled Blog');
+  assert.doesNotMatch(home, /is-active/, 'inactive outside the blog');
+  const index = blogLink(await page('/blog'));
+  assert.match(index, /aria-current="page"/);
+  assert.match(index, /is-active/);
+  const article = blogLink(await page(`/blog/${POSTS[0].slug}`));
+  assert.match(article, /is-active/, 'highlighted on an article');
+  assert.doesNotMatch(article, /aria-current/, 'aria-current only on the exact page');
+  const source = await readFile('src/components/Navbar.tsx', 'utf8');
+  assert.match(source.match(/export const NAV_LINKS = \[[\s\S]*?\];/)?.[0] ?? '', /\{ label: 'Blog', href: '\/blog' \}/, 'mobile menu lists Blog');
 });
