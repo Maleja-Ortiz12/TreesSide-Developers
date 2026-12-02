@@ -7,13 +7,13 @@ import { tmpdir } from 'node:os';
 // Optional local public-UI check: uses an installed Chromium/Edge, not an extra package.
 const browserPath = process.env.BROWSER_EXECUTABLE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const base = process.env.TEST_BASE_URL || 'http://localhost:3000';
-const output = await mkdtemp(path.join(tmpdir(), 'plans-browser-'));
+const output = await mkdtemp(path.join(process.env.PLANS_BROWSER_OUTPUT_ROOT || tmpdir(), 'plans-browser-'));
 console.log(`SCREENSHOTS ${output}`);
 const browser = spawn(browserPath, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
   `--user-data-dir=${path.join(output, 'profile')}`, 'about:blank',
 ], { stdio: ['ignore', 'ignore', 'pipe'] });
-const deadline = setTimeout(() => { console.error('BROWSER_CHECK_TIMEOUT'); browser.kill(); process.exit(1); }, 90000);
+const deadline = setTimeout(() => { console.error('BROWSER_CHECK_TIMEOUT'); browser.kill(); process.exit(1); }, 120000);
 let ws;
 try {
   const address = await new Promise((resolve, reject) => {
@@ -69,7 +69,7 @@ try {
   }
   for (const width of [390, 1440]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: false }, sessionId);
-    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, sessionId);
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] }, sessionId);
     const loaded = new Promise(resolve => events.set(`${sessionId}:Page.loadEventFired`, resolve));
     await send('Page.navigate', { url: `${base}/planes` }, sessionId);
     await loaded;
@@ -98,6 +98,15 @@ try {
       await evaluate(`document.querySelector('[data-plan-preview="${id}"] a[href="#${id}"]').focus(); document.querySelector('[data-plan-preview="${id}"] a[href="#${id}"]').click()`);
       const state = await evaluate(`(() => { const d=document.getElementById('${id}');return {open:d.open,focus:d.contains(document.activeElement),locked:document.body.style.overflow==='hidden',fits:d.getBoundingClientRect().width<=innerWidth};})()`);
       assert.deepEqual(state,{open:true,focus:true,locked:true,fits:true});
+      const scopeLayout = await evaluate(`(() => { const d=document.getElementById('${id}'); const article=d.querySelector('article'); const header=article.firstElementChild; return {body:getComputedStyle(d).backgroundColor,header:getComputedStyle(header).backgroundColor,noOverflow:d.scrollWidth===d.clientWidth,groups:d.querySelectorAll('[data-scope-block]').length}; })()`);
+      assert.deepEqual(scopeLayout,{body:'rgb(245, 244, 237)',header:'rgb(6, 45, 33)',noOverflow:true,groups:5});
+      if (['impulso-web','automatiza-tu-negocio'].includes(id)) {
+        for (const position of ['top','bottom']) {
+          await evaluate(`document.getElementById('${id}').scrollTop=${position === 'top' ? '0' : 'document.getElementById('+JSON.stringify(id)+').scrollHeight'}`);
+          const shot=await send('Page.captureScreenshot',{format:'png'},sessionId);
+          await writeFile(path.join(output, `${width}-${id}-${position}-normal.png`),Buffer.from(shot.data,'base64'));
+        }
+      }
       await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27},sessionId);
       await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27},sessionId);
       await evaluate(`new Promise(r=>setTimeout(r,100))`);
@@ -112,6 +121,11 @@ try {
     await evaluate(`document.querySelector('#catalogo-administrable [data-plan-close]').click()`);
     await new Promise(r=>setTimeout(r,200));
     assert.equal(await evaluate(`!document.querySelector('dialog[open]') && document.body.style.overflow!=='hidden'`),true,'close button unlocks');
+    await evaluate(`document.querySelector('[data-plan-preview="automatiza-tu-negocio"] a[href="#automatiza-tu-negocio"]').click(); document.querySelector('#automatiza-tu-negocio a[href="#vende-online"]').click()`);
+    assert.equal(await evaluate(`document.getElementById('vende-online').open && !document.getElementById('automatiza-tu-negocio').open`),true,'inheritance link opens the previous scope');
+    await send('Input.dispatchMouseEvent',{type:'mousePressed',x:1,y:1,button:'left',clickCount:1},sessionId);
+    await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:1,y:1,button:'left',clickCount:1},sessionId);
+    assert.equal(await evaluate(`!document.querySelector('dialog[open]') && document.body.style.overflow!=='hidden'`),true,'backdrop closes and unlocks');
     console.log(`PLAN_SCOPE_LINKS_${width}_PASS`);
     if (width < 600) {
       assert.equal(metrics.desktop, 'none', 'desktop links hidden on mobile');

@@ -132,9 +132,24 @@ test('S6 every full scope is server-rendered in a labelled dialog with its quote
   assert.match(html, /data-plan-dialogs/);
 });
 
+test('S6 scope groups are distinct labelled sections in all four dialogs', async () => {
+  const html = await page();
+  const groups = ['includes', 'excludes', 'recurring', 'requirements', 'delivery'];
+  for (const [id] of PLANS) {
+    const dialog = html.match(new RegExp(`<dialog\\b[^>]*id="${id}"[\\s\\S]*?<\\/dialog>`))?.[0] ?? '';
+    for (const group of groups) {
+      const block = dialog.match(new RegExp(`<section\\b[^>]*data-scope-block="${group}"[^>]*>[\\s\\S]*?<\\/section>`))?.[0] ?? '';
+      assert.ok(block, `${id}: ${group} section`);
+      assert.match(block, new RegExp(`aria-labelledby="${id}-${group}"`));
+      assert.match(block, new RegExp(`<h3\\b[^>]*id="${id}-${group}"`));
+      assert.match(block, group === 'delivery' ? /<p\b/ : /<ul\b/);
+    }
+  }
+});
+
 test('S8 supplied artwork replaces every placeholder with optimized WebP', async () => {
   const html = await page();
-  for (const name of ['hero', ...PLANS.map(([id]) => id)]) {
+  for (const name of ['hero-3d', ...PLANS.map(([id]) => id)]) {
     const path = `/images/plans/${name}.webp`;
     assert.ok(html.includes(path), path);
     const buffer = await readFile(`public${path}`);

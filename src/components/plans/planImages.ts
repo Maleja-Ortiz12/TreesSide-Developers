@@ -1,13 +1,13 @@
 /**
  * Single source for /planes illustrations, optimized from the supplied root PNG originals.
- * Hero combines ArqViva (plan 1) and Belara (plan 2); the originals remain untouched.
+ * Hero uses the supplied 3D laptop/tablet mockup; the originals remain untouched.
  * Card images are rendered with `object-fit: cover` in a 16:7.5 frame, so their size is not pinned here.
  */
 export const PLANS_HERO_IMAGE = {
-  src: '/images/plans/hero.webp',
-  width: 1800,
+  src: '/images/plans/hero-3d.webp',
+  width: 1536,
   height: 1024,
-  alt: 'Propuestas ilustrativas de ArqViva en computador y celular junto al catálogo Belara y su panel de edición de productos',
+  alt: 'Mockup ilustrativo en 3D de un sitio web de arquitectura en laptop y un panel de productos en tablet',
 };
 
 export const PLAN_IMAGES: Record<string, { src: string; alt: string }> = {
