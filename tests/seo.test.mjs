@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 const base = process.env.TEST_BASE_URL || 'http://localhost:3000';
 const SITE = 'https://treesset.com';
+const LINKEDIN = 'https://www.linkedin.com/company/147020737/';
 const ROUTES = ['', '/servicios', '/proyectos', '/nosotros', '/equipo', '/contacto', '/politica-de-datos'];
 async function get(path) {
   const response = await fetch(new URL(path, base), { signal: AbortSignal.timeout(60000) });
@@ -22,7 +23,7 @@ test('S4 robots.txt allows crawling and points to the sitemap', async () => {
   assert.ok(robots.includes(`Sitemap: ${SITE}/sitemap.xml`));
 });
 
-test('S4 the home page publishes Organization structured data with the real contact and no social profiles', async () => {
+test('S4 the home page publishes Organization structured data with the real contact and the LinkedIn company page', async () => {
   const html = await (await get('/')).text();
   const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
   assert.ok(raw, 'JSON-LD script');
@@ -34,7 +35,19 @@ test('S4 the home page publishes Organization structured data with the real cont
   assert.equal(data.email, 'treessetcorp@gmail.com');
   assert.equal(data.telephone, '+57 305 717 3986');
   assert.equal(data.address.addressCountry, 'CO');
-  assert.ok(!('sameAs' in data), 'no social profiles yet');
+  assert.deepEqual(data.sameAs, [LINKEDIN]);
+});
+
+test('S4 every footer links the LinkedIn company page in a new tab', async () => {
+  // Home and service pages use the closing footer; /casos and /equipo use the generic site footer.
+  for (const route of ['/', '/servicios/logistica', '/casos', '/equipo']) {
+    const footer = (await (await get(route)).text()).match(/<footer\b[\s\S]*?<\/footer>/)?.[0] || '';
+    const link = footer.match(/<a\b[^>]*>[\s\S]*?<\/a>/g)?.find(anchor => anchor.includes(`href="${LINKEDIN}"`));
+    assert.ok(link, `LinkedIn link in footer of ${route}`);
+    assert.match(link, /target="_blank"/, route);
+    assert.match(link, /rel="noopener noreferrer"/, route);
+    assert.match(link, /LinkedIn/, route);
+  }
 });
 
 test('S4 pages share a large Open Graph image served as PNG', async () => {

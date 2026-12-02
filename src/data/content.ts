@@ -280,4 +280,6 @@ export const CONTACT_INFO = {
   location: 'Colombia',
   phone: '+57 305 717 3986',
   whatsappUrl: 'https://wa.me/573057173986?text=Hola%20TreesSet%20Developers,%20me%20gustar%C3%ADa%20cotizar%20un%20proyecto',
+  // Public company page (not the admin dashboard URL); also published as Organization.sameAs.
+  linkedinUrl: 'https://www.linkedin.com/company/147020737/',
 };

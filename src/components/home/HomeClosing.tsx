@@ -44,6 +44,7 @@ export function HomeClosing({ showClosing = true }: { showClosing?: boolean } = 
         <div className={styles.footerContact}>
           <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
           <a href={CONTACT_INFO.whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp {CONTACT_INFO.phone}</a>
+          <a href={CONTACT_INFO.linkedinUrl} target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </div>
         <div className={styles.footerLegal}>
           <p>© 2025 TreesSet Developers. Todos los derechos reservados. · <Link href="/politica-de-datos">Política de datos</Link></p>

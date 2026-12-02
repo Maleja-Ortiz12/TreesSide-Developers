@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Logo } from './Logo';
 import { CONTACT_INFO } from '@/data/content';
-import { Mail, MapPin, MessageCircle } from 'lucide-react';
+import { Linkedin, Mail, MapPin, MessageCircle } from 'lucide-react';
 
 export function Footer() {
   const pathname = usePathname();
@@ -54,6 +54,11 @@ export function Footer() {
             <li>
               <a href={CONTACT_INFO.whatsappUrl} target="_blank" rel="noopener noreferrer" className="contact-link">
                 <MessageCircle size={16} aria-hidden="true" />WhatsApp {CONTACT_INFO.phone}
+              </a>
+            </li>
+            <li>
+              <a href={CONTACT_INFO.linkedinUrl} target="_blank" rel="noopener noreferrer" className="contact-link">
+                <Linkedin size={16} aria-hidden="true" />LinkedIn
               </a>
             </li>
             <li>

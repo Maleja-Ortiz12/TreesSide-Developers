@@ -55,6 +55,7 @@ const ORGANIZATION = {
   telephone: CONTACT_INFO.phone,
   address: { '@type': 'PostalAddress', addressCountry: 'CO' },
   areaServed: 'CO',
+  sameAs: [CONTACT_INFO.linkedinUrl],
   knowsAbout: SERVICES.map(service => service.title),
   contactPoint: {
     '@type': 'ContactPoint',
