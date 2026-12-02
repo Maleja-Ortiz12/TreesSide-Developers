@@ -84,7 +84,7 @@ export function ProjectsSection() {
 
           <div className="hero-tree" aria-hidden="true">
             <span className="tree-glow" />
-            <Image src="/images/mockup/projects-hero-tree.webp" alt="" width={1036} height={674} priority className="tree-image" />
+            <Image src="/images/mockup/projects-hero-tree.webp" alt="" aria-hidden="true" width={1036} height={674} priority className="tree-image" />
           </div>
         </header>
 
@@ -128,7 +128,7 @@ export function ProjectsSection() {
                   <div className="card-screen">
                     <ProjectImage
                       src={project.image}
-                      alt={project.title}
+                      alt={`Vista del proyecto ${project.title}`}
                       fill
                       sizes="(max-width: 900px) 90vw, 280px"
                       style={{ objectFit: 'contain' }}
