@@ -189,12 +189,11 @@ test('S6 contextual WhatsApp and rejected-send fallback retain selection, edits 
   assert.equal(h.calls.length, 1);
 });
 
-test('S5 every overview, preview and detail card offers a contextual form enquiry while preserving catalog content', () => {
+test('S5 every overview card and full-scope dialog offers a contextual form enquiry while preserving catalog content', () => {
   const h = harness(); const plans = h.load('src/data/plans.ts').COMMERCIAL_PLANS;
   for (const [file, name, marker] of [
     ['src/components/plans/PlansMockup.tsx', 'PlansOverview', 'data-plan-preview'],
-    ['src/components/PlansSection.tsx', 'PlansPreview', 'data-plan-preview'],
-    ['src/components/PlansSection.tsx', 'PlansSection', 'data-plan'],
+    ['src/components/plans/PlanScopeDialogs.tsx', 'PlanScopeDialogs', 'data-plan'],
   ]) {
     const tree = h.render(file, name);
     const cards = nodes(tree).filter(node => node.type === 'article' && node.props[marker]);
@@ -204,7 +203,10 @@ test('S5 every overview, preview and detail card offers a contextual form enquir
       const cta = links(card).find(node => text(node).trim() === 'Consultar este plan');
       assert.equal(cta?.props.href, `/contacto?plan=${plan.id}`);
       assert.ok(text(card).includes(h.load('src/data/plans.ts').formatPlanPrice(plan.price)));
-      if (name === 'PlansSection') {
+      if (name === 'PlanScopeDialogs') {
+        // The detail lives in a server-rendered dialog whose id is the public #fragment.
+        const dialog = nodes(tree).find(node => node.type === 'dialog' && node.props.id === plan.id);
+        assert.ok(dialog && nodes(dialog).includes(card), `${plan.id} dialog`);
         for (const value of [plan.audience, plan.outcome, plan.delivery, ...plan.includes, ...plan.excludes, ...plan.recurring, ...plan.requirements]) assert.ok(text(card).includes(value), value);
         const whatsapp = links(card).find(node => text(node).includes('Cotizar este plan'));
         assert.ok(new URL(whatsapp.props.href).searchParams.get('text').includes(plan.name));

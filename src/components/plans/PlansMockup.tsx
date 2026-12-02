@@ -1,87 +1,53 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, Check, Minus } from 'lucide-react';
-import { COMMERCIAL_PLANS, formatPlanPrice, type CommercialPlan } from '@/data/plans';
+import { ArrowRight, Check, Minus, Laptop, ClipboardList, Layers } from 'lucide-react';
+import { COMMERCIAL_PLANS, formatPlanPrice } from '@/data/plans';
+import { whatsAppMessageUrl } from '@/lib/enquiry';
+import { PLAN_IMAGES, PLANS_HERO_IMAGE } from './planImages';
 import styles from './PlansMockup.module.css';
 
-const SUMMARIES: Record<string, string> = {
-  'impulso-web': 'Sitio informativo adaptable y contacto.',
-  'catalogo-administrable': 'Catálogo y panel de productos.',
-  'vende-online': 'Tienda, carrito y pasarela externa.',
-  'automatiza-tu-negocio': 'Web, tienda y automatización de un proceso.',
-};
-
-// Follow the explicit inheritance in the existing catalog, not the visual order of the columns.
-function includesScope(plan: CommercialPlan, scopeId: string) {
-  let current: CommercialPlan | undefined = plan;
-  const visited = new Set<string>();
-  while (current && !visited.has(current.id)) {
-    if (current.id === scopeId) return true;
-    visited.add(current.id);
-    current = COMMERCIAL_PLANS.find(item => item.id === current?.includesPlan);
-  }
-  return false;
-}
-
 export function PlansHero() {
-  return (
-    <header className={styles.hero}>
-      <div className={styles.heroCopy}>
-        <h1 id="plans-title">Elige cómo empieza tu <span className="text-gradient">próxima idea.</span></h1>
-        <p>Planes de desarrollo de software pensados para tu negocio. Elige el alcance que necesitas y llevemos tu idea a lo real.</p>
-        <div className={styles.actions}>
-          <a href="#comparativo-planes" className="btn btn-primary">Ver comparación de alcances <ArrowDown size={20} aria-hidden="true" /></a>
-          <a href="#explorar-planes" className="btn btn-secondary">Explorar planes</a>
-        </div>
+  return <section id="planes-inicio" className={styles.hero} aria-labelledby="plans-title"><div className={`container ${styles.heroGrid}`}>
+    <div className={styles.heroCopy}>
+      <h1 id="plans-title">Elige lo que tu negocio necesita <span className="text-gradient">para avanzar.</span></h1>
+      <p>Desde tu primera web hasta una tienda conectada con tu operación.</p>
+      <div className={styles.actions}>
+        <a href="#explorar-planes" className={styles.button}>Explorar planes <ArrowRight size={18} aria-hidden="true" /></a>
+        <a href={whatsAppMessageUrl('Hola TreesSet Developers, necesito ayuda para elegir un plan')} target="_blank" rel="noopener noreferrer" className={styles.outline}>Ayúdame a elegir</a>
       </div>
-      <Image src="/images/mockup/plans-tree.webp" alt="" aria-hidden="true" width={1160} height={856} priority className={styles.tree} />
-    </header>
-  );
+    </div>
+    <Image {...PLANS_HERO_IMAGE} priority sizes="(max-width: 700px) 100vw, 50vw" className={styles.heroImage} />
+  </div></section>;
 }
-
 export function PlansOverview() {
-  return (
-    <div id="explorar-planes" className={styles.overview} aria-label="Planes disponibles">
-      {COMMERCIAL_PLANS.map(plan => (
-        <article key={plan.id} data-plan-preview={plan.id} data-featured={plan.id === 'vende-online' || undefined} className={styles.card}>
-          <Image src={`/images/mockup/plan-${plan.id}.webp`} alt="" aria-hidden="true" width={396} height={210} className={styles.laptop} />
-          <h2>{plan.name}</h2>
-          <p className={styles.summary}>{SUMMARIES[plan.id] ?? plan.outcome}</p>
-          <p className={styles.price}><span>Desde</span><strong>{formatPlanPrice(plan.price)} <small>COP</small></strong></p>
-          <p className={styles.frequency}>Implementación · pago único</p>
-          <p>{plan.audience}</p>
-          <Link href={`/contacto?plan=${plan.id}`} className="btn btn-primary">Consultar este plan</Link>
-          <a href={`#${plan.id}`} className={`btn ${plan.id === 'vende-online' ? 'btn-primary' : 'btn-secondary'} ${styles.scopeLink}`}>Ver alcance <ArrowRight size={18} aria-hidden="true" /></a>
-        </article>
-      ))}
-    </div>
-  );
+  return <section id="explorar-planes" className={styles.light} aria-labelledby="plans-grid-title"><div className="container">
+    <p className={styles.kicker}>SOLUCIONES PARA CADA ETAPA</p><h2 id="plans-grid-title">Un punto de partida para tu negocio.</h2>
+    <div className={styles.grid}>{COMMERCIAL_PLANS.map((plan, index) => <article key={plan.id} data-plan-preview={plan.id} className={styles.card}>
+      <Image {...PLAN_IMAGES[plan.id]} width={1200} height={563} sizes="(max-width: 700px) 100vw, 45vw" className={styles.cardImage} />
+      <div className={styles.cardBody}><div className={styles.cardCopy}><h3>{plan.name}</h3><p>{plan.tagline}</p><ul>{plan.highlights?.map(item => <li key={item}><Check size={16} aria-hidden="true" />{item}</li>)}</ul></div>
+        <div className={styles.cardAction}><p className={styles.price}><span>Desde</span><strong>{formatPlanPrice(plan.price)} COP</strong><small>Implementación · pago único</small></p>
+          <Link href={`/contacto?plan=${plan.id}`} data-tone={index % 2 ? 'dark' : 'light'} className={styles.button}>Consultar este plan <ArrowRight size={16} aria-hidden="true" /></Link>
+          <a href={`#${plan.id}`} className={styles.scopeLink}>Ver alcance completo</a>
+        </div></div>
+    </article>)}</div><p className={styles.caption}>Mockups ilustrativos. El alcance final se acuerda por escrito.</p>
+  </div></section>;
 }
-
 export function PlansComparison() {
-  return (
-    <div id="comparativo-planes" className={styles.comparison}>
-      <div className={styles.tableScroll} role="region" aria-label="Comparativo de alcances; desplazamiento horizontal en pantallas pequeñas" tabIndex={0}>
-        <table data-plans-comparison="" className={styles.table}>
-          <caption>Comparativo de <span className="text-gradient">alcances</span></caption>
-          <thead><tr><th scope="col">Alcance</th>{COMMERCIAL_PLANS.map(plan => <th key={plan.id} scope="col">{plan.name}</th>)}</tr></thead>
-          <tbody>
-            {COMMERCIAL_PLANS.map(scope => (
-              <tr key={scope.id} data-scope-row={scope.id}>
-                <th scope="row">{SUMMARIES[scope.id] ?? scope.outcome}</th>
-                {COMMERCIAL_PLANS.map(plan => {
-                  const included = includesScope(plan, scope.id);
-                  return <td key={plan.id} data-included={included}>
-                    {included ? <Check size={18} aria-hidden="true" className={styles.check} /> : <Minus size={18} aria-hidden="true" className={styles.minus} />}
-                    <span className={styles.srOnly}>{included ? 'Incluido' : 'No incluido'}</span>
-                  </td>;
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className={styles.comparisonNote}>Valores desde. El alcance y el precio final se confirman por escrito.</p>
-    </div>
-  );
+  const labels = ['Presentar servicios', 'Actualizar productos', 'Comprar y pagar online', 'Automatizar un proceso'];
+  return <section id="comparativo-planes" className={styles.comparison}><div className={`container ${styles.compareGrid}`}>
+    <h2 id="plans-compare-title">Compara lo que necesitas.</h2><div className={styles.tableScroll} role="region" aria-label="Comparación de planes, desplazamiento horizontal" tabIndex={0}>
+      <table data-plans-comparison="" aria-labelledby="plans-compare-title"><thead><tr>{['Funcionalidad', 'Impulso Web', 'Catálogo', 'Vende Online', 'Integral'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+        <tbody>{COMMERCIAL_PLANS.map((scope, row) => <tr key={scope.id} data-scope-row={scope.id}><th scope="row">{labels[row]}</th>{COMMERCIAL_PLANS.map((plan, col) => <td key={plan.id} data-included={col >= row}>{col >= row ? <Check size={18} className={styles.check} aria-hidden="true" /> : <Minus size={18} aria-hidden="true" />}<span className={styles.srOnly}>{col >= row ? 'Incluido' : 'No incluido'}</span></td>)}</tr>)}</tbody>
+      </table></div></div></section>;
+}
+export function PlansConditions() {
+  const items = [
+    [Laptop, 'Para empezar', 'Necesitamos el contenido de tu negocio (textos, imágenes, productos, precios, etc.) y los accesos que se requieran (por ejemplo, para integraciones o servicios externos).'],
+    [ClipboardList, 'Entrega y alcance', 'Trabajamos con una propuesta acordada contigo, donde se define el alcance, los entregables y los tiempos de desarrollo.'],
+    [Layers, 'Costos posteriores', 'La renovación del dominio y el hosting después del primer año, los servicios externos (como pasarelas de pago, correos, etc.) y el mantenimiento del sitio no están incluidos y se cotizan por separado, según tus necesidades.'],
+  ] as const;
+  return <section id="condiciones-planes" className={styles.light}><div className="container"><h2>Todo claro antes de comenzar.</h2><div className={styles.conditions}>{items.map(([Icon, title, copy]) => <div key={title}><Icon size={34} aria-hidden="true" /><div><h3>{title}</h3><p>{copy}</p></div></div>)}</div><p className={styles.caption}>Precios iniciales en COP. Impuestos si aplican. Servicios externos y mantenimiento se cotizan por separado.</p></div></section>;
+}
+export function PlansCustom() {
+  return <section id="planes-a-medida" className={styles.custom}><div className="container"><h2>¿Tu negocio necesita algo diferente?</h2><p>También creamos aplicaciones, plataformas e integraciones a medida.</p><Link href="/contacto" className={styles.button}>Cuéntanos qué necesitas <ArrowRight size={18} aria-hidden="true" /></Link></div></section>;
 }

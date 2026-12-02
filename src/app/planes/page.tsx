@@ -10,7 +10,7 @@ export const metadata = pageMetadata('/planes', {
 
 export default function PlansPage() {
   return (
-    <SitePage offsetHeader={false} footer={<HomeClosing />}>
+    <SitePage offsetHeader={false} footer={<HomeClosing showClosing={false} />}>
       <PlansSection />
     </SitePage>
   );

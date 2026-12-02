@@ -11,6 +11,14 @@ test('S23 the footer sphere is a crisp HTML link with visible text, not a transp
   for (const path of PAGES) {
     const footer = footerOf(await page(path));
     const sphere = footer.match(/<a[^>]*data-talk-sphere[^>]*>[\s\S]*?<\/a>/)?.[0] || '';
+    if (path === '/planes') {
+      assert.equal(sphere, '', '/planes uses the compact S7 footer');
+      assert.ok(!footer.includes('Lo que sigue,'));
+      assert.ok(!footer.includes('/images/mockup/closing-roots.webp'));
+      assert.ok(footer.includes('mailto:treessetcorp@gmail.com'));
+      assert.ok(footer.includes('href="/politica-de-datos"'));
+      continue;
+    }
     assert.ok(sphere, `${path} sphere link`);
     assert.match(sphere, /href="\/contacto"/);
     assert.equal(text(sphere), 'Hablemos', `${path} sphere label`);

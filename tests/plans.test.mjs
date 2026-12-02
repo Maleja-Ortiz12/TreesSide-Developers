@@ -21,8 +21,8 @@ function planCards(html) {
 
 test('plans page publishes exactly the four approved starting prices with complete scope', async () => {
   const html = await get('/planes');
-  // S16 changes only the visual heading; the full commercial scope below stays unchanged.
-  assert.match(text(html.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] ?? ''), /Elige cómo empieza tu próxima idea\./);
+  // The redesign changes the visual heading; the full commercial scope stays unchanged inside each plan dialog.
+  assert.match(text(html.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] ?? ''), /Elige lo que tu negocio necesita para avanzar\./);
   assert.match(html, /<link rel="canonical" href="https:\/\/treesset\.com\/planes"/);
   const cards = planCards(html);
   assert.deepEqual(cards.map(card => card.id), PLANS.map(plan => plan.id));
@@ -49,7 +49,9 @@ test('plans page publishes exactly the four approved starting prices with comple
   const content = text(html);
   assert.ok(content.includes('antes de impuestos si aplican'));
   assert.ok(content.includes('El precio final se confirma por escrito'));
-  assert.ok(content.includes('No incluyen comisiones de pasarelas de pago'));
+  // General exclusions now live in the plan scopes and the S4 small print.
+  assert.ok(content.includes('Comisiones de la pasarela de pago'));
+  assert.ok(content.includes('Servicios externos y mantenimiento se cotizan por separado.'));
   assert.ok(!/mejor precio del mercado|más barato del mercado|ventas garantizadas|primero en Google/i.test(content));
 });
 

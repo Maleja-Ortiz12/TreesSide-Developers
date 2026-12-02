@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { tmpdir } from 'node:os';
 
 // Optional local public-UI check: uses an installed Chromium/Edge, not an extra package.
 const browserPath = process.env.BROWSER_EXECUTABLE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const base = process.env.TEST_BASE_URL || 'http://localhost:3000';
-const output = path.resolve('.git/plans-browser');
-await mkdir(output, { recursive: true });
+const output = await mkdtemp(path.join(tmpdir(), 'plans-browser-'));
+console.log(`SCREENSHOTS ${output}`);
 const browser = spawn(browserPath, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
   `--user-data-dir=${path.join(output, 'profile')}`, 'about:blank',
@@ -52,8 +53,22 @@ try {
     if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
     return result.result.value;
   };
+  // Check actual ancestor visibility, not merely DOM presence, in ordinary and reduced motion.
+  for (const motion of ['no-preference', 'reduce']) {
+    await send('Emulation.setDeviceMetricsOverride', { width:1440, height:1000, deviceScaleFactor:1, mobile:false }, sessionId);
+    await send('Emulation.setEmulatedMedia', { features:[{name:'prefers-reduced-motion',value:motion}] }, sessionId);
+    await send('Page.navigate', {url:`${base}/planes`}, sessionId);
+    await new Promise(resolve => setTimeout(resolve, 4000));
+    for (const selector of ['#plans-title', '[data-plan-preview] h3']) {
+      const visibility = await evaluate(`(() => { const el=document.querySelector('${selector}'); el.scrollIntoView({behavior:'instant',block:'center'}); let opacity=1,visible=true; for(let p=el;p;p=p.parentElement){const s=getComputedStyle(p);opacity*=Number(s.opacity);visible &&= s.visibility==='visible' && s.display!=='none';}const r=el.getBoundingClientRect();return {opacity,visible,height:r.height,width:r.width,text:el.textContent};})()`);
+      assert.ok(visibility.visible && visibility.opacity > .95 && visibility.height > 0 && visibility.width > 0, JSON.stringify(visibility));
+      console.log(`VISIBLE_${motion} ${JSON.stringify(visibility)}`);
+    }
+    const shot=await send('Page.captureScreenshot',{format:'png'},sessionId);
+    await writeFile(path.join(output, `visibility-${motion}.png`),Buffer.from(shot.data,'base64'));
+  }
   for (const width of [390, 1440]) {
-    await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 }, sessionId);
+    await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: false }, sessionId);
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, sessionId);
     const loaded = new Promise(resolve => events.set(`${sessionId}:Page.loadEventFired`, resolve));
     await send('Page.navigate', { url: `${base}/planes` }, sessionId);
@@ -79,28 +94,24 @@ try {
     assert.equal(metrics.scroll, metrics.client, 'the comparison scroll stays inside its region, not the whole page');
     assert.equal(metrics.overflowing.length, 0, 'plan controls fit viewport');
     assert.deepEqual(metrics.plans, ['impulso-web', 'catalogo-administrable', 'vende-online', 'automatiza-tu-negocio']);
-    // Native fragments reveal the complete scope, including links to an inherited plan.
     for (const id of metrics.plans) {
-      await evaluate(`document.querySelector('[data-plan-preview="${id}"] a[href="#${id}"]').click()`);
-      const scope = await evaluate(`new Promise(resolve => setTimeout(() => {
-        const article = document.getElementById('${id}');
-        resolve({open: article.closest('details').open, height: article.getBoundingClientRect().height,
-          headings: [...article.querySelectorAll('h3')].map(el => el.textContent.trim())});
-      }, 300))`);
-      assert.equal(scope.open, true, `${id}: Ver alcance opens full details at ${width}px`);
-      assert.ok(scope.height > 0, `${id}: full scope is rendered`);
-      assert.deepEqual(scope.headings, ['Qué incluye', 'No incluye', 'Costos recurrentes', 'Qué necesitamos de ti', 'Entrega y alcance']);
+      await evaluate(`document.querySelector('[data-plan-preview="${id}"] a[href="#${id}"]').focus(); document.querySelector('[data-plan-preview="${id}"] a[href="#${id}"]').click()`);
+      const state = await evaluate(`(() => { const d=document.getElementById('${id}');return {open:d.open,focus:d.contains(document.activeElement),locked:document.body.style.overflow==='hidden',fits:d.getBoundingClientRect().width<=innerWidth};})()`);
+      assert.deepEqual(state,{open:true,focus:true,locked:true,fits:true});
+      await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27},sessionId);
+      await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27},sessionId);
+      await evaluate(`new Promise(r=>setTimeout(r,100))`);
+      assert.equal(await evaluate(`!document.getElementById('${id}').open && document.body.style.overflow!=='hidden' && document.activeElement.getAttribute('href')==='#${id}'`),true);
     }
-    await evaluate(`document.querySelector('#vende-online a[href="#catalogo-administrable"]').click()`);
-    const inherited = await evaluate(`new Promise(resolve => setTimeout(() => resolve({ hash: location.hash,
-      open: document.getElementById('catalogo-administrable').closest('details').open }), 300))`);
-    assert.deepEqual(inherited, {hash: '#catalogo-administrable', open: true});
-    const toggled = await evaluate(`(() => {
-      const details = document.getElementById('catalogo-administrable').closest('details');
-      details.querySelector('summary').click(); const closed = !details.open;
-      details.querySelector('summary').click(); return {closed, reopened: details.open};
-    })()`);
-    assert.deepEqual(toggled, {closed: true, reopened: true});
+    await send('Page.navigate',{url:`${base}/planes#vende-online`},sessionId);
+    await new Promise(r=>setTimeout(r,4000));
+    assert.equal(await evaluate(`document.getElementById('vende-online').open`),true,'direct hash opens dialog');
+    await evaluate(`location.hash='catalogo-administrable'`);
+    await new Promise(r=>setTimeout(r,200));
+    assert.equal(await evaluate(`document.getElementById('catalogo-administrable').open`),true,'hashchange opens dialog');
+    await evaluate(`document.querySelector('#catalogo-administrable [data-plan-close]').click()`);
+    await new Promise(r=>setTimeout(r,200));
+    assert.equal(await evaluate(`!document.querySelector('dialog[open]') && document.body.style.overflow!=='hidden'`),true,'close button unlocks');
     console.log(`PLAN_SCOPE_LINKS_${width}_PASS`);
     if (width < 600) {
       assert.equal(metrics.desktop, 'none', 'desktop links hidden on mobile');

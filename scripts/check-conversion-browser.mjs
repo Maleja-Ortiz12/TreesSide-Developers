@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { tmpdir } from 'node:os';
 
 // Optional local public-UI check: uses an installed Chromium/Edge, not an extra package.
 const browserPath = process.env.BROWSER_EXECUTABLE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const base = process.env.TEST_BASE_URL || 'http://localhost:3000';
-const output = path.resolve('.git/conversion-browser');
-await mkdir(output, { recursive: true });
+const output = await mkdtemp(path.join(tmpdir(), 'plans-browser-'));
+console.log(`SCREENSHOTS ${output}`);
 const browser = spawn(browserPath, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
   `--user-data-dir=${path.join(output, 'profile')}`, 'about:blank',
@@ -58,12 +59,15 @@ try {
   await send('Network.setBlockedURLs', { urls: ['*formspree.io*', '*wa.me*', '*api.whatsapp.com*'] }, sessionId);
   async function navigate(route) {
     const loaded = new Promise(resolve => events.set(`${sessionId}:Page.loadEventFired`, resolve));
-    await send('Page.navigate', { url: `${base}${route}` }, sessionId); await loaded;
+    const navigation = await send('Page.navigate', { url: `${base}${route}` }, sessionId);
+    // Fragment navigation has no new loader and does not emit loadEventFired.
+    if (navigation.loaderId) await loaded;
+    else events.delete(`${sessionId}:Page.loadEventFired`);
     await evaluate(`document.fonts.ready.then(() => true)`);
     await evaluate(`new Promise((resolve,reject) => { const end=Date.now()+10000; const id=setInterval(() => { if(document.querySelector('main h1')){clearInterval(id);resolve(true);} else if(Date.now()>end){clearInterval(id);reject(Error('missing h1'));}},50); })`);
   }
   for (const width of [390, 768, 1440]) {
-    await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: width < 600 }, sessionId);
+    await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: false }, sessionId);
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, sessionId);
     for (const route of ['/', '/servicios', '/servicios/restaurantes', '/servicios/ecommerce', '/servicios/automatizacion', '/nosotros', '/equipo', '/proyectos', '/planes', '/contacto?plan=vende-online', '/casos/la-lupe']) {
       await navigate(route);
@@ -98,14 +102,27 @@ try {
       }
       if (route === '/planes') {
         const selected = await evaluate(`[...document.querySelectorAll('[data-plan-preview]')].map(card=>({id:card.dataset.planPreview,href:card.querySelector('a[href^="/contacto?"]').getAttribute('href')}))`);
+        await evaluate(`document.querySelector('[data-plan-preview] a[href^="#"]').click()`);
+        assert.equal(await evaluate(`document.querySelector('dialog').open`),true);
+        await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27},sessionId);
+        await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27},sessionId);
+        await new Promise(r=>setTimeout(r,100));
+        assert.equal(await evaluate(`!document.querySelector('dialog[open]')`),true);
         assert.equal(selected.length,4); for(const plan of selected)assert.equal(plan.href,`/contacto?plan=${plan.id}`);
+        await navigate('/planes#vende-online');
+        await new Promise(resolve => setTimeout(resolve,4000));
+        assert.equal(await evaluate(`document.getElementById('vende-online').open`),true,'direct plan hash opens modal');
+        await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27},sessionId);
+        await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27},sessionId);
+        await new Promise(resolve => setTimeout(resolve,100));
+        assert.equal(await evaluate(`!document.querySelector('dialog[open]') && document.body.style.overflow!=='hidden'`),true);
       }
       if (route === '/proyectos') {
         await evaluate(`document.querySelector('.card-action').focus(); document.querySelector('.card-action').click()`);
         const modal = await evaluate(`new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const dialog=document.querySelector('[role=dialog]');const r=dialog?.getBoundingClientRect();resolve({open:!!dialog,focused:dialog?.contains(document.activeElement),named:!!document.getElementById(dialog?.getAttribute('aria-labelledby')),inViewport:!!r&&r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth});})))`);
         assert.deepEqual(modal,{open:true,focused:true,named:true,inViewport:true});
-        await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'},sessionId);
-        await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape'},sessionId);
+        await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27},sessionId);
+        await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27},sessionId);
         assert.equal(await evaluate(`new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(!document.querySelector('[role=dialog]')))))`),true);
       }
     }
