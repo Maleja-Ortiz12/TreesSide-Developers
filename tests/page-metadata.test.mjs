@@ -37,7 +37,7 @@ test('S4 every page shares and canonicalizes its own URL, keeping the shared Ope
 });
 
 test('S4 not-found pages do not canonicalize to the home page', async () => {
-  for (const path of ['/casos/no-existe', '/casos/tengoya']) {
+  for (const path of ['/casos/no-existe', '/casos/tengoya', '/blog/no-existe']) {
     const response = await fetch(new URL(path, base), { signal: AbortSignal.timeout(30000) });
     assert.equal(response.status, 404, path);
     const html = await response.text();

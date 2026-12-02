@@ -15,6 +15,7 @@ export function Footer() {
     { label: 'Planes', href: '/planes' },
     { label: 'Proyectos', href: '/proyectos' },
     { label: 'Casos de éxito', href: '/casos' },
+    { label: 'Blog', href: '/blog' },
     { label: 'Sobre Nosotros', href: '/nosotros' },
     { label: 'Equipo', href: '/equipo' },
     { label: 'Contacto', href: '/contacto' }

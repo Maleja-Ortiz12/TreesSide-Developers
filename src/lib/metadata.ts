@@ -16,13 +16,21 @@ export const SHARE_IMAGE = {
   alt: 'TreesSet Developers · Transformamos ideas en soluciones digitales',
 };
 
-/** Page metadata whose canonical and share URL point to the page itself instead of the home page. */
-export function pageMetadata(path: string, { title, description }: { title: string; description: string }): Metadata {
+/**
+ * Page metadata whose canonical and share URL point to the page itself instead of the home page.
+ * Passing `article` shares the page as an Open Graph article with its publication dates.
+ */
+export function pageMetadata(
+  path: string,
+  { title, description }: { title: string; description: string },
+  article?: { publishedTime: string; modifiedTime?: string },
+): Metadata {
+  const openGraph = { ...BASE_OPEN_GRAPH, title, description, url: path, images: [SHARE_IMAGE] };
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { ...BASE_OPEN_GRAPH, title, description, url: path, images: [SHARE_IMAGE] },
+    openGraph: article ? { ...openGraph, type: 'article', ...article } : openGraph,
     twitter: { card: 'summary_large_image', title, description, images: [SHARE_IMAGE.url] },
   };
 }

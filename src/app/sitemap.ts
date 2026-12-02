@@ -1,10 +1,12 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/data/content';
 import { CASE_STUDIES } from '@/data/cases';
+import { BLOG_POSTS } from '@/data/blog';
 import { SERVICE_CATEGORIES } from '@/data/serviceCategories';
 
 const ROUTES = [
   '', '/servicios', ...SERVICE_CATEGORIES.map(category => `/servicios/${category.slug}`), '/planes', '/proyectos', '/casos', ...CASE_STUDIES.map(item => `/casos/${item.slug}`),
+  '/blog', ...BLOG_POSTS.map(post => `/blog/${post.slug}`),
   '/nosotros', '/equipo', '/contacto', '/politica-de-datos',
 ];
 

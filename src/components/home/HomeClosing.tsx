@@ -7,7 +7,7 @@ import styles from './Home.module.css';
 
 const footerLinks = [
   ['Inicio', '/'], ['Servicios', '/servicios'], ['Planes', '/planes'],
-  ['Proyectos', '/proyectos'], ['Casos de éxito', '/casos'],
+  ['Proyectos', '/proyectos'], ['Casos de éxito', '/casos'], ['Blog', '/blog'],
   ['Sobre Nosotros', '/nosotros'], ['Equipo', '/equipo'], ['Contacto', '/contacto'],
 ];
 
