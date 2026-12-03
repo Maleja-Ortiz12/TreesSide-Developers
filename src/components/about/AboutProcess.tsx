@@ -1,39 +1,39 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { Lightbulb, Pencil, Code, Rocket, Sprout, Laptop, Database, Cloud, LayoutGrid } from 'lucide-react';
+import { ArrowRight, Sprout } from 'lucide-react';
 import { PROCESS_STEPS } from '@/data/content';
 import styles from './About.module.css';
 
-const PRESENTATION = [
-  { title: 'Descubrimos', Icon: Lightbulb }, { title: 'Diseñamos', Icon: Pencil },
-  { title: 'Construimos', Icon: Code }, { title: 'Lanzamos', Icon: Rocket },
-];
-const CAPABILITIES = [{ label: 'Web', Icon: Laptop }, { label: 'Datos', Icon: Database }, { label: 'Cloud', Icon: Cloud }, { label: 'Apps', Icon: LayoutGrid }];
-
 export function AboutProcess() {
   return <section id="proceso" className={styles.process} aria-labelledby="about-process-title">
-    <div className={`container ${styles.processLayout}`}>
-      <div className={styles.intro}>
-        <span className="kicker">NUESTRO PROCESO</span>
-        <h2 id="about-process-title">De la idea <br />al software, <br /><span className="text-gradient">contigo.</span></h2>
-        <p>Un proceso claro, colaborativo y flexible que convierte tus objetivos en soluciones reales.</p>
+    <div className={styles.cream}>
+      <div className="container">
+        <h2 id="about-process-title">Así trabajamos contigo</h2>
+        <ol className={styles.steps}>{PROCESS_STEPS.map((step,index) => <li key={step.step} className={styles.step} data-about-step=""><span className={styles.number} aria-hidden="true">{String(index+1).padStart(2,'0')}</span><div><h3>{step.title}</h3><p>{step.description}</p></div></li>)}</ol>
+        <p className={styles.note}>El soporte y las mejoras posteriores se acuerdan según el proyecto</p>
       </div>
-      <ol className={styles.steps}>
-        {PROCESS_STEPS.map((step,index)=>{
-          const {Icon}=PRESENTATION[index];
-          const title=step.title;
-          return <li key={step.step} className={styles.step} data-about-step="">
-            <Sprout className={styles.sprout} size={42} strokeWidth={1.2} aria-hidden="true" />
-            <Icon size={32} strokeWidth={1.6} aria-hidden="true" />
-            <h3>{title}</h3>
-            {step.title!==title && <span className={styles.originalStage}>{step.title}</span>}
-            <p>{step.description}</p>
-          </li>;
-        })}
-      </ol>
     </div>
-    <nav className={`container ${styles.capabilities}`} aria-label="Nuestras capacidades">
-      <span className="kicker">NUESTRAS CAPACIDADES</span>
-      {CAPABILITIES.map(({label,Icon})=><Link key={label} href="/servicios"><Icon size={24} strokeWidth={1.6} aria-hidden="true" />{label}</Link>)}
-    </nav>
+    <section className={styles.trust} aria-labelledby="about-trust-title">
+      <div className="container">
+        <h2 id="about-trust-title">La confianza se construye con trabajo que puedes revisar</h2>
+        <div className={styles.trustGrid}>
+          <article className={styles.trustCard}>
+            <h3><Link href="/proyectos">Explora los proyectos <ArrowRight size={22} aria-hidden="true" /></Link></h3>
+            <Image src="/images/projects/la-lupe.webp" alt="Sitio de La Lupe, proyecto revisable en nuestro portafolio" width={1200} height={800} sizes="(max-width: 700px) 90vw, 40vw" />
+            <Link href="/proyectos" className={styles.pill}>Ver proyectos <ArrowRight size={18} aria-hidden="true" /></Link>
+          </article>
+          <article className={styles.trustCard}>
+            <h3><Link href="/equipo">Conoce a quienes construyen contigo <ArrowRight size={22} aria-hidden="true" /></Link></h3>
+            <div className={styles.teamArt} aria-hidden="true"><Sprout size={96} strokeWidth={1} /></div>
+            <p>Conoce al equipo y explora su participación en los proyectos.</p>
+            <Link href="/equipo" className={styles.pill}>Conocer al equipo <ArrowRight size={18} aria-hidden="true" /></Link>
+          </article>
+        </div>
+        <p className={styles.note}>Cada proyecto identifica su autoría y la participación del equipo</p>
+      </div>
+    </section>
+    <section className={styles.closing} aria-labelledby="about-closing-title">
+      <div className="container"><h2 id="about-closing-title">Conozcamos el próximo paso de tu negocio</h2><p>Cuéntanos qué necesitas y exploremos una solución</p><Link href="/contacto" className="btn btn-primary">Hablemos de tu proyecto <ArrowRight size={20} aria-hidden="true" /></Link></div>
+    </section>
   </section>;
 }

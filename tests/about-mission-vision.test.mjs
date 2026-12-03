@@ -10,13 +10,13 @@ async function page(path) {
 const text = html => html.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const members = ['Ronaldo Delgado Correa', 'Jorge Luis Puentes Brochero', 'María Alejandra Ortiz Páez', 'Jorge Luis Ramírez Trochez'];
 
-test('Nosotros states mission, vision and how TreesSet wants to drive Colombia’s technological growth', async () => {
+test('Nosotros states concise mission and vision with global growth as an ambition', async () => {
   const html = await page('/nosotros');
   const section = html.match(/<section[^>]*id="mision-vision"[\s\S]*?<\/section>/)?.[0];
   assert.ok(section, 'mission/vision section');
   const content = text(section);
-  for (const phrase of ['Misión', 'Visión', 'Cómo queremos impulsar el crecimiento tecnológico de Colombia']) assert.ok(content.includes(phrase), phrase);
-  assert.equal((section.match(/<li/g) || []).length, 4, 'four concrete ways to contribute');
+  for (const phrase of ['Misión', 'Visión', 'Desde Colombia, con visión global']) assert.ok(content.includes(phrase), phrase);
+  assert.equal((section.match(/<article/g) || []).length, 2, 'two mission and vision cards');
 });
 
 test('Nosotros no longer shows the team; the team keeps its own page', async () => {

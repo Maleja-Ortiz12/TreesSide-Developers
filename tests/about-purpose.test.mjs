@@ -22,12 +22,12 @@ test('about page links to the team page without showing team portraits', async (
 test('about page states the team objective', async () => {
   const content = text(await page('/nosotros'));
   for (const phrase of [
-    'Software al alcance de todos',
-    'procesos manuales repetitivos',
-    'Innovar',
-    'microempresas y pequeños emprendimientos hasta grandes empresas',
-    'Colombia sea un país más tecnológico y productivo',
-    'la tecnología y la innovación son herramientas para crecer como país',
+    'Acercar la tecnología',
+    'Simplificar el trabajo',
+    'Innovar con propósito',
+    'Soluciones ajustadas a la etapa de cada negocio.',
+    'Procesos claros y menos tareas repetitivas.',
+    'Tecnología útil para necesidades reales.',
   ]) assert.ok(content.includes(phrase), phrase);
 });
 

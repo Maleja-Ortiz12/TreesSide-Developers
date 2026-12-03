@@ -120,8 +120,8 @@ test('S4 About prioritizes traceable work and business audience instead of techn
   const proof = nodes(tree).find(node => node.props?.['data-about-stats'] !== undefined);
   assert.ok(proof); assert.doesNotMatch(text(proof), /\d|tecnologías/);
   for (const href of ['/proyectos', '/equipo', '/casos/la-lupe']) assert.ok(links(tree).some(link => link.props.href === href));
-  assert.ok(nodes(tree).some(node => node.props?.src === '/images/mockup/about-branch.webp'));
-  assert.ok(nodes(tree).some(node => node.props?.['data-about-purpose'] !== undefined));
+  assert.ok(nodes(tree).some(node => node.props?.src === '/images/mockup/tree.webp'));
+  assert.ok(!nodes(tree).some(node => node.props?.['data-about-purpose'] !== undefined));
 });
 
 test('S4 shared process names concrete deliverables without indefinite support', () => {
