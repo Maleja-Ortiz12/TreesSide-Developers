@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/metadata';
 import { SitePage } from '@/components/SitePage';
 import { ProjectsSection } from '@/components/ProjectsSection';
-import { ProjectCarousel } from '@/components/motion/ProjectCarousel';
 import { HomeClosing } from '@/components/home/HomeClosing';
 
 export const metadata: Metadata = pageMetadata('/proyectos', {
@@ -12,8 +11,7 @@ export const metadata: Metadata = pageMetadata('/proyectos', {
 
 export default function ProjectsPage() {
   return (
-    <SitePage footer={<HomeClosing />}>
-      <ProjectCarousel />
+    <SitePage footer={<HomeClosing showClosing={false} />}>
       <ProjectsSection />
     </SitePage>
   );

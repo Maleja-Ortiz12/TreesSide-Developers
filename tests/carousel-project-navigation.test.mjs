@@ -8,7 +8,7 @@ async function page(path) {
   assert.equal(response.status, 200, path);
   return response.text();
 }
-const anchors = html => [...(html.match(/<section id="carrusel"[\s\S]*?<\/section>/)?.[0] ?? '')
+const anchors = html => [...(html.match(/<div[^>]*id="carrusel"[\s\S]*?class="[^"]*catalog-body/)?.[0] ?? '')
   .matchAll(/<a[^>]*data-carousel-item[^>]*>[\s\S]*?<\/a>/g)].map(m => m[0]);
 
 test('Home featured work leads to the projects page, retaining its unique catalog card', async () => {
@@ -20,12 +20,11 @@ test('Home featured work leads to the projects page, retaining its unique catalo
 
 test('S11 projects mounts the retained strip before the catalog with project anchors', async () => {
   const catalog = await page('/proyectos');
-  assert.equal((catalog.match(/<section id="carrusel"/g) || []).length, 1);
-  assert.ok(catalog.indexOf('id="carrusel"') < catalog.indexOf('<h1'), 'catalog retains the only h1 after the strip');
-  assert.ok(catalog.indexOf('id="carrusel"') < catalog.indexOf('id="proyectos"'));
+  assert.equal((catalog.match(/id="carrusel"/g) || []).length, 1);
+  assert.ok(catalog.indexOf('<h1') < catalog.indexOf('id="carrusel"'), 'hero precedes single spotlight');
   assert.ok(anchors(catalog).length > 0);
   for (const anchor of anchors(catalog)) assert.match(anchor, /href="\/proyectos#[^"]+"/);
-  assert.ok(catalog.includes('Pausar carrusel'));
+  assert.ok(catalog.includes('Pausar cambio automático'));
 });
 
 test('S1 the carousel keeps a native anchor fallback to a card that does not animate while targeted', async () => {

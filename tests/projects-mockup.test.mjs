@@ -10,11 +10,12 @@ const text = html => html.replace(/<!-- -->/g, '').replace(/<[^>]*>/g, ' ').repl
 
 test('S17 projects uses the new mockup hero without changing the requested filters', async () => {
   const html = await page();
-  assert.equal(text(html.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] ?? ''), 'Ideas que ya están funcionando.');
-  assert.ok(html.includes('projects-hero-tree.webp'));
+  assert.equal(text(html.match(/<h1\b[\s\S]*?<\/h1>/)?.[0] ?? ''), 'Ideas que ya puedes explorar.');
+  assert.ok(!html.includes('projects-hero-tree.webp'));
+  assert.ok(html.includes('gestion-inventarios-concept.webp'));
   assert.ok(text(html).includes('Conservamos su autoría y su fuente.'));
   const group = html.match(/<div[^>]*aria-label="Filtrar proyectos"[\s\S]*?<\/div>/)?.[0] ?? '';
-  assert.deepEqual([...group.matchAll(/<button[^>]*>[\s\S]*?<\/button>/g)].map(([button]) => text(button)), ['Todos', 'Restaurantes', 'Juegos', 'Datos', 'E-commerce']);
+  assert.deepEqual([...group.matchAll(/<button[^>]*>[\s\S]*?<\/button>/g)].map(([button]) => text(button)), ['Todos', 'Sitios web', 'Tiendas', 'Aplicaciones', 'Software', 'Videojuegos']);
 });
 
 test('S17 every project keeps its canonical anchor and image inside a laptop', async () => {
@@ -40,13 +41,25 @@ test('S17 new project layout ends in a single integrated closing rather than the
   const html = await page();
   const footers = [...html.matchAll(/<footer\b[\s\S]*?<\/footer>/g)].map(([footer]) => footer);
   assert.equal(footers.length, 1);
-  for (const copy of ['Lo que sigue,', 'Hablemos', 'Política de datos']) assert.ok(footers[0].includes(copy));
+  for (const copy of ['Política de datos', 'mailto:treessetcorp@gmail.com']) assert.ok(footers[0].includes(copy));
   assert.ok(!footers[0].includes('site-footer'));
-  assert.ok(!html.includes('¿Tienes un proyecto'));
+  assert.ok(html.includes('Tu proyecto puede ser el próximo.'));
+  assert.ok(!footers[0].includes('Lo que sigue,'));
 });
 
 test('S17 native project fragments are not measured through an animated perspective ancestor', async () => {
   const html = await page();
   const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(([, value]) => value).join(' ');
   assert.match(css, /\[data-reveal=["']?first["']?\]:has\(\s*>\s*#proyectos\)\s*\{\s*animation:\s*none[;}]/);
+});
+
+test('S1-S7 supplied composition retains truthful features and concepts', async () => {
+ const html = await page(), copy = text(html);
+ for (const value of ['Conoce sitios web, aplicaciones y plataformas del equipo.', 'Explorar proyectos', 'Hablemos de tu idea', 'Nuestro trabajo, en movimiento.', 'Explora cada proyecto a tu ritmo.', 'Detrás de cada proyecto, una solución.', 'La necesidad', 'Lo desarrollado', 'Así podría verse tu negocio.', 'Propuestas conceptuales para imaginar nuevas posibilidades.', 'Quiero algo similar', 'Cuéntanos qué necesita tu negocio y exploremos una solución.', 'Cuéntanos tu proyecto']) assert.ok(copy.includes(value), value);
+ assert.ok(html.indexOf('<h1') < html.indexOf('id="carrusel"'));
+ assert.equal((html.match(/<h1\b/g)||[]).length, 1);
+ for(const image of ['salon.webp','shop.webp']) assert.ok(html.includes(image));
+ assert.ok(copy.includes('ALBA') && copy.includes('TEC'));
+ assert.ok(copy.includes('Diseño conceptual · No es un trabajo para un cliente'));
+ assert.ok(!copy.includes('BellaForma') && !copy.includes('ModaEsencial'));
 });

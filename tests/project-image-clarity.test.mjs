@@ -55,7 +55,8 @@ test('Libres en Cristo uses the uploaded conceptual WebP and retains its safe le
 
 test('S18 the featured carousel has an explicit connection into the catalog branch', async () => {
   const html = await page();
-  assert.match(html, /data-featured-connector=""[^>]*aria-hidden="true"/);
-  assert.ok(html.includes('catalog-tree'));
+  assert.ok(html.includes('Detrás de cada proyecto'));
+  assert.ok(!html.includes('projects-trunk.webp'));
+  assert.ok(html.includes('id="carrusel"'));
   assert.equal((html.match(/data-project="/g) || []).length, 23);
 });

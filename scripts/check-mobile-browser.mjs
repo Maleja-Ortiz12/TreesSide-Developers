@@ -3,12 +3,12 @@ import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-// Optional local public-UI check: every page fits a phone screen (no sideways scroll), using an installed Chromium/Edge.
+// Optional local public-UI check using installed Chromium/Edge. ROUTES=/proyectos scopes the responsive check; the default still covers every route.
 const browserPath = process.env.BROWSER_EXECUTABLE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const base = process.env.TEST_BASE_URL || 'http://localhost:3000';
-const ROUTES = ['/', '/servicios', '/proyectos', '/casos', '/casos/la-lupe', '/planes', '/nosotros', '/equipo', '/contacto', '/politica-de-datos'];
-const WIDTHS = [360, 390];
-const output = path.resolve('.git/mobile-browser');
+const ROUTES = process.env.ROUTES ? process.env.ROUTES.split(',') : ['/', '/servicios', '/proyectos', '/casos', '/casos/la-lupe', '/planes', '/nosotros', '/equipo', '/contacto', '/politica-de-datos'];
+const WIDTHS = [390, 768, 1440];
+const output = path.resolve('C:/Windows/Temp/projects-redesign-responsive');
 await mkdir(output, { recursive: true });
 const browser = spawn(browserPath, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',

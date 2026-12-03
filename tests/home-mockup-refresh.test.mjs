@@ -254,7 +254,7 @@ test('PRESERVE S10 persistent accessible motion control retains content while hy
   assert.equal(text(control()), 'Pausar animación');
 });
 
-test('S11 projects starts with the unchanged carousel before the catalog, clearing the header', () => {
+test('projects uses the hero-first presentation without the retired ribbon, clearing the header', () => {
   const code = ts.transpileModule(readFileSync('src/app/proyectos/page.tsx', 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
@@ -269,7 +269,7 @@ test('S11 projects starts with the unchanged carousel before the catalog, cleari
   assert.equal(route.type, 'SitePage');
   assert.notEqual(route.props.offsetHeader, false);
   assert.equal(route.props.footer.type, 'HomeClosing');
-  assert.deepEqual(Array.from(nodes(route.props.children), n => n.type), ['ProjectCarousel', 'ProjectsSection']);
+  assert.deepEqual(Array.from(nodes(route.props.children), n => n.type), ['ProjectsSection']);
   assert.doesNotMatch(readFileSync('src/components/home/HomeRedesign.tsx', 'utf8'), /ProjectCarousel/);
 });
 

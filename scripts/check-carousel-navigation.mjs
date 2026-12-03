@@ -11,7 +11,7 @@ const base = process.env.TEST_BASE_URL || 'http://localhost:3000';
 const widths = (process.env.WIDTHS || '390,1440').split(',').map(Number);
 const scenarios = (process.env.SCENARIOS || 'click,enter,direct').split(',');
 const started = Date.now();
-const output = path.resolve('.git/carousel-navigation');
+const output = path.resolve('C:/Windows/Temp/projects-redesign-navigation');
 await mkdir(output, { recursive: true });
 const browser = spawn(browserPath, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--remote-debugging-port=0',
@@ -134,7 +134,38 @@ try {
   };
   for (const width of widths) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 }, sessionId);
-    // Reduced motion keeps the strip still, so the clicked card does not move under the pointer.
+    await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] }, sessionId);
+    await open(`${base}/proyectos`);
+    await hydrated();
+    const indicatorLayout = await evaluate(`(() => {
+      const bar = document.querySelector('[aria-label="Elegir proyecto"]');
+      const dots = [...bar.querySelectorAll('button')];
+      return { count: dots.length, rows: new Set(dots.map(dot => Math.round(dot.getBoundingClientRect().top))).size };
+    })()`);
+    console.log(`INDICATORS_${width} ${JSON.stringify(indicatorLayout)}`);
+    assert.equal(indicatorLayout.count, 23, 'every catalog project remains directly selectable');
+    assert.equal(indicatorLayout.rows, 1, 'project indicators never wrap into multiple rows');
+    for (const [label, selector] of [['hero','.projects-hero'], ['carousel','#carrusel'], ['features','.stories'], ['concepts','.concepts'], ['indicators','[data-project-indicators]']]) {
+      await evaluate(`(() => { const el = document.querySelector('${selector}'); scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - 90), behavior: 'instant' }); })()`);
+      await evaluate('new Promise(resolve => setTimeout(resolve, 600))');
+      await capture(label, width);
+    }
+    await evaluate(`(() => {
+      const next = document.querySelector('[aria-label="Proyecto siguiente"]');
+      for (let step = 0; step < 22; step++) next.click();
+      return true;
+    })()`);
+    await until(`document.querySelector('[data-project-position]').textContent.trim() === '23 / 23'`, 'last project is reachable with arrows');
+    const activeDotVisible = await evaluate(`(() => {
+      const strip = document.querySelector('[data-project-indicators]');
+      const active = strip.querySelector('[aria-pressed="true"]');
+      const a = active.getBoundingClientRect(), b = strip.getBoundingClientRect();
+      return a.left >= b.left && a.right <= b.right;
+    })()`);
+    assert.equal(activeDotVisible, true, 'arrow navigation keeps the selected indicator in view');
+    await evaluate(`document.querySelector('[data-project-indicators] button').click()`);
+    await until(`document.querySelector('[data-project-position]').textContent.trim() === '1 / 23'`, 'return to first project');
+    // Reduced motion keeps the carousel still for the interaction checks.
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, sessionId);
 
     // Mouse click on a carousel card opens its modal in place; Escape closes it and drops the fragment.
@@ -181,8 +212,14 @@ try {
     await open(`${base}/proyectos`);
     await hydrated();
     await evaluate(`(() => {
-      const link = [...document.querySelectorAll('#carrusel [data-carousel-item]:not([tabindex="-1"])')].find(item => item.querySelector('strong').textContent === 'Ocho80');
-      link.focus();
+      document.querySelector('[aria-label="Mostrar Ocho80"]').click();
+      return true;
+    })()`);
+    await until(`document.querySelector('#carrusel [data-carousel-item] strong')?.textContent === 'Ocho80'`, 'Ocho80 active');
+    await evaluate(`(() => {
+      const link = document.querySelector('#carrusel [data-carousel-item]');
+      link.scrollIntoView({ block: 'center', behavior: 'instant' });
+      link.focus({ preventScroll: true });
       return document.activeElement === link;
     })()`).then(focused => assert.ok(focused, 'Ocho80 card takes focus'));
     await markPage();

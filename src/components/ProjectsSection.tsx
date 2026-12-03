@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
+import { caseForProject } from '@/data/cases';
 import { ProjectImage } from './ProjectImage';
 import { useRouter } from 'next/navigation';
 import { FEATURED_PROJECTS, Project } from '@/data/content';
@@ -9,9 +10,15 @@ import { projectEvidenceLabel } from '@/lib/projectEvidence';
 import { ProjectModal } from './ProjectModal';
 import { ProjectSpotlight } from './ProjectSpotlight';
 import { ArrowRight, UtensilsCrossed, Radio, Boxes, Infinity, Flower2, Monitor, type LucideIcon } from 'lucide-react';
-import { PROJECT_FILTERS, projectGroup, projectGroupLabel, withMockupArt } from '@/lib/projectGroups';
+import { projectGroupLabel, withMockupArt } from '@/lib/projectGroups';
 
 const CATALOG = withMockupArt(FEATURED_PROJECTS);
+const PROJECT_FILTERS = ['Todos', 'Sitios web', 'Tiendas', 'Aplicaciones', 'Software', 'Videojuegos'];
+// Presentation-only grouping: original category/evidence remain visible on every card.
+const pageGroup = (p: Project) => /E-Commerce/i.test(p.category) ? 'Tiendas' : /Videojuegos/.test(p.category) ? 'Videojuegos' : /Aplicaciones/.test(p.category) ? 'Aplicaciones' : /Sitios web|Radio web/.test(p.category) ? 'Sitios web' : 'Software';
+const lupe = CATALOG.find(p => p.id === 'equipo-la-lupe')!;
+const inventory = CATALOG.find(p => p.image.includes('gestion-inventarios-concept'))!;
+const lupeCase = caseForProject('La Lupe')!;
 const PROJECT_ICONS: Record<string, LucideIcon> = {
   'equipo-la-lupe': UtensilsCrossed,
   'equipo-emisoras-latinas': Radio,
@@ -31,7 +38,7 @@ export function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeFilter, setActiveFilter] = useState('Todos');
 
-  const filteredProjects = CATALOG.filter(p => activeFilter === 'Todos' || projectGroup(p) === activeFilter);
+  const filteredProjects = CATALOG.filter(p => activeFilter === 'Todos' || pageGroup(p) === activeFilter);
 
   const router = useRouter();
   const goToContact = () => router.push(selectedProject ? `/contacto?proyecto=${encodeURIComponent(selectedProject.id)}` : '/contacto');
@@ -61,42 +68,44 @@ export function ProjectsSection() {
       <div className="container">
         <header className="projects-hero">
           <div className="hero-copy">
-            <h1 className="section-title">
-              Ideas que ya están <span className="text-gradient">funcionando.</span>
-            </h1>
-            <p className="section-subtitle">
-              Proyectos para clientes, proyectos personales y experiencia laboral de nuestros integrantes, identificados por separado. Conservamos su autoría y su fuente.
-            </p>
-
-            <div className="filters" role="group" aria-label="Filtrar proyectos">
-              {PROJECT_FILTERS.map((filter) => (
-                <button
-                  key={filter}
-                  onClick={() => setActiveFilter(filter)}
-                  aria-pressed={activeFilter === filter}
-                  className={`filter-pill${activeFilter === filter ? ' is-active' : ''}`}
-                >
-                  {filter}
-                </button>
-              ))}
-            </div>
+            <h1>Ideas que ya puedes <span>explorar.</span></h1>
+            <p>Conoce sitios web, aplicaciones y plataformas del equipo.</p>
+            <div className="actions"><a href="#carrusel">Explorar proyectos <ArrowRight size={18}/></a><a href="/contacto">Hablemos de tu idea</a></div>
           </div>
-
-          <div className="hero-tree" aria-hidden="true">
-            <span className="tree-glow" />
-            <Image src="/images/mockup/projects-hero-tree.webp" alt="" aria-hidden="true" width={1036} height={674} priority className="tree-image" />
+          <div className="hero-composition">
+            <figure className="inventory-frame"><Image src={inventory.image} alt="Vista ilustrativa del sistema de inventarios" width={600} height={400} priority/><figcaption>Inventarios · Ilustración conceptual</figcaption></figure>
+            <figure className="lupe-frame"><Image src={lupe.image} alt="La Lupe: captura del sitio real" width={600} height={417} priority/><figcaption>La Lupe · Sitio real</figcaption></figure>
           </div>
         </header>
-
-        <span className="circuit-drop" aria-hidden="true" />
-
+        <div role="region" aria-label="Nuestro trabajo, en movimiento" id="carrusel" className="work-band">
+          <h2>Nuestro trabajo, <span>en movimiento.</span></h2>
+          <p>Explora cada proyecto a tu ritmo.</p>
+          <div className="filters" role="group" aria-label="Filtrar proyectos">{PROJECT_FILTERS.map(filter => <button key={filter} onClick={() => setActiveFilter(filter)} aria-pressed={activeFilter === filter} className={activeFilter === filter ? 'is-active' : ''}>{filter}</button>)}</div>
+          <ProjectSpotlight key={`spotlight-${activeFilter}`} projects={filteredProjects} onOpen={openProject} suspended={selectedProject !== null} groupOf={projectGroupLabel} />
+        </div>
+        <div className="stories">
+          <h2>Detrás de cada proyecto, <span>una solución.</span></h2>
+          <article className="story">
+            <figure><Image src={lupe.image} alt="Captura completa de La Lupe" width={600} height={417}/><figcaption>La Lupe · Captura real</figcaption></figure>
+            <div><small>PROYECTO DESTACADO</small><h2>La Lupe</h2><p>{lupeCase.summary}</p>
+            <div className="story-columns"><div><h4>La necesidad</h4><p>{lupeCase.challenge[0]}</p></div><div><h4>Lo desarrollado</h4><p>{lupeCase.solution[0]}</p></div></div>
+            <p className="provenance">{projectEvidenceLabel(lupe)} · {lupe.owner}</p>
+            <div className="actions"><button onClick={() => openProject(lupe)}>Conocer proyecto <ArrowRight size={18}/></button><a href="/contacto">Quiero una web similar</a></div></div>
+          </article>
+          <article className="story inventory-story">
+            <div><small>PROYECTO DEL EQUIPO</small><h2>{inventory.title}</h2><p>{inventory.description}</p><p className="provenance">{projectEvidenceLabel(inventory)} · {inventory.owner}</p><div className="actions"><button onClick={() => openProject(inventory)}>Explorar proyecto <ArrowRight size={18}/></button></div></div>
+            <figure><Image src={inventory.image} alt="Ilustración conceptual del sistema de gestión de inventarios" width={600} height={400}/><figcaption>{inventory.imageLabel}</figcaption></figure>
+          </article>
+        </div>
+        <div className="concepts">
+          <div><h2>Así podría verse tu negocio.</h2><p>Propuestas conceptuales para imaginar nuevas posibilidades.</p><div className="actions"><a href="/contacto">Quiero algo similar <ArrowRight size={18}/></a></div></div>
+          <figure><Image src="/images/home-concepts/salon.webp" alt="ALBA, propuesta conceptual para peluquerías y belleza" width={480} height={360}/><figcaption><strong>ALBA · Peluquerías y belleza</strong><br/>Diseño conceptual · No es un trabajo para un cliente</figcaption></figure>
+          <figure><Image src="/images/home-concepts/shop.webp" alt="TEC, propuesta conceptual de comercio electrónico" width={480} height={360}/><figcaption><strong>TEC · Comercio electrónico</strong><br/>Diseño conceptual · No es un trabajo para un cliente</figcaption></figure>
+        </div>
         <div className="catalog-body">
-          <span className="catalog-tree" aria-hidden="true" />
-          <div className="featured-branch">
-            <ProjectSpotlight key={`spotlight-${activeFilter}`} projects={filteredProjects} onOpen={openProject} suspended={selectedProject !== null} groupOf={projectGroupLabel} />
-            <span data-featured-connector="" aria-hidden="true" className="featured-connector" />
-          </div>
-
+          <h2>Explora el catálogo completo</h2>
+          <p>Proyectos para clientes, proyectos personales y experiencia laboral de nuestros integrantes, identificados por separado. Conservamos su autoría y su fuente.</p>
+          <p role="status">{filteredProjects.length} proyectos · {activeFilter}</p>
           <div className="projects-grid" key={`grid-${activeFilter}`}>
             {filteredProjects.map((project, index) => (
               <div
@@ -146,6 +155,7 @@ export function ProjectsSection() {
         </div>
       </div>
 
+      <div className="final-cta"><h2>Tu proyecto puede ser el próximo.</h2><p>Cuéntanos qué necesita tu negocio y exploremos una solución.</p><div className="actions"><a href="/contacto">Cuéntanos tu proyecto <ArrowRight size={18}/></a></div></div>
       <ProjectModal
         project={selectedProject}
         onClose={closeProject}
@@ -153,317 +163,59 @@ export function ProjectsSection() {
       />
 
       <style jsx>{`
-        /* A perspective entrance changes native hash coordinates while the catalog loads. */
-        :global([data-reveal="first"]:has(> #proyectos)) {
-          animation: none;
-        }
-        .projects-page {
-          position: relative;
-          padding: 100px 0 24px;
-          overflow: clip;
-        }
-        .projects-hero {
-          position: relative;
-          display: flex;
-          align-items: flex-start;
-          min-height: 465px;
-          isolation: isolate;
-        }
-        .hero-copy {
-          position: relative;
-          z-index: 1;
-          width: 53%;
-          padding-top: 22px;
-        }
-        .hero-copy .section-title {
-          font-size: clamp(2.5rem, 4.8vw, 4.2rem);
-        }
-        .filters {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 12px;
-          margin-top: 30px;
-        }
-        .filter-pill {
-          padding: 9px 24px;
-          border-radius: 999px;
-          border: 1px solid rgba(220, 245, 236, 0.35);
-          background: rgba(5, 17, 15, 0.55);
-          color: #e6f5ef;
-          font-size: 0.95rem;
-          font-weight: 500;
-          cursor: pointer;
-        }
-        .filter-pill:hover {
-          border-color: var(--primary-green);
-          color: var(--primary-green);
-        }
-        .filter-pill.is-active {
-          background: linear-gradient(135deg, #6ff7c4, var(--primary-green));
-          border-color: transparent;
-          color: #03140f;
-          font-weight: 600;
-          box-shadow: 0 0 18px rgba(62, 240, 168, 0.45);
-        }
-        .hero-tree {
-          position: absolute;
-          z-index: -1;
-          top: -40px;
-          right: -75px;
-          width: 70%;
-          max-width: 800px;
-          aspect-ratio: 1036 / 674;
-        }
-        .tree-glow {
-          position: absolute;
-          inset: 12%;
-          border-radius: 50%;
-          background: radial-gradient(circle, rgba(62, 240, 168, 0.32), transparent 70%);
-          filter: blur(30px);
-        }
-        .hero-tree :global(.tree-image) {
-          position: relative;
-          width: 100%;
-          height: 100%;
-          /* Fades the cropped artwork into the page background on every side. */
-          -webkit-mask-image: radial-gradient(ellipse 67% 70% at 57% 46%, #000 55%, transparent 100%);
-          mask-image: radial-gradient(ellipse 67% 70% at 57% 46%, #000 55%, transparent 100%);
-        }
-        .circuit-drop {
-          display: block;
-          width: 2px;
-          height: 46px;
-          margin: 0 auto;
-          background: linear-gradient(transparent, var(--primary-green));
-          box-shadow: 0 0 10px rgba(62, 240, 168, 0.6);
-          position: relative;
-        }
-        .circuit-drop::after {
-          content: '';
-          position: absolute;
-          left: 50%;
-          bottom: -5px;
-          width: 10px;
-          height: 10px;
-          translate: -50% 0;
-          border-radius: 50%;
-          background: #b9ffe4;
-          box-shadow: 0 0 12px var(--primary-green);
-        }
-        .catalog-body {
-          position: relative;
-          isolation: isolate;
-        }
-        .featured-branch {
-          position: relative;
-        }
-        .featured-connector {
-          position: absolute;
-          top: 100%;
-          left: 50%;
-          width: 2px;
-          height: 64px;
-          transform: translateX(-50%);
-          background: #64ffd0;
-          box-shadow: 0 0 9px #3ef0a8;
-          pointer-events: none;
-        }
-        .catalog-tree {
-          position: absolute;
-          z-index: -1;
-          top: 80px;
-          bottom: 10px;
-          left: 50%;
-          width: 72px;
-          transform: translateX(-50%);
-          /* The continuous center line joins every elbow even where the scenic branch curves away. */
-          background:
-            linear-gradient(#64ffd0, #64ffd0) center top / 2px 100% no-repeat,
-            url('/images/mockup/projects-trunk.webp') center top / 72px 620px repeat-y;
-          pointer-events: none;
-          mask-image: linear-gradient(transparent, #000 60px, #000 calc(100% - 60px), transparent);
-        }
-        .projects-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 56px 64px;
-          margin: 64px 0 40px;
-        }
-        .project-card {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-          gap: 20px;
-          padding: 26px 22px 26px 26px;
-          cursor: pointer;
-          overflow: visible;
-          transition: transform 350ms ease, border-color 350ms ease, box-shadow 350ms ease;
-          animation: project-arrive 500ms ease backwards;
-        }
-        /* Elbow traces link each laptop card to the tree running between the columns. */
-        .project-card::after {
-          content: '';
-          position: absolute;
-          top: -28px;
-          width: calc(50% + 32px);
-          height: 28px;
-          border-top: 2px solid #64ffd0;
-          filter: drop-shadow(0 0 6px #3ef0a8);
-          pointer-events: none;
-        }
-        .project-card:nth-child(odd)::after {
-          left: 50%;
-          border-left: 2px solid #64ffd0;
-          border-top-left-radius: 22px;
-        }
-        .project-card:nth-child(even)::after {
-          right: 50%;
-          border-right: 2px solid #64ffd0;
-          border-top-right-radius: 22px;
-        }
-        /* The card a carousel link points to is already in place when the browser scrolls to it. */
-        .project-card:target {
-          animation: none;
-        }
-        .project-card:hover, .project-card:focus-within {
-          transform: none;
-          border-color: rgba(62, 240, 168, 0.55);
-          box-shadow: 0 26px 50px -22px rgba(62, 240, 168, 0.35);
-        }
-        .card-copy {
-          display: flex;
-          flex-direction: column;
-          min-width: 0;
-        }
-        .card-copy > :global(svg) {
-          color: var(--primary-green);
-          margin-bottom: 10px;
-        }
-        .card-title {
-          font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-          font-weight: 700;
-          line-height: 1.12;
-          color: #ffffff;
-          overflow-wrap: anywhere;
-        }
-        .card-group {
-          margin-top: 8px;
-          color: var(--primary-green);
-          font-size: 0.95rem;
-          font-weight: 500;
-        }
-        .card-experience {
-          align-self: flex-start;
-          margin-top: 8px;
-          padding: 2px 10px;
-          border-radius: 999px;
-          border: 1px solid rgba(46, 230, 197, 0.45);
-          color: var(--primary-cyan);
-          font-size: 0.72rem;
-        }
-        .card-description {
-          margin: 14px 0 16px;
-          color: #d3e4de;
-          font-size: 0.9rem;
-          line-height: 1.55;
-        }
-        .card-action {
-          margin-top: auto;
-          align-self: flex-start;
-          display: inline-flex;
-          align-items: center;
-          gap: 10px;
-          padding: 0 0 8px;
-          border: 0;
-          background: transparent;
-          color: #ffffff;
-          font-size: 1rem;
-          font-weight: 600;
-          cursor: pointer;
-          position: relative;
-        }
-        .card-action::after {
-          content: '';
-          position: absolute;
-          left: 0;
-          bottom: 0;
-          width: calc(100% - 28px);
-          height: 2px;
-          border-radius: 2px;
-          background: linear-gradient(90deg, var(--primary-green), rgba(62, 240, 168, 0.2));
-          box-shadow: 0 0 8px rgba(62, 240, 168, 0.5);
-        }
-        .card-media {
-          min-width: 0;
-          align-self: center;
-        }
-        .card-laptop {
-          padding-bottom: 8px;
-        }
-        .card-screen {
-          position: relative;
-          aspect-ratio: 16 / 10;
-          border-radius: 12px 12px 3px 3px;
-          overflow: hidden;
-          background: #071613;
-          border: 5px solid #071310;
-          box-shadow: 0 0 0 1px #a3e5ce60, 0 0 24px -6px rgba(62, 240, 168, 0.35);
-        }
-        .card-base {
-          display: block;
-          width: 112%;
-          height: 10px;
-          margin-left: -6%;
-          background: linear-gradient(#a1beb8, #2a4540);
-          border-radius: 2px 2px 50% 50%;
-          box-shadow: 0 9px 14px #0008;
-        }
-        .card-note {
-          margin-top: 8px;
-          font-size: 0.72rem;
-          color: var(--text-muted);
-        }
-        @keyframes project-arrive {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .project-card { animation: none; transition: none; }
-          .card-laptop { transform: none; }
-          .project-card:hover, .project-card:focus-within, .project-card:hover :global(.project-thumb) { transform: none; }
-          .card-screen :global(.project-thumb) { transition: none !important; }
-        }
-        @media (max-width: 1080px) {
-          .projects-grid {
-            grid-template-columns: minmax(0, 1fr);
-          }
-          .catalog-tree, .project-card::after {
-            display: none;
-          }
-        }
-        @media (max-width: 820px) {
-          .projects-page { padding-top: 95px; }
-          .projects-hero {
-            flex-direction: column;
-            min-height: 0;
-          }
-          .hero-copy { width: 100%; padding-top: 12px; }
-          .hero-tree {
-            position: relative;
-            top: auto;
-            right: auto;
-            width: 118%;
-            margin: 0 -9% -15px;
-          }
-        }
-        @media (max-width: 560px) {
-          .project-card {
-            grid-template-columns: minmax(0, 1fr);
-            padding: 20px;
-          }
-          .card-media {
-            order: -1;
-          }
-        }
+        :global([data-reveal="first"]:has(> #proyectos)) { animation: none; }
+        .projects-page { padding-top: 76px; overflow: clip; background: #f5ede0; color: #08271f; }
+        .projects-page > :global(.container) { max-width: none; width: 100%; padding: 0; }
+        h1 { font-size: clamp(2.6rem, 4.4vw, 4.2rem); line-height: 1.04; letter-spacing: -.045em; font-weight: 750; }
+        h1 span, h2 span { color: #159b70; }
+        h2 { font-size: clamp(1.8rem, 3vw, 2.8rem); line-height: 1.12; letter-spacing: -.035em; font-weight: 700; }
+        h3 { font-size: 1.8rem; line-height: 1.15; font-weight: 700; }
+        p { line-height: 1.5; margin: 12px 0; }
+        .projects-hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding: 48px 5%; gap: 24px; min-height: 410px; background: radial-gradient(at 80% 40%, #fffaf3, transparent 65%); }
+        .hero-copy > p { font-size: 1.2rem; max-width: 420px; }
+        .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; }
+        .actions a, .actions button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 22px; border-radius: 8px; border: 1px solid #123f31; background: #07392b; color: #fff; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+        .hero-copy .actions a:first-child, .final-cta .actions a { background: #76f2b9; color: #06281e; border-color: #76f2b9; }
+        .hero-copy .actions a:last-child { background: transparent; color: #08271f; }
+        .hero-composition { position: relative; min-height: 315px; }
+        figure { margin: 0; min-width: 0; }
+        figure :global(img) { width: 100%; height: auto; object-fit: contain; display: block; }
+        .hero-composition figure { position: absolute; width: 74%; border: 6px solid #14362d; border-radius: 14px; background: #14362d; box-shadow: 0 16px 24px #122a2230; overflow: hidden; }
+        .hero-composition figcaption { color: #fff; font-size: .7rem; padding: 5px; }
+        .inventory-frame { top: 0; right: 0; transform: rotate(5deg); }
+        .lupe-frame { left: 0; bottom: 0; transform: rotate(-3deg); }
+        .work-band { padding: 34px 4%; background: radial-gradient(at 50% 50%, #124935, #031f18 80%); color: #fff; text-align: center; scroll-margin-top: 76px; }
+        .work-band h2 span { color: #7bf4bb; }
+        .filters { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 22px 0; }
+        .filters button { padding: 8px 20px; min-height: 44px; border: 1px solid #a0d5bc; border-radius: 30px; background: transparent; color: #fff; font: inherit; cursor: pointer; }
+        .filters .is-active { background: #8af6c1; color: #08271f; }
+        .stories { padding: 38px 5% 24px; }
+        .stories > h2 { text-align: center; margin-bottom: 28px; }
+        .story { display: grid; grid-template-columns: 1.1fr 1fr; gap: 42px; align-items: center; padding: 24px 0; }
+        .story + .story { border-top: 1px solid #b9bbad; }
+        small { display: inline-block; background: #9cf0c7; padding: 4px 14px; border-radius: 20px; font-size: .72rem; letter-spacing: .08em; margin-bottom: 12px; }
+        figcaption, .provenance { font-size: .78rem; line-height: 1.5; margin-top: 8px; }
+        .story-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .story-columns > div + div { border-left: 1px solid #bcc4b9; padding-left: 20px; }
+        .concepts { padding: 32px 5%; display: grid; grid-template-columns: .85fr 1fr 1fr; gap: 28px; align-items: center; background: #d9f3df; }
+        .concepts figcaption { text-align: center; }
+        .catalog-body { padding: 40px 5%; }
+        .projects-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-top: 24px; }
+        .project-card { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 24px; background: #fffcf6; border: 1px solid #c7d3c8; border-radius: 14px; color: #08271f; cursor: pointer; }
+        .project-card:target { animation: none; }
+        .card-copy { min-width: 0; }
+        .card-title { font-size: 1.35rem; margin-top: 10px; }
+        .card-group, .card-experience, .card-description, .card-note { font-size: .8rem; line-height: 1.5; }
+        .card-experience { color: #116247; }
+        .card-action { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; color: #07392b; font: inherit; font-weight: 700; cursor: pointer; }
+        .card-media { align-self: center; min-width: 0; }
+        .card-screen { position: relative; aspect-ratio: 16 / 11; border: 4px solid #0b3025; border-radius: 9px; overflow: hidden; background: #09271e; }
+        .final-cta { padding: 32px 5%; background: #03271d; color: #fff; text-align: center; }
+        .final-cta .actions { justify-content: center; }
+        a:focus-visible, button:focus-visible { outline: 3px solid #1cab7c; outline-offset: 4px; }
+        @media(max-width: 900px) { .projects-hero { padding-top: 30px; } .projects-grid { grid-template-columns: 1fr; } .concepts { grid-template-columns: 1fr 1fr; } .concepts > div { grid-column: 1 / -1; } .story { gap: 24px; } }
+        @media(max-width: 600px) { .projects-hero, .story, .concepts { grid-template-columns: 1fr; } .projects-hero { gap: 30px; } .hero-composition { min-height: 275px; } .hero-copy .actions { flex-direction: column; } .story-columns { gap: 12px; } .inventory-story > figure { order: -1; } .project-card { grid-template-columns: 1fr; } .card-media { order: -1; } .concepts > div { grid-column: auto; } }
+        @media(prefers-reduced-motion: reduce) { .project-card { animation: none; } }
       `}</style>
     </section>
   );

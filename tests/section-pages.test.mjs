@@ -22,7 +22,9 @@ for (const route of ROUTES) {
     const html = await page(route.path);
     assert.match(html, route.title);
     for (const id of ALL_SECTIONS) {
-      const present = new RegExp(`<section[^>]*id="${id}"`).test(html);
+      const present = route.path === '/proyectos' && id === 'carrusel'
+        ? /<div[^>]*role="region"[^>]*aria-label="Nuestro trabajo, en movimiento"[^>]*id="carrusel"/.test(html)
+        : new RegExp(`<section[^>]*id="${id}"`).test(html);
       assert.equal(present, route.sections.includes(id), `${route.path} section ${id}`);
     }
   });

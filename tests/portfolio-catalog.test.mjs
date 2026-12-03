@@ -27,9 +27,11 @@ test('languages include every portfolio-declared language with Spanish categorie
 test('project filter chips are unique and project actions name their project', async () => {
   const html = await projectsPage();
   const section = html.match(/<section id="proyectos"[\s\S]*?<\/section>/)?.[0];
-  const chips = [...section.matchAll(/<button[^>]*aria-pressed="(?:true|false)"[^>]*>([^<]*)</g)].map(m => m[1]);
-  // Filters requested in odd/tasks/rediseno-mockup.md S4 (L9).
-  assert.deepEqual(chips, ['Todos', 'Restaurantes', 'Juegos', 'Datos', 'E-commerce']);
+  const filters = section.match(/<div[^>]*aria-label="Filtrar proyectos"[\s\S]*?<\/div>/)?.[0] ?? '';
+  const chips = [...filters.matchAll(/<button[^>]*aria-pressed="(?:true|false)"[^>]*>([^<]*)</g)].map(m => m[1]);
+  // Page-local filters requested in projects-redesign S3; catalog classifications stay unchanged.
+  assert.deepEqual(chips, ['Todos', 'Sitios web', 'Tiendas', 'Aplicaciones', 'Software', 'Videojuegos']);
+  assert.equal((section.match(/data-project="/g) ?? []).length, 23);
   assert.ok(section.includes('aria-label="Ver proyecto Ocho80"'));
   assert.ok(!/Cliente|encargo/.test(section));
 });
