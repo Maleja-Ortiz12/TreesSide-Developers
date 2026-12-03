@@ -13,6 +13,13 @@ export function ProjectSpotlight({ projects, onOpen, suspended = false, groupOf 
   const [visible, setVisible] = useState(false);
   // Preserve the pointer's intent before focus pauses rotation.
   const pointerIntent = useRef<boolean | null>(null);
+  const indicators = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const strip = indicators.current;
+    const active = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (strip && active) strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+  }, [index, projects.length]);
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -38,6 +45,12 @@ export function ProjectSpotlight({ projects, onOpen, suspended = false, groupOf 
   const project = projects[index % projects.length];
   const previous = projects[(index - 1 + projects.length) % projects.length];
   const next = projects[(index + 1) % projects.length];
+  const openLink = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    window.history.pushState(null, '', `#${project.id}`);
+    onOpen(project);
+  };
   const navigate = (step: number) => setIndex(current => (current + step + projects.length) % projects.length);
 
   return (
@@ -52,19 +65,19 @@ export function ProjectSpotlight({ projects, onOpen, suspended = false, groupOf 
           <span className={styles.halo} aria-hidden="true" />
           <span className={styles.orbit} aria-hidden="true" />
           {projects.length > 1 && <button className={`${styles.preview} ${styles.previousPreview}`} onClick={() => navigate(-1)} aria-label="Vista previa del proyecto anterior">
-            <Image src={previous.image} alt="" fill sizes="180px" style={{ objectFit: 'cover' }} />
+            <Image src={previous.image} alt="" fill sizes="180px" style={{ objectFit: 'contain' }} />
             <span>{previous.title}</span>
           </button>}
           <div className={styles.depthLayer}>
             <div className={styles.floatLayer}>
-              <button className={styles.visual} onClick={() => onOpen(project)} aria-label="Ver detalles del proyecto destacado">
+              <a href={`/proyectos#${project.id}`} data-carousel-item="" className={styles.visual} onClick={openLink} aria-label="Ver detalles del proyecto destacado">
                 <ProjectImage src={project.image} alt={`Vista de ${project.title}`} fill sizes="(max-width: 850px) 85vw, 48vw" style={{ objectFit: 'contain' }} />
-                <span className={styles.zoom}><Maximize2 size={18} aria-hidden="true" /> Explorar</span>
-              </button>
+                <span className={styles.zoom}><strong>{project.title}</strong><Maximize2 size={18} aria-hidden="true" /></span>
+              </a>
             </div>
           </div>
           {projects.length > 2 && <button className={`${styles.preview} ${styles.nextPreview}`} onClick={() => navigate(1)} aria-label="Vista previa del proyecto siguiente">
-            <Image src={next.image} alt="" fill sizes="180px" style={{ objectFit: 'cover' }} />
+            <Image src={next.image} alt="" fill sizes="180px" style={{ objectFit: 'contain' }} />
             <span>{next.title}</span>
           </button>}
         </div>
@@ -76,6 +89,8 @@ export function ProjectSpotlight({ projects, onOpen, suspended = false, groupOf 
           <button className={styles.cta} onClick={() => onOpen(project)}>Ver proyecto <ArrowRight size={20} aria-hidden="true" /></button>
         </div>
       </div>
+      <div className={styles.indicators} ref={indicators} data-project-indicators="" aria-label="Elegir proyecto">{projects.map((item, i) => <button key={item.id} onClick={() => setIndex(i)} aria-label={`Mostrar ${item.title}`} aria-pressed={i === index} />)}</div>
+      <p className={styles.position} data-project-position="" aria-live={running ? 'off' : 'polite'}>{index + 1} / {projects.length}</p>
       <div className={styles.navigation}>
         <p>{paused ? 'Explora a tu ritmo.' : 'Cada 5 segundos, una nueva historia.'}</p>
         <div className={styles.controls}>

@@ -1,53 +1,34 @@
-.spotlight { position: relative; max-width: 940px; margin: 0 auto; padding: 30px 30px 44px 34px; border-radius: 26px; border: 1px solid #3ef0a838; background: radial-gradient(ellipse at 15% 30%, #3ef0a812, transparent 55%), var(--panel-bg); box-shadow: var(--panel-shadow), 0 30px 70px -35px #000; overflow: hidden; }
-/* Kept for screen readers only; the mockup card shows no counter strip. */
-.topline { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.scene { display: grid; grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.5fr); align-items: center; gap: 32px; animation: sceneEnter 650ms cubic-bezier(.16, 1, .3, 1) both; }
-.visual { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 12px 12px 3px 3px; overflow: hidden; border: 1px solid #ffffff20; background: #04100e; cursor: pointer; box-shadow: 0 18px 35px -15px #000; transition: transform 400ms ease, border-color 300ms ease; }
-.visual:hover, .visual:focus-visible { border-color: var(--primary-green); }
-.zoom { position: absolute; bottom: 14px; right: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid #ffffff30; border-radius: 999px; background: #061512e8; color: #fff; font: .8rem inherit; }
-/* Mockup featured card: copy on the left, the crisp screen on the right. */
-.info { min-width: 0; padding: 10px 0; order: -1; display: flex; flex-direction: column; align-items: flex-start; }
-.category { display: block; order: 2; color: var(--primary-green); font-size: 1.15rem; font-weight: 500; margin-top: 8px; }
-.info h2 { order: 1; color: #fff; font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 700; line-height: 1.12; overflow-wrap: anywhere; margin-bottom: 0; }
-.description { order: 3; color: #d3e4de; font-size: 1rem; line-height: 1.6; margin: 18px 0 22px; }
-.note { order: 4; color: var(--text-muted); font-size: .72rem; margin-bottom: 14px; }
-/* Compact controls float over the card's bottom-right corner instead of a separate bar. */
-.navigation { position: absolute; right: 18px; bottom: 14px; z-index: 4; display: flex; align-items: center; }
-.navigation p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.controls { display: flex; gap: 6px; flex-shrink: 0; }
-.controls button { width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid #2ee6c550; border-radius: 50%; background: #2ee6c50a; color: var(--primary-cyan); cursor: pointer; transition: background 200ms ease, transform 200ms ease; }
-.controls button:hover:not(:disabled) { transform: translateY(-2px); background: #2ee6c520; }
-.controls button:disabled { opacity: .4; cursor: default; }
-.controls button:focus-visible, .visual:focus-visible { outline: 2px solid var(--primary-green); outline-offset: 4px; }
-/* Keep image surfaces flat instead of repeatedly resampling their artwork. */
-.hologram { position: relative; padding: 6px 0 26px; isolation: isolate; }
-.depthLayer { position: relative; width: 100%; margin: 0 auto; z-index: 2; }
-.floatLayer {  }
-/* A physical laptop base complements the screen without adding another interactive layer. */
-.floatLayer::after { content: ''; display: block; width: 112%; height: 12px; margin-left: -6%; border-radius: 2px 2px 50% 50%; background: linear-gradient(#a1beb8, #2a4540); box-shadow: 0 10px 20px #0009; pointer-events: none; }
-.hologram .visual { box-shadow: inset 0 1px 0 #ffffff40, 8px 14px 0 -4px #08201b, 12px 22px 0 -6px #2ee6c530, 0 0 36px -8px #2ee6c575, 0 24px 55px -15px #000c; border-color: #6ff5cf70; }
 
-.halo { display: none;  position: absolute; inset: 8% 0; border-radius: 50%; background: radial-gradient(ellipse, #2ee6c538, #3ef0a818 42%, transparent 72%); filter: blur(18px); pointer-events: none; }
-.orbit { display: none;  position: absolute; left: 6%; right: 6%; top: 8%; bottom: 8%; border: 1px solid #2ee6c540; border-radius: 50%; transform: rotateX(52deg) rotateZ(-24deg); box-shadow: 0 0 20px #2ee6c515; pointer-events: none; }
-/* Side previews are dropped from the mockup card; arrows still move between projects. */
-.preview { display: none;  position: absolute; width: 31%; aspect-ratio: 4 / 3; border: 1px solid #6ff5cf60; border-radius: 12px; overflow: hidden; background: #061512; cursor: pointer; box-shadow: 0 0 22px #2ee6c530; animation: previewFloat 6.9s ease-in-out infinite; }
-.preview img { opacity: .75; }
-.preview span { position: absolute; left: 0; right: 0; bottom: 0; color: #fff; font-size: .68rem; padding: 14px 6px 6px; background: linear-gradient(transparent, #061512f2); text-align: center; }
-.previousPreview { left: 0; top: 0; z-index: 1; rotate: -9deg; }
-.nextPreview { right: 0; bottom: 0; z-index: 3; rotate: 8deg; animation-delay: -.7s; }
-.preview:focus-visible { outline: 2px solid var(--primary-green); outline-offset: 4px; }
-.preview:hover img { opacity: 1; }
-.cta { order: 5; display: inline-flex; align-items: center; gap: 10px; padding: 0 0 8px; border: 0; background: transparent; color: #fff; font-family: inherit; font-size: 1.1rem; font-weight: 600; cursor: pointer; position: relative; }
-.cta::after { content: ''; position: absolute; left: 0; bottom: 0; width: calc(100% - 30px); height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--primary-green), #3ef0a833); box-shadow: 0 0 8px #3ef0a880; }
-.cta:focus-visible { outline: 2px solid var(--primary-green); outline-offset: 4px; }
-@keyframes sceneEnter { from { opacity: .15; } to { opacity: 1; } }
-@keyframes previewFloat { 0%, 100% { transform: translateY(0) rotateY(5deg); } 50% { transform: translateY(-7px) rotateY(-5deg); } }
-@media (max-width: 850px) { .scene { grid-template-columns: minmax(0, 1fr); gap: 20px; } .visual { transform: none; } }
-@media (max-width: 480px) { .spotlight { padding: 16px; } .navigation p { max-width: 180px; } }
-@media (max-width: 899px), (pointer: coarse) {
-  .floatLayer, .preview { animation: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .scene, .floatLayer, .preview { animation: none; }
-  .depthLayer, .visual, .controls button { transform: none !important; transition: none; }
-}
+.spotlight { position: relative; max-width: 1100px; margin: 0 auto; padding: 10px 0 12px; }
+.topline { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.scene { position: relative; padding-bottom: 0; animation: sceneEnter .35s ease both; }
+.hologram { position: relative; padding: 12px 0 0; }
+.depthLayer { position: relative; width: 49%; margin: auto; z-index: 2; }
+.visual { position: relative; display: block; width: 100%; aspect-ratio: 16/11; border: 6px solid #e9e5d8; border-radius: 12px 12px 0 0; overflow: hidden; background: #09281f; box-shadow: 0 12px 24px #0005; color: #fff; }
+.zoom { position: absolute; bottom: 6px; right: 6px; display: flex; align-items: center; gap: 10px; padding: 5px 10px; background: #03271de8; border-radius: 5px; font-size: .8rem; }
+.zoom strong { font-weight: 600; }
+.info { position: relative; z-index: 3; width: 49%; margin: 0 auto; background: #f6ede1; color: #09271e; border-radius: 0 0 12px 12px; padding: 14px 20px; text-align: left; }
+.info h2 { font-size: 1.5rem; line-height: 1.15; margin: 6px 0; }
+.category { font-size: .72rem; color: #135b43; }
+.description { display: none; }
+.note { font-size: .7rem; margin: 6px 0; }
+.cta { border: 0; background: #083e2e; color: white; border-radius: 5px; display: inline-flex; gap: 10px; align-items: center; padding: 9px 14px; font: inherit; font-size: .85rem; cursor: pointer; }
+.preview { position: absolute; display: block; top: 36px; width: 30%; aspect-ratio: 16/13; background: #e9e5d8; border: 1px solid #e9e5d8; border-radius: 12px; overflow: hidden; cursor: pointer; color: #09271e; }
+.preview img { padding-bottom: 45px; }
+.preview span { position: absolute; bottom: 0; left: 0; right: 0; min-height: 45px; padding: 8px; text-align: left; font-weight: 700; background: #e9e5d8; }
+.previousPreview { left: 1%; }
+.nextPreview { right: 1%; }
+.navigation { display: flex; justify-content: center; margin-top: 12px; }
+.navigation p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.controls { display: flex; gap: 10px; }
+.controls button { width: 44px; height: 44px; border: 1px solid #a5d7bb; border-radius: 50%; color: #c6fbe0; background: #07382a; display: grid; place-items: center; cursor: pointer; }
+.controls button:disabled { opacity: .4; }
+.indicators { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 18px auto 0; padding: 4px; max-width: min(100%, 312px); position: relative; scrollbar-width: thin; scrollbar-color: #778f85 transparent; }
+.position { margin: 4px 0 0; color: #c6fbe0; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.indicators button { flex-shrink: 0; width: 24px; height: 24px; padding: 6px; border: 0; border-radius: 50%; background: radial-gradient(circle, #778f85 0 5px, transparent 6px); cursor: pointer; }
+.indicators button[aria-pressed=true] { background: radial-gradient(circle, #8af6c1 0 6px, transparent 7px); }
+.spotlight a:focus-visible, .spotlight button:focus-visible { outline: 3px solid #80efb6; outline-offset: 3px; }
+.halo, .orbit { display: none; }
+@keyframes sceneEnter { from { opacity: .3; } to { opacity: 1; } }
+@media(max-width: 600px) { .depthLayer, .info { width: 82%; } .preview { width: 37%; top: 40px; opacity: .65; } .previousPreview { left: -9%; } .nextPreview { right: -9%; } .info { padding: 12px; } }
+@media(prefers-reduced-motion: reduce) { .scene { animation: none; } }

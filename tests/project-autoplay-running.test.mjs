@@ -55,7 +55,11 @@ function mount() {
   };
   return { render, timers, tick() { const [id, timer] = [...timers][0]; timers.delete(id); timer.callback(); return render(); } };
 }
-const control = tree => tree.props.children[2].props.children[1].props.children[0];
+// Find the public pause control by its accessible name, independent of visual indicator placement.
+const control = tree => {
+ const visit = node => !node || typeof node !== 'object' ? [] : [node, ...[node.props?.children].flat(Infinity).flatMap(visit)];
+ return visit(tree).find(node => /^(Pausar|Reanudar) cambio automático$/.test(node.props?.['aria-label']));
+};
 
 test('starts automatically on entry and advances after five seconds', () => {
   const app = mount();

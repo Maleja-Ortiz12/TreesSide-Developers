@@ -23,3 +23,16 @@ test('spotlight handles navigation limits, filter changes and reduced motion', a
   assert.ok(css.includes('@keyframes'));
   assert.ok(css.includes('prefers-reduced-motion: reduce'));
 });
+
+test('S3 indicators stay on one scrollable line without losing any project', async () => {
+  const response = await fetch(new URL('/proyectos', base));
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  const dots = html.match(/<div[^>]*data-project-indicators=""[\s\S]*?<\/div>/)?.[0] ?? '';
+  assert.equal((dots.match(/<button/g) ?? []).length, 23);
+  assert.match(html, /data-project-position=""[^>]*>1\s*<!-- -->\s*\/\s*<!-- -->\s*23/);
+  const css = await readFile('src/components/ProjectSpotlight.module.css', 'utf8');
+  assert.match(css, /\.indicators\s*\{[^}]*flex-wrap:\s*nowrap/);
+  assert.match(css, /\.indicators\s*\{[^}]*overflow-x:\s*auto/);
+  assert.match(css, /\.indicators button\s*\{[^}]*flex-shrink:\s*0/);
+});

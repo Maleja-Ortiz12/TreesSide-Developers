@@ -34,7 +34,11 @@ test('pointer Pause stays paused after focus and pointer leave', () => {
     cursor = 0;
     return exports.ProjectSpotlight({ projects: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }], onOpen() {} });
   };
-  const control = tree => tree.props.children[2].props.children[1].props.children[0];
+  // Find the public pause control by its accessible name, independent of visual indicator placement.
+const control = tree => {
+ const visit = node => !node || typeof node !== 'object' ? [] : [node, ...[node.props?.children].flat(Infinity).flatMap(visit)];
+ return visit(tree).find(node => /^(Pausar|Reanudar) cambio automático$/.test(node.props?.['aria-label']));
+};
   let tree = render();
   tree.props.onMouseEnter?.(); tree = render();
   assert.equal(control(tree).props['aria-label'], 'Pausar cambio automático');
