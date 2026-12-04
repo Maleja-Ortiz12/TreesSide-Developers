@@ -16,7 +16,7 @@ async function memberCss() {
   return css.replace(/\s+/g, ' ');
 }
 
-test('team cards center initials behind each real portrait and use one 3D shape per member', async () => {
+test('team cards center large initials with real portraits in full profiles and use one 3D shape per member', async () => {
   const css = await memberCss();
   assert.match(css, /\.TeamRedesign_initialsFallback__[\w-]+ ?\{[^}]*display: ?grid;[^}]*place-items: ?center/);
   assert.ok(css.includes('TeamRedesign_portraitStage'));

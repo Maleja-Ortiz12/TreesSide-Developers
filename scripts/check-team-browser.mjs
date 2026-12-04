@@ -73,7 +73,7 @@ try {
       await evaluate(`scrollTo({top:0,behavior:'instant'})`);
       await wait(300);
       const metrics = await evaluate(`(() => {
-        const imgs=[...document.querySelectorAll('main img')];
+        const imgs=[...document.querySelectorAll('main img')].filter(i=>i.getClientRects().length>0);
         return {width:innerWidth,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,h1:document.querySelectorAll('h1').length,
           images:imgs.map(i=>({src:i.getAttribute('src'),loaded:i.complete&&i.naturalWidth>0})),
           badControls:[...document.querySelectorAll('main a, main button')].filter(a=>{const r=a.getBoundingClientRect();return r.width>0&&(r.left<0||r.right>innerWidth+1)}).map(a=>a.textContent.trim()),
@@ -98,7 +98,7 @@ try {
         const captures=[...document.querySelectorAll('#equipo-experiencia figure img')];
         return {treeFit:style.objectFit,treeMask:style.maskImage||style.webkitMaskImage,
           captures:captures.map(i=>({src:i.getAttribute('src'),ratio:Math.abs(i.width/i.height-i.naturalWidth/i.naturalHeight)<.02,fit:getComputedStyle(i).objectFit})),
-          puentesFit:getComputedStyle([...document.querySelectorAll('[data-member-card] img')][1]).objectFit,
+          summaryMedia:[...document.querySelectorAll('[data-summary-media]')].map(e=>({text:e.textContent.trim(),images:e.querySelectorAll('img').length})),
           serif:[...document.querySelectorAll('main *')].some(e=>/(^|,)\\s*serif|georgia|times/i.test(getComputedStyle(e).fontFamily.replace(/sans-serif/gi,''))),
           footers:document.querySelectorAll('footer').length,footerLinks:[...document.querySelectorAll('footer a')].map(a=>a.getAttribute('href')),
           sphere:!!document.querySelector('footer [data-talk-sphere]')};
@@ -108,11 +108,12 @@ try {
       assert.equal(visual.captures.length, 4);
       assert.ok(visual.captures.every(c => c.ratio && c.fit === 'contain'), JSON.stringify(visual.captures));
       assert.ok(visual.captures.every(c => !c.src.includes('concept')));
-      assert.equal(visual.puentesFit, 'contain');
+      assert.deepEqual(visual.summaryMedia, ['RD','JP','MA','JR'].map(text=>({text,images:0})));
       assert.equal(visual.serif, false, 'no serif typography');
       assert.equal(visual.footers, 1);
       assert.equal(visual.sphere, true, 'current /equipo footer keeps its closing sphere');
       for (const href of ['/contacto', '/proyectos', '/equipo', '/politica-de-datos']) assert.ok(visual.footerLinks.includes(href), href);
+      console.log('CAPTURE_DIMENSIONS', JSON.stringify(await evaluate(`[...document.querySelectorAll('#equipo-experiencia img')].map(i=>({src:i.getAttribute('src'),width:i.naturalWidth,height:i.naturalHeight}))`)));
       console.log('VISUAL', JSON.stringify({ ...visual, footerLinks: visual.footerLinks.length }));
 
       // In-page anchors land on the members section below the fixed header.
@@ -132,7 +133,7 @@ try {
       const heroFocus = await evaluate(focusState);
       assert.equal(heroFocus.href, '/proyectos');
       assert.notEqual(heroFocus.outline, 'none'); assert.notEqual(heroFocus.width, '0px');
-      await evaluate(`[...document.querySelectorAll('[data-member-card]')][0].querySelectorAll('[data-member-projects] a')[1].focus()`);
+      await evaluate(`[...document.querySelectorAll('[data-member-card]')][0].querySelectorAll('[data-member-projects] a')[0].closest('ul').lastElementChild.querySelector('a').focus()`);
       await key('Tab', 'Tab', 9);
       const cardFocus = await evaluate(focusState);
       assert.equal(cardFocus.text, 'Ver perfil');
@@ -143,17 +144,22 @@ try {
       for (let index = 0; index < 4; index++) {
         await evaluate(`[...document.querySelectorAll('[data-member-card] button[aria-controls]')][${index}].click()`);
         await wait(900);
+        await evaluate(`Promise.all([...document.querySelectorAll('#team-profile-${index + 1} img')].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r;setTimeout(r,4000)})))`);
         const open = await evaluate(`(() => {
           const cards=[...document.querySelectorAll('[data-member-card]')],profile=document.getElementById('team-profile-${index + 1}');
           return {visible:cards.filter(c=>!c.hidden).length,profile:!profile.hidden&&profile.offsetHeight>0,
-            text:profile.textContent,active:document.activeElement.textContent.trim(),expanded:cards[${index}].querySelector('button[aria-controls]').getAttribute('aria-expanded'),
+            photo:(()=>{const i=profile.querySelector('img');return {src:i.getAttribute('src'),loaded:i.complete&&i.naturalWidth>0,fit:getComputedStyle(i).objectFit}})(),text:profile.textContent,active:document.activeElement.textContent.trim(),expanded:cards[${index}].querySelector('button[aria-controls]').getAttribute('aria-expanded'),
             overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
         })()`);
         assert.equal(open.visible, 1); assert.equal(open.profile, true); assert.equal(open.expanded, 'true');
+        assert.ok(open.photo.loaded, 'full profile portrait loads');
+        assert.equal(open.photo.src, ['/images/team/ronaldo-delgado.webp','/images/team/jorge-puentes.webp','/images/team/maria-alejandra-ortiz.webp','/images/team/jorge-ramirez.webp'][index]);
+        assert.equal(open.photo.fit, index === 1 ? 'contain' : 'cover');
         assert.equal(open.active, 'Volver al equipo'); assert.equal(open.overflow, 0);
         for (const heading of ['Biografía', 'Tecnologías', 'Áreas de aporte', 'Formación', 'Proyectos del portafolio', 'Enlaces externos']) assert.ok(open.text.includes(heading), heading);
         if (motion === 'reduce' && index === 1) {
-          const shot = await send('Page.captureScreenshot', { format: 'png' }, sessionId);
+          const { cssContentSize } = await send('Page.getLayoutMetrics', {}, sessionId);
+          const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: cssContentSize.height, scale: 1 } }, sessionId);
           await writeFile(path.join(output, `${width}-profile.png`), Buffer.from(shot.data, 'base64'));
         }
         if (index % 2 === 0) await key('Escape', 'Escape', 27);

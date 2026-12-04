@@ -56,12 +56,11 @@ export function TeamMembers({ members }: { members: MemberView[] }) {
               <article key={member.portfolio} hidden={selected !== null && !active} data-member-card="" data-selected={active}
                 className={styles.memberCard} aria-labelledby={`team-name-${index + 1}`}>
                 <div className={styles.summary}>
-                  <div className={styles.portraitStage} data-shape={member.shape}>
+                  <div className={styles.portraitStage} data-summary-media="" data-shape={member.shape}>
                     <span className={styles.shape} aria-hidden="true"><i /><i /><i /></span>
                     <span className={styles.portraitRing}>
                       <span className={styles.initialsFallback} aria-hidden="true">{member.initials}</span>
-                      <Image src={member.photo} alt={member.name} width={384} height={384} loading="lazy" sizes="140px"
-                        className={styles.portrait} style={{ objectFit: member.photoFit }} />
+
                     </span>
                   </div>
                   <div className={styles.summaryCopy}>
@@ -92,6 +91,8 @@ export function TeamMembers({ members }: { members: MemberView[] }) {
                 </div>
 
                 <div id={profileId} hidden={!active} className={styles.profile} role="region" aria-label={`Perfil completo de ${member.name}`}>
+                  <Image src={member.photo} alt={member.name} width={384} height={384} loading="lazy" sizes="(max-width: 560px) 70vw, 240px"
+                    className={styles.profilePortrait} style={{ objectFit: member.photoFit }} />
                   <div><h4>Biografía</h4><p>{member.description}</p><p>{member.passion}</p></div>
                   <div><h4>Tecnologías</h4>
                     <ul className={styles.skills} aria-label={`Tecnologías de ${member.name}`}>

@@ -39,12 +39,18 @@ export const memberInitials = (name: string) => {
 };
 
 /**
- * Card highlights: the member's own projects with a real capture (no conceptual artwork, no employer work),
- * in the order of their portfolio. Employment experience is only used when nothing else is available.
+ * Avoid repeatedly spotlighted projects, not the whole catalog (Home rotates that catalog too).
+ * Preserve attribution, and prefer personal work; employment remains explicitly labelled.
+ * Ramírez has only two catalog works, so Radio Navidad is honestly shared with Ronaldo.
  */
+const REPEATED_SPOTLIGHTS = new Set([
+  'La Lupe', 'Bendita Gracia', 'Floraltech E-Commerce', 'Ocho80',
+  'Emisoras Latinas', 'UptownHair', 'Entre Lanas y Fragancias',
+]);
 function highlightProjects(member: TeamMember) {
-  const own = member.projects.filter(project => !project.experience && project.image && !project.imageLabel);
-  return (own.length ? own : member.projects).slice(0, 2).map(profileProject);
+  const real = member.projects.filter(project => project.image && !project.imageLabel && catalogProject(project));
+  const fresh = real.filter(project => !REPEATED_SPOTLIGHTS.has(project.sameAs ?? project.name));
+  return (fresh.length ? fresh : real).slice(0, 2).map(profileProject);
 }
 
 export function memberViews(): MemberView[] {
@@ -70,9 +76,9 @@ export function memberViews(): MemberView[] {
 
 /** Real catalog captures for the experience composition, with their intrinsic size so they render uncropped. */
 const CAPTURES = [
-  { id: 'equipo-la-lupe', width: 1200, height: 833, alt: 'Captura del sitio web de La Lupe, restaurante de comida mexicana' },
-  { id: 'equipo-bendita-gracia', width: 1440, height: 900, alt: 'Captura del sitio web de Bendita Gracia, velas artesanales de cera de soya' },
-  { id: 'equipo-floraltech-e-commerce', width: 1600, height: 836, alt: 'Captura de Floraltech E-Commerce, tienda en línea con carrito' },
+  { id: 'equipo-radio-navidad', width: 1821, height: 907, alt: 'Captura de Radio Navidad, plataforma de radio web del equipo' },
+  { id: 'equipo-atherium-3d-game', width: 858, height: 844, alt: 'Captura de Atherium 3D Game, videojuego desarrollado en Unity' },
+  { id: 'equipo-dimension-shift', width: 949, height: 588, alt: 'Captura de Dimension Shift, videojuego de peleas en 3D' },
   { id: 'equipo-luhos', width: 1913, height: 872, alt: 'Captura del sitio de Luhos, plataforma de servicios de hotelería y propiedades' },
 ] as const;
 

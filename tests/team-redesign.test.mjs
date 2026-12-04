@@ -20,28 +20,28 @@ const MEMBERS = [
     name: 'Ronaldo Delgado Correa', initials: 'RD', photo: '/images/team/ronaldo-delgado.webp', role: 'Full Stack · Mobile · IA aplicada',
     contribution: 'Desarrollo de interfaces web y aplicaciones móviles conectadas a APIs REST.',
     skills: ['React', 'Next.js', 'NestJS', '.NET / C#', 'PostgreSQL', 'Flutter', 'Azure'],
-    projects: [['Ocho80', 'Proyecto personal del equipo', '/proyectos#equipo-ocho80'], ['Radio Navidad', 'Proyecto personal del equipo', '/proyectos#equipo-radio-navidad']],
+    projects: [['Radio Navidad', 'Proyecto personal del equipo', '/proyectos#equipo-radio-navidad'], ['Luhos', 'Experiencia laboral', '/proyectos#equipo-luhos']],
     portfolio: 'https://ronaldo-delgado.vercel.app/', fullProfile: ['Universidad de Cundinamarca', 'Azure OpenAI', 'Luhos Experiencia laboral', 'Libres en Cristo Jesús'],
   },
   {
     name: 'Jorge Luis Puentes Brochero', initials: 'JP', photo: '/images/team/jorge-puentes.webp', contain: true, role: 'Desarrollo de software · Datos · Automatización',
     contribution: 'Desarrollo de aplicaciones web con React, PHP y Laravel, y servicios con C# y .NET.',
     skills: ['C# / .NET', 'PHP', 'Laravel', 'React', 'Node.js', 'SQL / MySQL', 'Flutter', 'Python', 'n8n'],
-    projects: [['Floraltech E-Commerce', 'Proyecto personal del equipo', '/proyectos#equipo-floraltech-e-commerce'], ['Atherium 3D Game', 'Proyecto personal del equipo', '/proyectos#equipo-atherium-3d-game']],
+    projects: [['Atherium 3D Game', 'Proyecto personal del equipo', '/proyectos#equipo-atherium-3d-game'], ['Otaku Portal', 'Proyecto personal del equipo', '/proyectos#equipo-otaku-portal']],
     portfolio: 'https://portafolio-xi-liart-92.vercel.app/', fullProfile: ['Extensión Chía', 'n8n', 'Dashboard BI · Superstore', 'https://jorgepb.itch.io/atherium'],
   },
   {
     name: 'María Alejandra Ortiz Páez', initials: 'MA', photo: '/images/team/maria-alejandra-ortiz.webp', role: 'Desarrolladora de Software',
     contribution: 'Desarrollo de gran parte del sitio web de TreesSet Developers.',
     skills: ['React', 'NestJS', 'Laravel', 'Flutter', 'Unity / C#', 'PostgreSQL'],
-    projects: [['Dimension Shift', 'Proyecto personal del equipo', '/proyectos#equipo-dimension-shift'], ['UptownHair', 'Proyecto personal del equipo', '/proyectos#equipo-uptownhair']],
+    projects: [['Dimension Shift', 'Proyecto personal del equipo', '/proyectos#equipo-dimension-shift']],
     portfolio: 'https://portafolio-bay-tau.vercel.app/', fullProfile: ['SENA', 'ciberseguridad', 'La Lupe', 'https://lalupe.co/'],
   },
   {
     name: 'Jorge Luis Ramírez Trochez', initials: 'JR', photo: '/images/team/jorge-ramirez.webp', role: 'Automation Engineer · Python · IA',
     contribution: 'Robots de software con UiPath, ReFramework y Orchestrator, integrados con C#, Python y APIs REST.',
     skills: ['UiPath', 'Python', 'Bizagi', 'SAP', 'SQL', 'OpenAI', 'Power BI', 'Next.js', 'Azure'],
-    projects: [['Emisoras Latinas', 'Proyecto personal del equipo', '/casos/emisoras-latinas'], ['Christmas Radio Navidad', 'Proyecto personal del equipo', '/proyectos#equipo-radio-navidad']],
+    projects: [['Christmas Radio Navidad', 'Proyecto personal del equipo', '/proyectos#equipo-radio-navidad']],
     portfolio: 'https://www.jorgeramirez.site/', fullProfile: ['Bogotá', 'Bizagi', 'SEO técnico, AEO y GEO'],
   },
 ];
@@ -96,6 +96,10 @@ test('S3-S4 four member cards summarise real data and keep the complete profile'
   const controls = new Set();
   cards.forEach((card, index) => {
     const member = MEMBERS[index];
+    const summaryMedia = card.match(/<div[^>]*data-summary-media[^>]*>[\s\S]*?<\/div>/)?.[0] ?? '';
+    assert.ok(summaryMedia, 'mockup initials summary media');
+    assert.doesNotMatch(summaryMedia, /<img\b/, 'summary art is initials, not a photo');
+    assert.ok(text(summaryMedia).includes(member.initials));
     const photo = card.match(/<img\b[^>]*>/)?.[0] ?? '';
     assert.ok(photo.includes(`src="${member.photo}"`), member.name);
     assert.ok(photo.includes(`alt="${member.name}"`), member.name);
@@ -153,9 +157,9 @@ test('S6 experience shows existing real captures with provenance, never concept 
   const figures = [...section.matchAll(/<figure\b[\s\S]*?<\/figure>/g)].map(([figure]) => figure);
   assert.ok(figures.length >= 3 && figures.length <= 4);
   const expected = [
-    ['La Lupe', '/images/projects/la-lupe.webp', 'Proyecto personal del equipo'],
-    ['Bendita Gracia', '/images/projects/bendita-gracia.webp', 'Proyecto para cliente'],
-    ['Floraltech E-Commerce', '/images/projects/floraltech.webp', 'Proyecto personal del equipo'],
+    ['Radio Navidad', '/images/projects/radio-navidad.webp', 'Proyecto personal del equipo'],
+    ['Atherium 3D Game', '/images/projects/atherium.webp', 'Proyecto personal del equipo'],
+    ['Dimension Shift', '/images/projects/dimension-shift.webp', 'Proyecto personal del equipo'],
     ['Luhos', '/images/projects/luhos.webp', 'Experiencia laboral'],
   ];
   assert.equal(figures.length, expected.length);
@@ -167,7 +171,7 @@ test('S6 experience shows existing real captures with provenance, never concept 
     const image = await get(src);
     assert.match(image.headers.get('content-type') || '', /image\/webp/);
   }
-  for (const label of ['Proyecto personal del equipo', 'Experiencia laboral', 'Proyecto para cliente']) assert.ok(text(section).includes(label), label);
+  for (const label of ['Proyecto personal del equipo', 'Experiencia laboral']) assert.ok(text(section).includes(label), label);
   assert.ok(text(section).includes('Los proyectos personales y la experiencia laboral de cada integrante no se presentan como proyectos de TreesSet Developers.'));
   assert.match(linkTo(section, 'Explorar perfiles') ?? '', /href="#equipo"/);
   assert.match(linkTo(section, 'Ver proyectos') ?? '', /href="\/proyectos"/);

@@ -13,7 +13,7 @@ test('team hero uses the technological tree and the updated mockup heading',asyn
   assert.match(html,/<a[^>]*href="\/proyectos"[^>]*>[\s\S]*?Ver proyectos/);
 });
 
-test('four member cards show each real photo and short summary, with complete accessible profiles',async()=>{
+test('four member cards show initials and short summary, with complete accessible profiles',async()=>{
   const html=await page();
   const section=html.match(/<section id="equipo"[\s\S]*?<\/section>/)?.[0]||'';
   const cards=[...section.matchAll(/<article\b[\s\S]*?<\/article>/g)].map(([card])=>card);
@@ -33,7 +33,7 @@ test('four member cards show each real photo and short summary, with complete ac
 test('team keeps work attribution and ends with its closing and one integrated footer',async()=>{
   const html=await page();
   const copy=text(html);
-  for(const phrase of ['Proyecto personal del equipo','Experiencia laboral','Proyecto para cliente','no se presentan como proyectos de TreesSet Developers.','Tu próxima idea la construimos contigo'])assert.ok(copy.includes(phrase),phrase);
+  for(const phrase of ['Proyecto personal del equipo','Experiencia laboral','no se presentan como proyectos de TreesSet Developers.','Tu próxima idea la construimos contigo'])assert.ok(copy.includes(phrase),phrase);
   const footers=[...html.matchAll(/<footer\b[\s\S]*?<\/footer>/g)].map(([footer])=>footer);
   assert.equal(footers.length,1);
   for(const copy of ['Lo que sigue,','Hablemos','Política de datos'])assert.ok(footers[0].includes(copy));
