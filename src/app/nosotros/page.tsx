@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata('/nosotros', {
 
 export default function AboutPage() {
   return (
-    <SitePage footer={<HomeClosing />}>
+    <SitePage footer={<HomeClosing showClosing={false} />}>
       <AboutMockup />
       <AboutProcess />
     </SitePage>

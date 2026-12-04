@@ -31,6 +31,9 @@ test('Nosotros retains concrete process deliverables, scoped support and one int
   assert.ok(text(process).includes('El soporte y las mejoras posteriores se acuerdan según el proyecto'));
   const footers=[...html.matchAll(/<footer\b[\s\S]*?<\/footer>/g)].map(([footer])=>footer);
   assert.equal(footers.length,1);
-  for(const copy of ['Lo que sigue,','Hablemos','Política de datos'])assert.ok(footers[0].includes(copy));
+  // Same compact footer as the home page: no closing sphere section, real contact and legal links kept.
+  assert.ok(!footers[0].includes('Lo que sigue,'));
+  assert.ok(!footers[0].includes('data-talk-sphere'));
+  for(const copy of ['mailto:treessetcorp@gmail.com','href="/politica-de-datos"','href="/blog"'])assert.ok(footers[0].includes(copy),copy);
   assert.ok(!footers[0].includes('site-footer'));
 });
