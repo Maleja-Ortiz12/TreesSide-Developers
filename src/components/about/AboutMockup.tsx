@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Laptop, Layers, Lightbulb, Target, Sprout } from 'lucide-react';
+import { AboutProjects } from './AboutProjects';
 import styles from './About.module.css';
 
 const VALUES = [
@@ -33,8 +34,8 @@ export function AboutMockup() {
           <div><h2 id="about-who-title">Tecnología creada en Colombia para negocios que quieren avanzar</h2>
             <p>Ayudamos a restaurantes, comercios y emprendimientos a presentar su oferta, recibir consultas, vender por internet y organizar su operación</p></div>
           <figure className={styles.capture}>
-            <Link href="/casos/la-lupe" aria-label="Ver el desarrollo de La Lupe"><Image src="/images/projects/la-lupe.webp" alt="Captura real del sitio web de La Lupe" width={1200} height={800} sizes="(max-width: 700px) 90vw, 45vw" /></Link>
-            <figcaption>La Lupe · Sitio web desarrollado <Link href="/casos/la-lupe">Ver caso <ArrowRight size={16} aria-hidden="true" /></Link></figcaption>
+            <AboutProjects data-about-projects="intro" className={styles.introProjects} ids={['equipo-la-lupe', 'equipo-bendita-gracia', 'equipo-emisoras-latinas', 'equipo-ocho80']} sizes="(max-width: 700px) 45vw, 22vw" />
+            <figcaption>Capturas de proyectos de nuestro catálogo <Link href="/proyectos">Ver todos los proyectos <ArrowRight size={16} aria-hidden="true" /></Link></figcaption>
           </figure>
         </div>
         <h2 className={styles.valuesTitle}>Lo que nos mueve</h2>

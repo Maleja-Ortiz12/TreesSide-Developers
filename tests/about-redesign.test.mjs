@@ -16,3 +16,32 @@ test('S1-S9 Nosotros redesign has ordered truthful content and accessible destin
  assert.doesNotMatch(text,/clientes internacionales|presencia internacional|clientes satisfechos|garantizado|Nuestro propósito y lo que nos apasiona|Cómo queremos impulsar/);
  assert.ok(!html.includes('/images/team/'));assert.ok(!html.includes('data-about-purpose'));
 });
+
+const clean=html=>html.replace(/<script[\s\S]*?<\/script>/g,'').replace(/<!-- -->/g,'');
+const strip=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+test('S10 Nosotros intro and trust blocks show several real catalog projects with their provenance and working detail links',async()=>{
+ const [page,catalogPage]=await Promise.all([fetch(base+'/nosotros'),fetch(base+'/proyectos')]);
+ assert.equal(page.status,200);assert.equal(catalogPage.status,200);
+ const html=clean(await page.text()),catalog=clean(await catalogPage.text());
+ const between=(start,end)=>{const from=html.indexOf(start),to=html.indexOf(end,from);assert.ok(from>=0&&to>from,start);return html.slice(from,to);};
+ const blocks={intro:between('id="sobre-nosotros"','Lo que nos mueve'),trust:between('id="about-trust-title"','Conoce a quienes construyen contigo')};
+ const checked=new Set();
+ for(const [block,source] of Object.entries(blocks)){
+  const cards=[...source.matchAll(/<li\b[^>]*data-about-project="([^"]+)"[^>]*>([\s\S]*?)<\/li>/g)].map(([,id,card])=>({id,card,
+   src:card.match(/<img\b[^>]*\bsrc="([^"]+)"/)?.[1],alt:card.match(/<img\b[^>]*\balt="([^"]*)"/)?.[1],href:card.match(/<a\b[^>]*\bhref="([^"]+)"/)?.[1]}));
+  for(const key of ['id','src','href'])assert.ok(new Set(cards.map(card=>card[key])).size>=3,`${block}: at least 3 distinct project ${key}s`);
+  assert.ok(cards.filter(card=>!card.src.includes('la-lupe')).length>=2,`${block}: La Lupe is not the only project`);
+  for(const {id,card,src,alt,href} of cards){
+   // Name and provenance come from the published /proyectos catalog card with the same id.
+   const source=catalog.match(new RegExp(`data-project="${id}"[\\s\\S]*?class="[^"]*\\bcard-title\\b[^"]*"[^>]*>([^<]+)<[\\s\\S]*?class="[^"]*\\bcard-experience\\b[^"]*"[^>]*>([^<]+)<`));
+   assert.ok(source,`${id} is a published catalog project`);
+   const [,title,label]=source,copy=strip(card);
+   assert.ok(copy.includes(title),`${block} ${id} name`);assert.ok(copy.includes(label),`${block} ${id} provenance ${label}`);
+   assert.match(src,/^\/images\/projects\/[^/]+\.webp$/);assert.ok(alt&&alt.includes(title),`${id} descriptive alt`);
+   assert.ok(href===`/proyectos#${id}`||/^\/casos\/[a-z0-9-]+$/.test(href),`${id} detail link ${href}`);
+   for(const url of [src,href])if(!checked.has(url)){checked.add(url);const r=await fetch(new URL(url,base));assert.equal(r.status,200,url);
+    if(url.startsWith('/casos/'))assert.ok(strip(clean(await r.text())).includes(title),`${url} is the ${title} case`);else await r.arrayBuffer();}
+  }
+ }
+ assert.ok(strip(blocks.trust).includes('Ver proyectos'));assert.match(blocks.trust,/<a\b[^>]*href="\/proyectos"[^>]*>[\s\S]*?Ver proyectos/);
+});

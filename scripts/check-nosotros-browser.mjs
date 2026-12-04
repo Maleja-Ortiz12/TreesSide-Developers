@@ -60,7 +60,7 @@ try {
       await send('Page.navigate',{url:base+'/nosotros'},sessionId);
       await new Promise(r=>setTimeout(r,1800));
       await evaluate(`document.fonts.ready.then(()=>true)`);
-      for(const selector of ['#nosotros-intro','#sobre-nosotros','#mision-vision','#proceso','footer']) {
+      for(const selector of ['#nosotros-intro','#sobre-nosotros','#mision-vision','#proceso','[data-about-projects="trust"]','footer']) {
         await evaluate(`document.querySelector('${selector}').scrollIntoView({behavior:'instant',block:'center'})`);
         await new Promise(r=>setTimeout(r,700));
       }
@@ -73,12 +73,14 @@ try {
           images:imgs.map(i=>({src:i.getAttribute('src'),loaded:i.complete&&i.naturalWidth>0,fit:getComputedStyle(i).objectFit})),
           badControls:controls.filter(a=>{const r=a.getBoundingClientRect();return r.width>0&&(r.left<0||r.right>innerWidth+1)}).length,
           headings:[...document.querySelectorAll('main h2')].map(e=>e.textContent),
+          projects:Object.fromEntries(['intro','trust'].map(block=>[block,[...document.querySelectorAll('[data-about-projects="'+block+'"] [data-about-project]')].map(card=>{const img=card.querySelector('img'),r=card.getBoundingClientRect();return {id:card.dataset.aboutProject,loaded:img.complete&&img.naturalWidth>0,fit:getComputedStyle(img).objectFit,inside:r.left>=0&&r.right<=innerWidth+1}})])),
           hidden:[...document.querySelectorAll('main h1,main h2')].filter(e=>{for(let p=e;p;p=p.parentElement)if(getComputedStyle(p).opacity==='0')return true;return false}).length
         };
       })()`);
       console.log('LAYOUT_'+width+'_'+motion,JSON.stringify(metrics));
       assert.equal(metrics.scroll,metrics.client);assert.equal(metrics.h1,1);assert.equal(metrics.badControls,0);assert.equal(metrics.hidden,0);
       assert.ok(metrics.images.every(i=>i.loaded));
+      for(const block of ['intro','trust']){const cards=metrics.projects[block];assert.ok(new Set(cards.map(c=>c.id)).size>=3,block);assert.ok(cards.every(c=>c.loaded&&c.fit==='contain'&&c.inside),block);}
       const visual=await evaluate(`(() => {
         const color=s=>getComputedStyle(document.querySelector(s)).color;
         const tree=document.querySelector('main img');

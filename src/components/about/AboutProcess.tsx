@@ -1,7 +1,7 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Sprout } from 'lucide-react';
 import { PROCESS_STEPS } from '@/data/content';
+import { AboutProjects } from './AboutProjects';
 import styles from './About.module.css';
 
 export function AboutProcess() {
@@ -19,7 +19,7 @@ export function AboutProcess() {
         <div className={styles.trustGrid}>
           <article className={styles.trustCard}>
             <h3><Link href="/proyectos">Explora los proyectos <ArrowRight size={22} aria-hidden="true" /></Link></h3>
-            <Image src="/images/projects/la-lupe.webp" alt="Sitio de La Lupe, proyecto revisable en nuestro portafolio" width={1200} height={800} sizes="(max-width: 700px) 90vw, 40vw" />
+            <AboutProjects data-about-projects="trust" className={styles.trustProjects} ids={['equipo-floraltech-e-commerce', 'equipo-uptownhair', 'equipo-entre-lanas-y-fragancias']} sizes="(max-width: 1100px) 116px, 13vw" />
             <Link href="/proyectos" className={styles.pill}>Ver proyectos <ArrowRight size={18} aria-hidden="true" /></Link>
           </article>
           <article className={styles.trustCard}>
