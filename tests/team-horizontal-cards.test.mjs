@@ -7,26 +7,27 @@ async function html(path) {
   assert.equal(response.status, 200, path);
   return response.text();
 }
-async function galleryCss() {
+// odd/tasks/team-redesign.md: the tree-positioned cards became page-local TeamRedesign member cards.
+async function memberCss() {
   const page = await html('/equipo');
   const urls = [...page.matchAll(/<link\b[^>]*href="([^"]+\.css(?:\?[^"]*)?)"[^>]*>/g)].map(([, url]) => url.replaceAll('&amp;', '&'));
-  const css = (await Promise.all(urls.map(url => html(url)))).find(sheet => sheet.includes('TeamGallery_gallery'));
+  const css = (await Promise.all(urls.map(url => html(url)))).find(sheet => sheet.includes('TeamRedesign_memberGrid'));
   assert.ok(css);
   return css.replace(/\s+/g, ' ');
 }
 
-test('S21 compact tree cards center native initials and retain portraits for the selected profile', async () => {
-  const css = await galleryCss();
-  assert.match(css, /\.TeamGallery_overview__[\w-]+ ?\{[^}]*display: ?grid;[^}]*grid-template-columns: ?minmax\(0, ?1fr\)/);
-  assert.match(css, /\.TeamGallery_photoFrame__[\w-]+[^{}]*\{display:none/);
-  assert.ok(css.includes('TeamGallery_avatar'));
+test('team cards center initials behind each real portrait and use one 3D shape per member', async () => {
+  const css = await memberCss();
+  assert.match(css, /\.TeamRedesign_initialsFallback__[\w-]+ ?\{[^}]*display: ?grid;[^}]*place-items: ?center/);
+  assert.ok(css.includes('TeamRedesign_portraitStage'));
   const page = await html('/equipo');
-  assert.equal((page.match(/data-team-avatar=/g) || []).length, 4);
+  const shapes = [...page.matchAll(/data-shape="([a-z]+)"/g)].map(([, shape]) => shape);
+  assert.equal(shapes.length, 4);
+  assert.equal(new Set(shapes).size, 4);
 });
 
-test('S21 tree positions become a two-column grid and then one column on phones', async () => {
-  const css = await galleryCss();
-  assert.match(css, /\.TeamGallery_gallery__[\w-]+\[data-focused=['"]?false['"]?\] ?\{[^}]*grid-template-columns: ?repeat\(2, ?minmax\(0, ?1fr\)\)/);
-  assert.match(css, /@media ?\(min-width: ?1360px\)/);
-  assert.match(css, /@media ?\(max-width: ?640px\) ?\{[^@]*\.TeamGallery_gallery__[\w-]+\[data-focused=['"]?false['"]?\] ?\{[^}]*grid-template-columns: ?minmax\(0, ?1fr\)/);
+test('team cards use a two-column grid and then one column on phones', async () => {
+  const css = await memberCss();
+  assert.match(css, /\.TeamRedesign_memberGrid__[\w-]+ ?\{[^}]*grid-template-columns: ?repeat\(2, ?minmax\(0, ?1fr\)\)/);
+  assert.match(css, /@media ?\(max-width: ?860px\) ?\{[^@]*\.TeamRedesign_memberGrid__[\w-]+ ?\{[^}]*grid-template-columns: ?minmax\(0, ?1fr\)/);
 });
