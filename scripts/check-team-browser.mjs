@@ -108,10 +108,14 @@ try {
       assert.equal(visual.captures.length, 4);
       assert.ok(visual.captures.every(c => c.ratio && c.fit === 'contain'), JSON.stringify(visual.captures));
       assert.ok(visual.captures.every(c => !c.src.includes('concept')));
-      assert.deepEqual(visual.summaryMedia, ['RD','JP','MA','JR'].map(text=>({text,images:0})));
+      assert.deepEqual(visual.summaryMedia, ['RD','JP','MA','JR'].map(text=>({text,images:1})));
+      const portraits = await evaluate(`[...document.querySelectorAll('[data-summary-media] img')].map(i=>({src:i.getAttribute('src'),loaded:i.complete&&i.naturalWidth>0,fit:getComputedStyle(i).objectFit,position:getComputedStyle(i).objectPosition,width:i.width,height:i.height}))`);
+      assert.deepEqual(portraits.map(i=>i.src), ['/images/team/ronaldo-delgado.webp','/images/team/jorge-puentes.webp','/images/team/maria-alejandra-ortiz.webp','/images/team/jorge-ramirez.webp']);
+      assert.ok(portraits.every((i,index)=>i.loaded&&i.fit===(index===1?'contain':'cover')&&i.position==='50% 22%'&&i.width===98&&i.height===98));
+      console.log('SUMMARY_PORTRAITS', JSON.stringify(portraits));
       assert.equal(visual.serif, false, 'no serif typography');
       assert.equal(visual.footers, 1);
-      assert.equal(visual.sphere, true, 'current /equipo footer keeps its closing sphere');
+      assert.equal(visual.sphere, false, '/equipo uses the compact footer');
       for (const href of ['/contacto', '/proyectos', '/equipo', '/politica-de-datos']) assert.ok(visual.footerLinks.includes(href), href);
       console.log('CAPTURE_DIMENSIONS', JSON.stringify(await evaluate(`[...document.querySelectorAll('#equipo-experiencia img')].map(i=>({src:i.getAttribute('src'),width:i.naturalWidth,height:i.naturalHeight}))`)));
       console.log('VISUAL', JSON.stringify({ ...visual, footerLinks: visual.footerLinks.length }));
@@ -184,6 +188,11 @@ try {
         const { cssContentSize } = await send('Page.getLayoutMetrics', {}, sessionId);
         const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: cssContentSize.height, scale: 1 } }, sessionId);
         await writeFile(path.join(output, width + '-full.png'), Buffer.from(shot.data, 'base64'));
+        if (width === 1440) {
+          const clip = await evaluate(`(()=>{const r=document.querySelector('#equipo-capacidades').getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height,scale:1}})()`);
+          const crop = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip }, sessionId);
+          await writeFile(path.join(output, '1440-capabilities.png'), Buffer.from(crop.data, 'base64'));
+        }
       }
     }
     if (width === 390) {

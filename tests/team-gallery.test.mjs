@@ -24,7 +24,8 @@ test('team members preserve profile content behind accessible selection buttons'
     assert.ok(id);
     ids.push(id);
     assert.ok(button.includes('Ver perfil'));
-    assert.ok(article.indexOf('<img') > article.indexOf('id="team-profile-'), 'real portrait stays in the full profile, not the initials summary');
+    assert.ok(article.indexOf('<img') < article.indexOf('id="team-profile-'), 'real portrait restored to summary');
+    assert.match(article.slice(article.indexOf('id="team-profile-')), /<img\b/, 'real portrait also stays in full profile');
     const intro = article.slice(0, article.indexOf('<button'));
     assert.match(intro, /<h3\b/);
     assert.match(intro, /<p[^>]*>[\s\S]*?<\/p>/);

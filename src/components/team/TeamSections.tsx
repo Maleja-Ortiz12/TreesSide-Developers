@@ -46,26 +46,32 @@ const CAPABILITIES = [
 ] as const;
 
 function CapabilityIcon({ icon }: { icon: (typeof CAPABILITIES)[number]['icon'] }) {
-  const common = { width: 72, height: 72, viewBox: '0 0 72 72', 'aria-hidden': true, focusable: false, className: styles.capabilityIcon } as const;
-  const gradient = <defs><linearGradient id={`team-cap-${icon}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8dfccf" /><stop offset="1" stopColor="#1b8f62" /></linearGradient></defs>;
+  const common = { 'data-capability-illustration': icon, width: 120, height: 120, viewBox: '0 0 72 72', 'aria-hidden': true, focusable: false, className: styles.capabilityIcon } as const;
+  const gradient = <defs>
+    <linearGradient id={`team-cap-${icon}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#d2ffec" /><stop offset=".4" stopColor="#55edb3" /><stop offset="1" stopColor="#12774f" /></linearGradient>
+    <linearGradient id={`team-cap-body-${icon}`} x1="0" y1="0" x2="1" y2=".3"><stop offset="0" stopColor="#64d9ad" /><stop offset=".25" stopColor="#196e53" /><stop offset=".65" stopColor="#0b392c" /><stop offset="1" stopColor="#2ba778" /></linearGradient>
+  </defs>;
+  const body = `url(#team-cap-body-${icon})`;
   const fill = `url(#team-cap-${icon})`;
   if (icon === 'window') return <svg {...common}>{gradient}
-    <rect x="10" y="16" width="52" height="40" rx="8" fill="#0b3527" stroke={fill} strokeWidth="2.5" />
+    <rect x="12" y="13" width="52" height="43" rx="8" fill={body} stroke="#237d5c" strokeWidth="2" />
+    <rect x="8" y="17" width="52" height="43" rx="7" fill={body} stroke={fill} strokeWidth="1.5" />
     <path d="M10 26h52" stroke={fill} strokeWidth="2" />
     <circle cx="17" cy="21" r="2" fill="#8dfccf" /><circle cx="23" cy="21" r="2" fill="#8dfccf" /><circle cx="29" cy="21" r="2" fill="#8dfccf" />
     <path d="M30 34l-6 6 6 6M42 34l6 6-6 6M38 32l-4 16" stroke="#8dfccf" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
   </svg>;
   if (icon === 'database') return <svg {...common}>{gradient}
     {[46, 34, 22].map(y => <g key={y}>
-      <path d={`M16 ${y}v8c0 4 9 7 20 7s20-3 20-7v-8`} fill="#0b3527" stroke={fill} strokeWidth="2.5" />
-      <ellipse cx="36" cy={y} rx="20" ry="7" fill="#0f4532" stroke={fill} strokeWidth="2.5" />
+      <path d={`M16 ${y}v8c0 4 9 7 20 7s20-3 20-7v-8`} fill={body} stroke={fill} strokeWidth="2.5" />
+      <ellipse cx="36" cy={y} rx="20" ry="7" fill={body} stroke={fill} strokeWidth="2.5" />
     </g>)}
     <circle cx="48" cy="58" r="1.8" fill="#8dfccf" /><circle cx="48" cy="46" r="1.8" fill="#8dfccf" />
   </svg>;
   return <svg {...common}>{gradient}
     <path d="M36 24v12M36 36l-14 10M36 36l14 10" stroke="#8dfccf" strokeWidth="2.2" strokeLinecap="round" />
     {[[36, 16], [20, 48], [52, 48]].map(([x, y]) => <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
-      <path d="M0-10l10 5v10L0 10l-10-5V-5z" fill="#0f4532" stroke={fill} strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M0-10l10 5v10L0 10l-10-5V-5z" fill={body} stroke={fill} strokeWidth="1.3" strokeLinejoin="round" />
+      <path d="M0-10l10 5L0 0l-10-5z" fill={fill} />
       <path d="M-10-5L0 0l10-5M0 0v10" stroke={fill} strokeWidth="1.6" fill="none" />
     </g>)}
   </svg>;
@@ -85,6 +91,13 @@ export function TeamCapabilities() {
             </article>
           ))}
         </div>
+        <svg className={styles.capabilityConnectors} viewBox="0 0 900 64" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="#45efb0" strokeWidth="1.5">
+            <path d="M150 0C150 46 220 22 360 24Q430 24 450 64" />
+            <path d="M750 0C750 46 680 22 540 24Q470 24 450 64" />
+            <path d="M450 0V64" />
+          </g>
+        </svg>
       </div>
     </section>
   );

@@ -97,8 +97,9 @@ test('S3-S4 four member cards summarise real data and keep the complete profile'
   cards.forEach((card, index) => {
     const member = MEMBERS[index];
     const summaryMedia = card.match(/<div[^>]*data-summary-media[^>]*>[\s\S]*?<\/div>/)?.[0] ?? '';
-    assert.ok(summaryMedia, 'mockup initials summary media');
-    assert.doesNotMatch(summaryMedia, /<img\b/, 'summary art is initials, not a photo');
+    assert.ok(summaryMedia, 'restored portrait summary media');
+    assert.match(summaryMedia, new RegExp(`<img[^>]*src="${member.photo}"`), 'summary keeps the real portrait');
+    assert.match(summaryMedia, new RegExp(`object-fit:${member.contain ? 'contain' : 'cover'}`));
     assert.ok(text(summaryMedia).includes(member.initials));
     const photo = card.match(/<img\b[^>]*>/)?.[0] ?? '';
     assert.ok(photo.includes(`src="${member.photo}"`), member.name);
@@ -129,6 +130,7 @@ test('S3-S4 four member cards summarise real data and keep the complete profile'
     assert.ok(portfolio.includes(`href="${member.portfolio}" target="_blank" rel="noopener noreferrer"`), `${member.name} portfolio`);
     const profile = card.match(new RegExp(`<div[^>]*id="${id}"[^>]*>[\\s\\S]*$`))?.[0] ?? '';
     assert.match(profile.match(/<div\b[^>]*>/)[0], /hidden=""/);
+    assert.match(profile, new RegExp(`<img[^>]*src="${member.photo}"`), 'full profile retains its portrait');
     const details = text(profile);
     for (const heading of ['Biografía', 'Tecnologías', 'Áreas de aporte', 'Formación', 'Proyectos del portafolio', 'Enlaces externos']) assert.ok(details.includes(heading), `${member.name} ${heading}`);
     for (const value of [...member.skills, ...member.fullProfile]) assert.ok(profile.includes(value) || details.includes(value), `${member.name} ${value}`);
@@ -142,7 +144,9 @@ test('S5 capabilities are three dark blocks with descriptions from published exp
   assert.ok(section);
   const blocks = [...section.matchAll(/<article\b[\s\S]*?<\/article>/g)].map(([block]) => block);
   assert.deepEqual(blocks.map(block => text(block.match(/<h3\b[\s\S]*?<\/h3>/)[0])), ['Web y aplicaciones', 'Datos e integraciones', 'Automatización e IA']);
-  for (const block of blocks) {
+  for (const [index, block] of blocks.entries()) {
+    assert.match(block, new RegExp(`data-capability-illustration="${['window', 'database', 'cubes'][index]}"`));
+    assert.ok(block.indexOf('<svg') < block.indexOf('<h3'), 'illustration precedes the description');
     assert.match(block, /<svg[^>]*aria-hidden="true"/);
     assert.ok(text(block.match(/<p\b[\s\S]*?<\/p>/)[0]).length > 60);
   }
@@ -179,7 +183,7 @@ test('S6 experience shows existing real captures with provenance, never concept 
   assert.ok(!text(section).includes('Interfaces ilustrativas'));
 });
 
-test('S7 closing connects to contact and the current footer stays unchanged', async () => {
+test('S7 closing connects to contact and the compact footer retains navigation and contact' , async () => {
   const html = await page('/equipo');
   const closing = sectionOf(html, 'equipo-cierre');
   assert.ok(closing);
@@ -188,7 +192,8 @@ test('S7 closing connects to contact and the current footer stays unchanged', as
   const footers = [...html.matchAll(/<footer\b[\s\S]*?<\/footer>/g)].map(([footer]) => footer);
   assert.equal(footers.length, 1);
   const footer = footers[0];
-  for (const value of ['Lo que sigue,', 'data-talk-sphere', '/images/mockup/closing-roots.webp', 'Política de datos', 'mailto:treessetcorp@gmail.com', 'Código que construye futuro']) assert.ok(footer.includes(value), value);
+  for (const value of ['Lo que sigue,', 'data-talk-sphere', '/images/mockup/closing-roots.webp']) assert.ok(!footer.includes(value), value);
+  for (const value of ['Política de datos', 'mailto:treessetcorp@gmail.com', 'Código que construye futuro']) assert.ok(footer.includes(value), value);
   for (const href of ['/', '/servicios', '/planes', '/proyectos', '/casos', '/blog', '/nosotros', '/equipo', '/contacto']) assert.ok(footer.includes(`href="${href}"`), href);
 });
 

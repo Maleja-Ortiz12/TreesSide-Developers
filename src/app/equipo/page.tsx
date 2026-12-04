@@ -26,7 +26,7 @@ export default function TeamPage() {
         <Reveal><TeamExperience captures={experienceCaptures()} /></Reveal>
         <Reveal><TeamClosingCta /></Reveal>
       </main>
-      <HomeClosing />
+      <HomeClosing showClosing={false} />
     </MotionShell>
   );
 }

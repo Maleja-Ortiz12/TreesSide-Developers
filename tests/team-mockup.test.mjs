@@ -36,5 +36,7 @@ test('team keeps work attribution and ends with its closing and one integrated f
   for(const phrase of ['Proyecto personal del equipo','Experiencia laboral','no se presentan como proyectos de TreesSet Developers.','Tu próxima idea la construimos contigo'])assert.ok(copy.includes(phrase),phrase);
   const footers=[...html.matchAll(/<footer\b[\s\S]*?<\/footer>/g)].map(([footer])=>footer);
   assert.equal(footers.length,1);
-  for(const copy of ['Lo que sigue,','Hablemos','Política de datos'])assert.ok(footers[0].includes(copy));
+  assert.ok(!footers[0].includes('Lo que sigue,'));
+  assert.ok(!footers[0].includes('data-talk-sphere'));
+  for(const copy of ['mailto:treessetcorp@gmail.com','href="/contacto"','Política de datos'])assert.ok(footers[0].includes(copy),copy);
 });

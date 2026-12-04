@@ -60,7 +60,8 @@ export function TeamMembers({ members }: { members: MemberView[] }) {
                     <span className={styles.shape} aria-hidden="true"><i /><i /><i /></span>
                     <span className={styles.portraitRing}>
                       <span className={styles.initialsFallback} aria-hidden="true">{member.initials}</span>
-
+                      <Image src={member.photo} alt={member.name} width={384} height={384} loading="lazy" sizes="140px"
+                        className={styles.portrait} style={{ objectFit: member.photoFit }} />
                     </span>
                   </div>
                   <div className={styles.summaryCopy}>
