@@ -45,3 +45,13 @@ test('S10 Nosotros intro and trust blocks show several real catalog projects wit
  }
  assert.ok(strip(blocks.trust).includes('Ver proyectos'));assert.match(blocks.trust,/<a\b[^>]*href="\/proyectos"[^>]*>[\s\S]*?Ver proyectos/);
 });
+
+test('S2 the hero tree blends into the dark background instead of reading as a pasted box', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const css = await readFile('src/components/about/About.module.css', 'utf8');
+  const rule = css.match(/\.tree\s*\{[^}]*\}/)?.[0] ?? '';
+  assert.match(rule, /mask-image:\s*radial-gradient/, 'edges fade out with a radial mask');
+  assert.match(rule, /-webkit-mask-image:\s*radial-gradient/, 'WebKit mask for Safari');
+  assert.match(rule, /object-fit:\s*cover/, 'fills its column without a visible frame');
+  assert.doesNotMatch(rule, /border-radius|box-shadow|border:/, 'no frame around the tree');
+});

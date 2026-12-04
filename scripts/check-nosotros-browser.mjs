@@ -84,12 +84,14 @@ try {
       const visual=await evaluate(`(() => {
         const color=s=>getComputedStyle(document.querySelector(s)).color;
         const tree=document.querySelector('main img');
-        return {access:color('[data-about-stats] a'),trust:color('main article h3 a'),case:color('figcaption a'),treeFit:getComputedStyle(tree).objectFit,
-          uncropped:[...document.querySelectorAll('main img')].every(i=>getComputedStyle(i).objectFit==='contain'||Math.abs(i.width/i.height-i.naturalWidth/i.naturalHeight)<.02),
+        return {access:color('[data-about-stats] a'),trust:color('main article h3 a'),case:color('figcaption a'),treeFit:getComputedStyle(tree).objectFit,treeMask:getComputedStyle(tree).maskImage||getComputedStyle(tree).webkitMaskImage,
+          treeVisible:Math.min(1,(tree.width/tree.height)/(tree.naturalWidth/tree.naturalHeight)),
+          uncropped:[...document.querySelectorAll('main img')].filter(i=>i!==tree).every(i=>getComputedStyle(i).objectFit==='contain'||Math.abs(i.width/i.height-i.naturalWidth/i.naturalHeight)<.02),
           footers:document.querySelectorAll('footer').length,footerLinks:[...document.querySelectorAll('footer a')].map(a=>a.getAttribute('href'))};
       })()`);
       assert.equal(visual.access,'rgb(226, 246, 233)');assert.equal(visual.trust,'rgb(9, 39, 31)');assert.equal(visual.case,'rgb(20, 84, 55)');
-      assert.equal(visual.treeFit,'contain');assert.equal(visual.uncropped,true);assert.equal(visual.footers,1);
+      // The hero tree fills its column and fades into the background (cover + radial mask); keep most of the artwork visible.
+      assert.equal(visual.treeFit,'cover');assert.match(visual.treeMask,/radial-gradient/);assert.ok(visual.treeVisible>=.5,`tree visible fraction ${visual.treeVisible}`);assert.equal(visual.uncropped,true);assert.equal(visual.footers,1);
       for(const href of ['/contacto','/proyectos','/equipo','/politica-de-datos'])assert.ok(visual.footerLinks.includes(href));
       console.log('COLORS_IMAGES_FOOTER',JSON.stringify(visual));
       // Real keyboard Tab, not just programmatic focus.

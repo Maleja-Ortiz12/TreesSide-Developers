@@ -21,7 +21,7 @@ export function AboutMockup() {
           <Link href="/proyectos" className={styles.secondary}>Ver nuestro trabajo <ArrowRight size={20} aria-hidden="true" /></Link>
         </div>
       </div>
-      <Image src="/images/mockup/tree.webp" alt="Árbol tecnológico de TreesSet" width={600} height={600} priority className={styles.tree} sizes="(max-width: 700px) 90vw, 45vw" />
+      <Image src="/images/mockup/tree.webp" alt="Árbol tecnológico de TreesSet" width={946} height={612} priority className={styles.tree} sizes="(max-width: 700px) 90vw, 45vw" />
     </div>
     <nav aria-label="Conoce TreesSet" className={styles.access}>
       <ul data-about-stats="" className={`container ${styles.stats}`}>
