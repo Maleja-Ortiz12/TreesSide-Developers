@@ -8,6 +8,8 @@ import type { BlogBlock, BlogPost } from '@/data/blog';
 import { SITE_URL } from '@/data/content';
 import { pageMetadata, SHARE_IMAGE } from '@/lib/metadata';
 import { enquiryHref, enquiryWhatsAppUrl, readEnquiryContext } from '@/lib/enquiry';
+import { Illustration } from '@/components/blog/Illustration';
+import { PRESENTATION, readingMinutes, sectionId, supportingImage, relatedPosts, type IllustrationKey } from '@/data/blog/presentation';
 import faqStyles from '@/components/FaqSection.module.css';
 import styles from '../blog.module.css';
 
@@ -22,7 +24,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const post = blogPost(slug);
   if (!post) return {};
   return pageMetadata(`/blog/${post.slug}`, { title: post.metaTitle, description: post.description },
-    { publishedTime: post.datePublished, modifiedTime: post.datePublished });
+    { publishedTime: post.datePublished });
 }
 
 const ORGANIZATION = { '@type': 'Organization', name: 'TreesSet Developers', url: SITE_URL, logo: `${SITE_URL}/images/treesside-logo.jpg` };
@@ -36,7 +38,6 @@ function schemas(post: BlogPost) {
       headline: post.title,
       description: post.description,
       datePublished: post.datePublished,
-      dateModified: post.datePublished,
       inLanguage: 'es-CO',
       author: ORGANIZATION,
       publisher: { ...ORGANIZATION, logo: { '@type': 'ImageObject', url: ORGANIZATION.logo } },
@@ -70,20 +71,24 @@ export default async function BlogPostPage({ params }: Params) {
       <article className={`container ${styles.article}`}>
         <Link href="/blog" className={styles.back}><ArrowLeft size={16} aria-hidden="true" />Blog</Link>
         <header className={styles.header}>
-          <span className="kicker">BLOG · GUÍA</span>
+          <span className={styles.tag}>{PRESENTATION[post.slug].categories.join(' · ')}</span>
           <h1>{post.title}</h1>
           <p className={styles.lead}>{post.summary}</p>
           <p className={styles.meta}>
-            <time dateTime={post.datePublished}>{blogDate(post.datePublished)}</time> · {post.readingMinutes} min de lectura · TreesSet Developers
+            <time dateTime={post.datePublished}>{blogDate(post.datePublished)}</time> · {readingMinutes(post)} min de lectura · TreesSet Developers
           </p>
         </header>
 
-        {post.sections.map(section => (
-          <section key={section.heading} className={styles.section}>
-            <h2>{section.heading}</h2>
+        <Illustration image={PRESENTATION[post.slug].cover as IllustrationKey} priority />
+        <nav className={styles.toc} aria-label="Índice de contenidos"><h2>En esta guía</h2><ol>{post.sections.map((section, index) => <li key={section.heading}><a href={`#${sectionId(index)}`}>{section.heading}</a></li>)}<li><a href="#preguntas-blog-title">Preguntas frecuentes</a></li></ol></nav>
+        {post.sections.map((section, sectionIndex) => {
+          const image = supportingImage(post.slug, sectionIndex);
+          return <section key={section.heading} className={styles.section}>
+            <h2 id={sectionId(sectionIndex)}>{section.heading}</h2>
             {section.blocks.map((block, index) => <Block key={index} block={block} />)}
-          </section>
-        ))}
+            {image && <Illustration image={image} />}
+          </section>;
+        })}
 
         <section aria-labelledby="preguntas-blog-title" className={styles.section}>
           <h2 id="preguntas-blog-title">Preguntas frecuentes</h2>
@@ -105,6 +110,8 @@ export default async function BlogPostPage({ params }: Params) {
             ))}
           </ul>
         </section>
+
+        <section className={styles.section}><h2>Más guías para tu negocio</h2><ul className={styles.related}>{relatedPosts(post, BLOG_POSTS).map(p => <li key={p.slug}><Link href={`/blog/${p.slug}`}>{p.title}<ArrowRight size={16} aria-hidden="true" /></Link></li>)}</ul></section>
 
         <aside className={styles.cta} aria-labelledby="blog-cta-title">
           <div className={styles.ctaCopy}>

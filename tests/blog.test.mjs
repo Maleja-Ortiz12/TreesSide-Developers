@@ -80,7 +80,7 @@ test('S2 each article publishes BlogPosting and an FAQPage that mirrors the visi
     assert.equal(posting.headline, post.title);
     assert.equal(posting.description, post.description);
     assert.equal(posting.datePublished, post.datePublished);
-    assert.ok(posting.dateModified, `${path} dateModified`);
+    assert.equal(posting.dateModified, undefined, `${path} no modification date without a source`);
     assert.equal(posting.inLanguage, 'es-CO');
     for (const role of ['author', 'publisher']) {
       assert.equal(posting[role]['@type'], 'Organization', `${path} ${role} type`);
