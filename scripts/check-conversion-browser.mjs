@@ -69,7 +69,10 @@ try {
   for (const width of [390, 768, 1440]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 1000, deviceScaleFactor: 1, mobile: false }, sessionId);
     await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, sessionId);
-    for (const route of ['/', '/servicios', '/servicios/restaurantes', '/servicios/ecommerce', '/servicios/automatizacion', '/nosotros', '/equipo', '/proyectos', '/planes', '/contacto?plan=vende-online', '/casos/la-lupe']) {
+    // ROUTES (comma-separated) narrows the run, e.g. ROUTES='/contacto?plan=vende-online'; default checks every route.
+    const ALL_ROUTES = ['/', '/servicios', '/servicios/restaurantes', '/servicios/ecommerce', '/servicios/automatizacion', '/nosotros', '/equipo', '/proyectos', '/planes', '/contacto?plan=vende-online', '/casos/la-lupe'];
+    const ROUTES = process.env.ROUTES ? process.env.ROUTES.split(',').map(r => r.trim()).filter(Boolean) : ALL_ROUTES;
+    for (const route of ROUTES) {
       await navigate(route);
       const metrics = await evaluate(`(() => ({ width:innerWidth, client:document.documentElement.clientWidth, scroll:document.documentElement.scrollWidth,
         h1:document.querySelectorAll('main h1').length,
@@ -90,8 +93,8 @@ try {
         await writeFile(path.join(output, `${width}-${route === '/' ? 'home' : route.slice(1)}.png`), Buffer.from(shot.data,'base64'));
       }
       if (route.startsWith('/contacto')) {
-        const form = await evaluate(`new Promise((resolve,reject)=>{const end=Date.now()+10000;const id=setInterval(()=>{const copy=document.querySelector('main').textContent;if(copy.includes('Plan: Vende Online')){clearInterval(id); const form=document.querySelector('form'); const box=form.querySelector('[type=checkbox]'); resolve({context:true,valid:form.checkValidity(),checked:box.checked, options:[...form.querySelector('select').options].map(o=>o.textContent),notice:copy.includes('Esta selección no implica una contratación.')});}else if(Date.now()>end){clearInterval(id);reject(Error('context missing'));}},50);})`);
-        assert.equal(form.context,true); assert.equal(form.valid,false); assert.equal(form.checked,false); assert.equal(form.options.length,6); assert.equal(form.notice,true);
+        const form = await evaluate(`new Promise((resolve,reject)=>{const end=Date.now()+10000;const id=setInterval(()=>{const copy=document.querySelector('main').textContent;if(copy.includes('Plan: Vende Online')){clearInterval(id); const form=document.querySelector('form'); const box=form.querySelector('[type=checkbox]'); resolve({context:true,valid:form.checkValidity(),checked:box.checked, options:[...form.querySelectorAll('[type=radio][name=necesidad]')].map(o=>o.value),notice:copy.includes('Esta selección no implica una contratación.')});}else if(Date.now()>end){clearInterval(id);reject(Error('context missing'));}},50);})`);
+        assert.equal(form.context,true); assert.equal(form.valid,false); assert.equal(form.checked,false); assert.equal(form.options.length,5); assert.equal(form.notice,true);
         const invalid = await evaluate(`(() => {const email=document.getElementById('contact-email');email.value='invalid-address';return email.checkValidity();})()`);
         assert.equal(invalid,false,'invalid email rejected without submitting');
       }

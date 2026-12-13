@@ -7,7 +7,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { CONTACT_INFO } from '@/data/content';
 import { sendContact, type ContactResult } from '@/lib/contact';
-import { Mail, MapPin, Phone, ArrowRight, MessageCircle, CheckCircle2, Copy, Check, AlertCircle, ChevronDown } from 'lucide-react';
+import { Mail, MapPin, Phone, ArrowRight, MessageCircle, CheckCircle2, Copy, Check, AlertCircle } from 'lucide-react';
 import styles from './contact/Contact.module.css';
 
 // Inlined at build time; set it in Netlify once the Formspree form exists.
@@ -49,10 +49,12 @@ function ContactForm({ context }: { context: EnquiryContext }) {
     <section id="contacto" className={styles.contact}>
       <div className={`container contact-grid ${styles.layout}`}>
         <div className={styles.intro}>
-          <h1>Toda gran<br />solución empieza<br />con una <span className="text-gradient">conversación.</span></h1>
-          <Image src="/images/mockup/contact-tree.webp" alt="" aria-hidden="true" width={395} height={310} priority className={styles.tree} />
-          <h2>Cuéntanos tu idea.</h2>
-          <p>Conversemos sobre lo que quieres construir, exploremos opciones y encontremos juntos la mejor forma de hacerlo realidad.</p>
+          <h1>Tu próximo proyecto empieza con una <span>conversación.</span></h1>
+          <p>Cuéntanos qué necesita tu negocio. Te ayudamos a definir el siguiente paso.</p>
+          <div className={styles.art} aria-hidden="true">
+            <Image src="/images/mockup/contact-tree.webp" alt="" width={395} height={310} priority className={styles.tree} />
+            <span className={styles.bubble}>•••</span><span className={styles.smallBubble}>•••</span>
+          </div>
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className={`btn btn-primary ${styles.whatsapp}`}>
             <MessageCircle size={22} aria-hidden="true" /> Prefiero hablar por WhatsApp <ArrowRight size={20} aria-hidden="true" />
           </a>
@@ -72,8 +74,7 @@ function ContactForm({ context }: { context: EnquiryContext }) {
 
         <div className={styles.card}>
           <div className={styles.cardHeading}>
-            <Mail size={40} strokeWidth={1.5} aria-hidden="true" />
-            <div><h2>Envíanos un mensaje</h2><p>Revisamos tu necesidad, aclaramos contigo el alcance y preparamos una propuesta según lo acordado.</p></div>
+            <div><h2>Cuéntanos tu idea</h2><p>Revisamos tu necesidad y aclaramos contigo el alcance.</p></div>
           </div>
           {context.length > 0 && <aside aria-label="Contexto de la consulta"><h3>Consulta sobre:</h3><ul>{context.map(entry => <li key={entry.kind}>{enquiryLabel(entry)}</li>)}</ul><p>Agrega tus detalles en el mensaje. Esta selección no implica una contratación.</p></aside>}
           {status === 'sent' ? (
@@ -92,18 +93,21 @@ function ContactForm({ context }: { context: EnquiryContext }) {
               <input id="contact-email" type="email" required placeholder="Tu correo electrónico" autoComplete="email"
                 value={formData.correo} onChange={(e) => setFormData({ ...formData, correo: e.target.value })} />
 
-              <label htmlFor="contact-need">¿Qué necesitas construir?</label>
-              <div className={styles.select}>
-                <select id="contact-need" value={formData.necesidad}
-                  onChange={(e) => setFormData({ ...formData, necesidad: e.target.value })}>
-                  <option value="">Selecciona una opción</option>
-                  {ENQUIRY_NEEDS.map(need => <option key={need} value={need}>{need}</option>)}
-                </select>
-                <ChevronDown size={20} aria-hidden="true" />
-              </div>
+              <fieldset className={styles.needs}>
+                <legend>¿Qué quieres lograr?</legend>
+                <div className={styles.chips}>
+                  {ENQUIRY_NEEDS.map((need, index) => <label key={need}>
+                    <input type="radio" name="necesidad" value={need} checked={formData.necesidad === need}
+                      onChange={(e) => setFormData({ ...formData, necesidad: e.target.value })} />
+                    <span>{['Crear mi web', 'Vender online', 'Organizar mi negocio', 'Automatizar tareas', 'Necesito orientación'][index]}</span>
+                  </label>)}
+                </div>
+                <button type="button" className={styles.clear} disabled={!formData.necesidad}
+                  onClick={() => setFormData({ ...formData, necesidad: '' })}>Quitar selección</button>
+              </fieldset>
 
               <label htmlFor="contact-message">Cuéntanos sobre tu proyecto</label>
-              <textarea id="contact-message" required rows={4} placeholder="Cuéntanos los detalles, objetivos o ideas que tengas en mente..."
+              <textarea id="contact-message" required rows={4} placeholder="¿Qué haces y qué te gustaría mejorar?"
                 value={formData.mensaje} onChange={(e) => setFormData({ ...formData, mensaje: e.target.value })} />
 
               {/* Honeypot: invisible to people, bots fill it and get dropped. */}
@@ -134,7 +138,7 @@ function ContactForm({ context }: { context: EnquiryContext }) {
               )}
 
               <button type="submit" disabled={loading} className={`btn btn-primary ${styles.submit}`}>
-                {loading ? 'Enviando...' : 'Enviar mensaje'} <ArrowRight size={20} aria-hidden="true" />
+                {loading ? 'Enviando...' : 'Enviar mi consulta'} <ArrowRight size={20} aria-hidden="true" />
               </button>
             </form>
           )}

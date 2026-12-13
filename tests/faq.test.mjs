@@ -14,10 +14,10 @@ test('S3 the contact page answers the questions buyers ask before hiring, in an 
   const html = await page('/contacto');
   const section = html.match(/<section id="preguntas-frecuentes"[\s\S]*?<\/section>/)?.[0];
   assert.ok(section, 'FAQ section');
-  assert.match(section, /<h2[^>]*>Preguntas frecuentes<\/h2>/);
+  assert.match(plain(section), /Antes de empezar, resolvamos tus dudas\./);
   assert.match(html, /data-reveal[^>]*>\s*<section id="preguntas-frecuentes"/, 'scroll reveal like the other sections');
   const questions = [...section.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>/g)].map(match => plain(match[1]));
-  assert.ok(questions.length >= 6, `questions: ${questions.length}`);
+  assert.ok(questions.length === 7, `questions: ${questions.length}`);
   for (const topic of [/cuesta/i, /tarda|tiempo/i, /código/i, /entrega|soporte/i, /pag/i, /tecnolog/i]) {
     assert.ok(questions.some(question => topic.test(question)), `topic ${topic}`);
   }

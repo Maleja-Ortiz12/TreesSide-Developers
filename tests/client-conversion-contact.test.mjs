@@ -75,9 +75,9 @@ function harness(search = '', response = { ok: true }) {
 }
 const nodes = tree => !tree || typeof tree !== 'object' ? [] : [tree, ...[tree.props?.children].flat(Infinity).flatMap(nodes)];
 const text = tree => tree == null || typeof tree === 'boolean' ? '' : typeof tree !== 'object' ? String(tree) : [tree.props?.children].flat(Infinity).map(text).join('');
-const field = (tree, id) => nodes(tree).find(node => node.props?.id === id);
+const field = (tree, id) => id === 'contact-need' ? nodes(tree).find(node => node.props?.type === 'radio' && node.props.checked) : nodes(tree).find(node => node.props?.id === id);
 const links = tree => nodes(tree).filter(node => ['a', 'next/link'].includes(node.type));
-const change = (tree, id, value) => field(tree, id).props.onChange({ target: { value } });
+const change = (tree, id, value) => (id === 'contact-need' ? nodes(tree).find(node => node.props?.type === 'radio' && node.props.value === value) : field(tree, id)).props.onChange({ target: { value } });
 const consent = tree => nodes(tree).find(node => node.props?.type === 'checkbox');
 const submit = tree => nodes(tree).find(node => node.type === 'form').props.onSubmit({ preventDefault() {} });
 const needs = ['Necesito una página web.', 'Quiero vender por internet.', 'Quiero organizar mi negocio.', 'Quiero automatizar tareas.', 'Necesito orientación.'];
@@ -154,16 +154,17 @@ test('S6 same-page query navigation changes context only; unknown context and pl
 
 test('S6 exactly five optional plain needs, next steps, labels, required fields and honeypot remain', () => {
   const h = harness('?consent=true'); const tree = h.render();
-  const select = field(tree, 'contact-need');
-  assert.deepEqual(nodes(select).filter(node => node.type === 'option').slice(1).map(text), needs);
-  assert.ok(!select.props.required);
+  const radios = nodes(tree).filter(node => node.props?.type === 'radio');
+  assert.deepEqual(radios.map(node => node.props.value), needs);
+  assert.ok(radios.every(node => !node.props.required && !node.props.checked));
+  assert.ok(nodes(tree).some(node => node.type === 'legend' && text(node) === '¿Qué quieres lograr?'));
   for (const id of ['contact-name', 'contact-email', 'contact-message']) assert.equal(field(tree, id).props.required, true);
   assert.equal(field(tree, 'contact-email').props.type, 'email');
   assert.equal(consent(tree).props.required, true); assert.equal(consent(tree).props.checked, false);
   const trap = nodes(tree).find(node => node.props?.name === '_gotcha');
   assert.equal(trap.props.tabIndex, -1); assert.equal(String(trap.props['aria-hidden']), 'true');
   assert.ok(links(tree).some(node => node.props.href === '/politica-de-datos'));
-  assert.match(text(tree), /revisamos.*necesidad/i); assert.match(text(tree), /alcance.*propuesta/i);
+  assert.match(text(tree), /revisamos.*necesidad/i); assert.match(text(tree), /aclaramos contigo el alcance/i);
   assert.doesNotMatch(text(tree), /brevedad|24 horas|48 horas/i);
 });
 

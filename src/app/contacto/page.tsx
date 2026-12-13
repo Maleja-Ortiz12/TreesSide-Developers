@@ -3,7 +3,8 @@ import { pageMetadata } from '@/lib/metadata';
 import { SitePage } from '@/components/SitePage';
 import { ContactSection } from '@/components/ContactSection';
 import { ContactTopics } from '@/components/contact/ContactTopics';
-import { FaqSection } from '@/components/FaqSection';
+import { ContactFaq } from '@/components/contact/ContactFaq';
+import { ContactWork } from '@/components/contact/ContactWork';
 import { HomeClosing } from '@/components/home/HomeClosing';
 
 export const metadata: Metadata = pageMetadata('/contacto', {
@@ -13,10 +14,11 @@ export const metadata: Metadata = pageMetadata('/contacto', {
 
 export default function ContactPage() {
   return (
-    <SitePage footer={<HomeClosing />}>
+    <SitePage footer={<HomeClosing showClosing={false} />}>
       <ContactSection />
       <ContactTopics />
-      <FaqSection />
+      <ContactFaq />
+      <ContactWork />
     </SitePage>
   );
 }
