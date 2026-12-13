@@ -14,16 +14,16 @@
   -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 48%, #000 46%, transparent 98%);
   mask-image: radial-gradient(ellipse 50% 50% at 50% 48%, #000 46%, transparent 98%); }
 .initials { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; pointer-events: none; }
-.initials li { position: absolute; display: grid; place-items: center; width: 58px; height: 46px; border: 1px solid #8dfccf66; border-radius: 12px;
+.initials li { position: absolute; display: grid; place-items: center; width: 74px; height: 60px; border: 1px solid #8dfccf66; border-radius: 14px;
   background: linear-gradient(150deg, #154a3ae6, #06201acc); box-shadow: 0 12px 26px -12px #000c, inset 0 1px 0 #ffffff26, 0 0 18px #3ef0a822;
-  color: #eafff5; font-weight: 700; font-size: 1.15rem; letter-spacing: .02em; }
+  color: #eafff5; font-weight: 700; font-size: 1.5rem; letter-spacing: .02em; }
 .initials li:nth-child(1) { left: 14%; top: 14%; }
 .initials li:nth-child(2) { right: 10%; top: 9%; }
 .initials li:nth-child(3) { left: 8%; top: 58%; }
 .initials li:nth-child(4) { right: 6%; top: 56%; }
 
 /* ---------- Members (light surface) ---------- */
-.members { scroll-margin-top: 84px; position: relative; padding: 44px 0 52px; background: #f1f6f3; color: #0b2a20; border-radius: 28px; }
+.members { scroll-margin-top: 84px; position: relative; padding: 44px 0 52px; background: #f1f6f3; color: #0b2a20; border-radius: 0; }
 .membersTitle { font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.1; letter-spacing: -.035em; font-weight: 750; margin-bottom: 26px; color: #07261c; }
 .memberGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .memberGrid[data-focused='false'] { grid-auto-rows: 1fr; }
@@ -163,9 +163,9 @@
 }
 @media (max-width: 560px) {
   .summary { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .members { padding-top: 34px; border-radius: 22px; }
+  .members { padding-top: 34px; border-radius: 0; }
   .memberCard { padding: 18px; }
-  .initials li { width: 48px; height: 38px; font-size: .95rem; }
+  .initials li { width: 60px; height: 48px; font-size: 1.2rem; }
   .captures { gap: 10px; }
   .captures li:nth-child(even) { transform: none; }
   .viewLabel { display: none; }
