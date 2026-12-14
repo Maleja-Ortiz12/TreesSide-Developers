@@ -160,7 +160,7 @@ test('S8 every existing service template/custom layout carries a validated servi
     for (const link of contactLinks(root)) assert.equal(new URL(link.props.href, 'http://test').searchParams.get('servicio'), category.slug, category.slug);
     assert.doesNotMatch(text(root), /Consultar este plan/, category.slug);
     for (const plan of category.plans.items) assert.ok(!text(root).includes(plan.summary), `${category.slug}: ${plan.name}`);
-    assert.ok(links(root).some(link => link.props.href === '/planes' && text(link).trim() === 'Ver planes'), `${category.slug}: Ver planes`);
+    assert.ok(links(root).some(link => link.props.href === '/planes' && text(link).trim() === (category.slug === 'ecommerce' ? 'Ver planes y alcances' : 'Ver planes')), `${category.slug}: Ver planes`);
   }
   const cards = h.load('src/components/ServicesSection.tsx').ServicesSection();
   const serviceCategory = h.load('src/data/serviceCategories/index.ts').serviceCategory;

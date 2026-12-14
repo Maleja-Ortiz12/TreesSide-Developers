@@ -77,12 +77,12 @@ for (const category of ALL) {
   test(`S1 /servicios/${category.slug} links to /planes with a visible "Ver planes" and keeps its service enquiries`, async () => {
     const tree = await render(category.slug);
     // Some heroes already offer their own /planes link (logística: "Conoce los planes"); exactly one says "Ver planes".
-    const toPlans = links(tree).filter(link => link.props.href === '/planes' && text(link).trim() === 'Ver planes');
+    const toPlans = links(tree).filter(link => link.props.href === '/planes' && text(link).trim() === (category.slug === 'ecommerce' ? 'Ver planes y alcances' : 'Ver planes'));
     assert.equal(toPlans.length, 1, 'one "Ver planes" link to /planes');
     const block = nodes(tree).find(node => node.props?.['data-plans-link'] !== undefined);
     assert.ok(block, 'plans link block');
     assert.ok(nodes(block).includes(toPlans[0]), 'link inside its block');
-    assert.match(text(block), /¿Buscas un plan\?/);
+    assert.match(text(block), category.slug === 'ecommerce' ? /¿Catálogo o tienda con pagos\?/ : /¿Buscas un plan\?/);
     const contact = links(tree).filter(link => String(link.props.href).startsWith('/contacto'));
     assert.ok(contact.length, 'contact CTA kept');
     for (const link of contact) assert.equal(new URL(link.props.href, 'http://test').searchParams.get('servicio'), category.slug);

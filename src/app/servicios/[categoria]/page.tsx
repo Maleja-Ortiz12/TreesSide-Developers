@@ -31,8 +31,8 @@ export default async function ServiceCategoryPage({ params }: Props) {
   const Custom = CUSTOM_LAYOUTS[category.slug];
   if (Custom) {
     return (
-      <SitePage offsetHeader={false} footer={<HomeClosing />}>
-        <article className={styles.page}><Custom category={category} /></article>
+      <SitePage offsetHeader={false} footer={<HomeClosing showClosing={category.slug !== 'ecommerce'} />}>
+        <article className={category.slug === 'ecommerce' ? undefined : styles.page}><Custom category={category} /></article>
       </SitePage>
     );
   }

@@ -9,7 +9,7 @@ const get = async path => {
 // S1 (services-without-plans): visible page body only, without <head> metadata or React Flight payloads.
 const bodyOf = html => html.replace(/^[\s\S]*?<body\b/, '').replace(/<script\b[\s\S]*?<\/script>/g, '');
 const plansLinks = html => [...bodyOf(html).matchAll(/<a\b[^>]*href="\/planes"[^>]*>[\s\S]*?<\/a>/g)]
-  .filter(([link]) => link.replace(/<!--[\s\S]*?-->|<[^>]+>/g, '').trim() === 'Ver planes');
+  .filter(([link]) => link.replace(/<!--[\s\S]*?-->|<[^>]+>/g, '').trim() === (html.includes('id="options-title"') ? 'Ver planes y alcances' : 'Ver planes'));
 const assertNoPlans = (html, plans = []) => {
   const body = bodyOf(html);
   for (const id of ['planes', 'plans-title', 'planes-title']) assert.ok(!body.includes(`id="${id}"`), `no #${id} section`);
@@ -21,7 +21,7 @@ const assertNoPlans = (html, plans = []) => {
 };
 // slug → [breadcrumb label, fragment of the mockup headline, first former plan name (now only on /planes)]
 const CATEGORIES = {
-  ecommerce: ['E-commerce', 'Desarrollo de tiendas virtuales para tu negocio', 'Catálogo digital'],
+  ecommerce: ['E-commerce', 'Dale a tus productos una tienda a su altura.', 'Catálogo digital'],
   'sistemas-de-gestion': ['Sistemas de gestión', 'Software de gestión a medida para empresas', 'Módulo esencial'],
   'datos-y-analitica': ['Datos y analítica', 'Análisis de datos y reportes para tu empresa', 'Diagnóstico de datos'],
   logistica: ['Logística empresarial', 'Software de logística para coordinar tu operación', 'Herramienta puntual'],
@@ -45,6 +45,14 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
     assert.ok(h1.includes(headline), `headline: ${h1}`);
     const crumbs = html.match(/<nav[^>]*aria-label="Ruta de navegación"[\s\S]*?<\/nav>/)?.[0] ?? '';
     assert.ok(crumbs.includes('href="/"') && crumbs.includes('href="/servicios"') && crumbs.includes(label), 'breadcrumb');
+    if (slug === 'ecommerce') {
+      assertNoPlans(html, [firstPlan]);
+      assert.ok(html.includes('Ejemplo ilustrativo'));
+      assert.ok(html.includes('ecommerce-store.webp'));
+      assert.ok(html.includes('ecommerce-admin.webp'));
+      assert.ok(html.includes(`rel="canonical" href="${site}/servicios/${slug}"`));
+      return;
+    }
     const back = (html.match(/<a\b[^>]*href="\/servicios#categorias"[^>]*>[\s\S]*?<\/a>/) || [''])[0];
     assert.ok(back.replace(/<[^>]+>/g, '').includes('Volver a servicios'), 'back link');
     assertNoPlans(html, [firstPlan]);
@@ -61,6 +69,7 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
 test('category illustrations sit on tilting 3D stages', async () => {
   for (const slug of Object.keys(CATEGORIES)) {
     const { html } = await get(`/servicios/${slug}`);
+    if (slug === 'ecommerce') { assert.ok(!html.includes('data-tilt')); continue; }
     for (const art of ['hero', 'concept']) {
       const stage = html.match(new RegExp(`<div[^>]*data-art-3d="${art}"[^>]*>[\\s\\S]*?<\\/div>`))?.[0] ?? '';
       assert.match(stage, /data-tilt/, `${slug} ${art} tilts`);
@@ -193,11 +202,11 @@ const V2_PAGES = {
   ecommerce: {
     title: 'Desarrollo de tiendas virtuales | TreesSet Developers',
     description: 'Desarrollamos tiendas virtuales a medida con catálogo, carrito y opciones de pago y envío según tu proyecto. Cuéntanos qué necesita tu negocio.',
-    h1: 'Desarrollo de tiendas virtuales para tu negocio',
+    h1: 'Dale a tus productos una tienda a su altura.',
     buttons: ['Cotizar mi tienda virtual', 'Quiero cotizar mi tienda'],
     faq: ['¿Puedo empezar con un catálogo y añadir compra en línea después?', '¿Qué métodos de pago puedo ofrecer?', '¿Puedo administrar mis productos y pedidos?', '¿La cotización incluye dominio, alojamiento y comisiones de pago?'],
     whatsapp: 'Hola, quiero cotizar una tienda virtual. Vendo ___, tengo aproximadamente ___ productos y necesito vender en ___.',
-    links: ['/servicios/sistemas-de-gestion', '/servicios/automatizacion'],
+    links: ['/planes'],
   },
   'sistemas-de-gestion': {
     title: 'Software de gestión a medida | TreesSet Developers',
@@ -227,7 +236,7 @@ test('service pages v2 render their exact SEO copy, commercial sections, FAQ, pa
     const body = bodyOf(html);
     assert.equal((body.match(/<h1\b/g) || []).length, 1, `${slug} one h1`);
     assert.equal(plain(body.match(/<h1\b[\s\S]*?<\/h1>/)[0]), page.h1, `${slug} h1`);
-    const order = ['audiencia-title', 'problemas-title', 'desarrollo-title', 'process-title', 'preguntas-servicio-title', 'cotizar-title'].map(id => body.indexOf(`id="${id}"`));
+    const order = (slug === 'ecommerce' ? ['journey-title', 'operation-title', 'features-title', 'options-title', 'process-title', 'faq-title', 'quote-title'] : ['audiencia-title', 'problemas-title', 'desarrollo-title', 'process-title', 'preguntas-servicio-title', 'cotizar-title']).map(id => body.indexOf(`id="${id}"`));
     assert.ok(order.every(index => index >= 0), `${slug} sections`);
     assert.deepEqual([...order].sort((a, b) => a - b), order, `${slug} commercial order`);
     const questions = [...body.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>/g)].map(match => plain(match[1]));

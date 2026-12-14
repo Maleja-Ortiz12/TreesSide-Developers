@@ -193,6 +193,39 @@ test('S7 the page WhatsApp helper encodes the message for the configured number'
 });
 
 for (const [slug, copy] of Object.entries(PAGES)) {
+  // Ecommerce now follows its dedicated mockup; the other services retain the commercial template.
+  if (slug === 'ecommerce') {
+    test('ecommerce mockup preserves metadata, FAQ, truthful scope and contextual actions', async () => {
+      const tree = await render(slug);
+      assert.equal(clean(byType(tree, 'h1')[0]), 'Dale a tus productos una tienda a su altura.');
+      assert.equal(byType(tree, 'h1').length, 1);
+      const meta = await page.generateMetadata({ params: Promise.resolve({ categoria: slug }) });
+      assert.equal(meta.title, copy.title);
+      assert.equal(meta.description, copy.description);
+      assert.equal(meta.alternates.canonical, '/servicios/ecommerce');
+      assert.deepEqual(byType(tree, 'h2').map(clean), [
+        'Una experiencia completa, desde el producto hasta el pedido.',
+        'Tu tienda por fuera. Tu operación por dentro.',
+        'Construimos lo que necesita tu forma de vender.',
+        '¿Catálogo o tienda con pagos?', 'Así construimos tu tienda.',
+        'Resolvamos tus dudas antes de empezar.',
+        'Construyamos la tienda que necesita tu marca.'
+      ]);
+      assert.deepEqual(byType(tree, 'details').map(item => [clean(byType(item,'summary')[0]), clean(byType(item,'p')[0])]), copy.faq);
+      const schema = byType(tree,'script').map(n => JSON.parse(n.props.dangerouslySetInnerHTML.__html)).find(s => s['@type'] === 'FAQPage');
+      assert.deepEqual(schema.mainEntity.map(q => [q.name,q.acceptedAnswer.text]), copy.faq);
+      assert.deepEqual(links(tree).filter(n => n.props.href === '/contacto?servicio=ecommerce').map(clean), [copy.cta, copy.closing[2]]);
+      assert.equal(links(tree).find(n => clean(n) === 'WhatsApp').props.href, waHref(copy.whatsapp));
+      assert.ok(links(tree).some(n => n.props.href === '#funcionalidades'));
+      assert.ok(links(tree).some(n => n.props.href === '/planes' && clean(n).includes('Ver planes y alcances')));
+      const features = section(tree,'features-title');
+      assert.deepEqual(byType(features,'li').map(n => [clean(byType(n,'h3')[0]),clean(byType(n,'p')[0])].join(': ')),copy.develop);
+      for (const [pattern, what] of FORBIDDEN) assert.doesNotMatch(clean(tree),pattern,what);
+      assert.ok(byType(tree,'figcaption').every(n => clean(n) === 'Ejemplo ilustrativo'));
+    });
+    continue;
+  }
+
   test(`S8 /servicios/${slug} has the exact SEO title and description, mirrored in Open Graph, canonical and no keywords`, async () => {
     const category = serviceCategory(slug);
     assert.equal(category.metaTitle, copy.title);
