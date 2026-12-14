@@ -23,7 +23,7 @@ const assertNoPlans = (html, plans = []) => {
 const CATEGORIES = {
   ecommerce: ['E-commerce', 'Dale a tus productos una tienda a su altura.', 'Catálogo digital'],
   'sistemas-de-gestion': ['Sistemas de gestión', 'Software de gestión a medida para empresas', 'Módulo esencial'],
-  'datos-y-analitica': ['Datos y analítica', 'Análisis de datos y reportes para tu empresa', 'Diagnóstico de datos'],
+  'datos-y-analitica': ['Datos y analítica', 'Tus datos, más claros. Tus decisiones, mejor informadas.', 'Diagnóstico de datos'],
   logistica: ['Logística empresarial', 'Software de logística para coordinar tu operación', 'Herramienta puntual'],
   'streaming-y-redes': ['Streaming y redes sociales', 'Tu contenido', 'Streaming web'],
   automatizacion: ['Automatización empresarial', 'Automatización de procesos y tareas repetitivas', 'Flujo puntual'],
@@ -53,6 +53,14 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
       assert.ok(html.includes(`rel="canonical" href="${site}/servicios/${slug}"`));
       return;
     }
+    if (slug === 'datos-y-analitica') {
+      assertNoPlans(html, [firstPlan]);
+      for (let i = 1; i <= 5; i++) assert.ok(html.includes(`/images/services/datos/datos-${i}.webp`));
+      assert.ok(html.includes('Datos de ejemplo'));
+      assert.ok(html.includes(`rel="canonical" href="${site}/servicios/${slug}"`));
+      assert.ok(!html.includes('id="closing-title"'), 'no duplicate closing');
+      return;
+    }
     const back = (html.match(/<a\b[^>]*href="\/servicios#categorias"[^>]*>[\s\S]*?<\/a>/) || [''])[0];
     assert.ok(back.replace(/<[^>]+>/g, '').includes('Volver a servicios'), 'back link');
     assertNoPlans(html, [firstPlan]);
@@ -69,7 +77,7 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
 test('category illustrations sit on tilting 3D stages', async () => {
   for (const slug of Object.keys(CATEGORIES)) {
     const { html } = await get(`/servicios/${slug}`);
-    if (slug === 'ecommerce') { assert.ok(!html.includes('data-tilt')); continue; }
+    if (slug === 'ecommerce' || slug === 'datos-y-analitica') { assert.ok(!html.includes('data-tilt')); continue; }
     for (const art of ['hero', 'concept']) {
       const stage = html.match(new RegExp(`<div[^>]*data-art-3d="${art}"[^>]*>[\\s\\S]*?<\\/div>`))?.[0] ?? '';
       assert.match(stage, /data-tilt/, `${slug} ${art} tilts`);

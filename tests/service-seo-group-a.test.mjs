@@ -64,11 +64,11 @@ const PAGES = {
   'datos-y-analitica': {
     title: 'Análisis de datos y reportes para empresas | TreesSet Developers',
     description: 'Organizamos tu información, conectamos fuentes de datos y creamos reportes y tableros con los indicadores que tu equipo necesita consultar.',
-    h1: 'Análisis de datos y reportes para tu empresa',
+    h1: 'Tus datos, más claros. Tus decisiones, mejor informadas.',
     whatsapp: 'Hola, quiero cotizar una solución de datos y analítica. Mi negocio es ___ y necesito consultar ___.',
     related: ['sistemas-de-gestion', 'automatizacion', 'inteligencia-artificial'],
     references: ['equipo-dashboard-bi-superstore', 'equipo-eda-renta-ciudadana', 'equipo-analisis-de-ventas-de-cafeteria'],
-    quote: [/fuentes de datos/, /indicadores/, /usuarios que consultarán la información/],
+    quote: [/dónde guardas tus datos/, /qué necesitas consultar/],
   },
   logistica: {
     title: 'Software de logística empresarial | TreesSet Developers',
@@ -155,16 +155,18 @@ for (const [slug, copy] of Object.entries(PAGES)) {
   });
 
   test(`S16 /servicios/${slug} uses the generic template with one specific H1 and one principal quote CTA`, async () => {
-    assert.equal(CUSTOM_LAYOUTS[slug], undefined, 'generic template');
+    if (slug === 'datos-y-analitica') assert.ok(CUSTOM_LAYOUTS[slug], 'isolated datos layout');
+    else assert.equal(CUSTOM_LAYOUTS[slug], undefined, 'generic template');
     const tree = await render(slug);
     const h1 = byType(tree, 'h1');
     assert.equal(h1.length, 1, 'one h1');
     assert.equal(clean(h1[0]), copy.h1);
     const hero = byType(tree, 'header').find(node => nodes(node).includes(h1[0]));
-    const primary = links(hero).filter(link => String(link.props.className).includes('btn-primary'));
+    const primary = links(hero).filter(link => String(link.props.className).includes(slug === 'datos-y-analitica' ? 'primary' : 'btn-primary'));
     assert.equal(primary.length, 1, 'one principal hero button');
     assert.equal(primary[0].props.href, `/contacto?servicio=${slug}`);
-    assert.equal(links(hero).filter(link => String(link.props.className).includes('btn-secondary')).length, 0, 'no secondary hero button');
+    if (slug === 'datos-y-analitica') assert.ok(links(hero).some(link => link.props.href === '#ejemplos'), 'examples anchor');
+    else assert.equal(links(hero).filter(link => String(link.props.className).includes('btn-secondary')).length, 0, 'no secondary hero button');
     const contact = links(tree).filter(link => String(link.props.href).startsWith('/contacto'));
     assert.equal(contact.length, 2, 'quote CTA in hero and closing');
     for (const link of contact) assert.equal(link.props.href, `/contacto?servicio=${slug}`);
@@ -173,6 +175,13 @@ for (const [slug, copy] of Object.entries(PAGES)) {
 
   test(`S2 S16 /servicios/${slug} follows the commercial order: audience, problems, development, process, FAQ, related, quote`, async () => {
     const tree = await render(slug), all = nodes(tree);
+    if (slug === 'datos-y-analitica') {
+      const ids = ['journey-title', 'questions-title', 'features-title', 'references-title', 'process-title', 'preguntas-servicio-title', 'quote-title'];
+      const order = ids.map(id => { assert.equal(sections(tree, id).length, 1, id); return all.indexOf(section(tree, id)); });
+      assert.deepEqual([...order].sort((a,b) => a-b), order);
+      assert.equal(byType(section(tree, 'features-title'), 'li').length, 6);
+      return;
+    }
     const ids = ['audiencia-title', 'problemas-title', 'desarrollo-title', 'process-title', 'preguntas-servicio-title', 'relacionados-title'];
     for (const id of ids) assert.equal(sections(tree, id).length, 1, `one #${id}`);
     assert.equal(sections(tree, 'offers-title').length, 0, 'mockup offers replaced by scope features');
@@ -232,7 +241,7 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     const asks = byType(end, 'p').map(clean).join(' ');
     for (const pattern of copy.quote) assert.match(asks, pattern);
     const button = links(end).find(link => link.props.href === `/contacto?servicio=${slug}`);
-    assert.ok(button && String(button.props.className).includes('btn-primary'), 'closing quote button');
+    assert.ok(button && String(button.props.className).includes(slug === 'datos-y-analitica' ? 'primary' : 'btn-primary'), 'closing quote button');
     const whatsapp = links(tree).filter(link => String(link.props.href).startsWith('https://wa.me/'));
     assert.equal(whatsapp.length, 1, 'one WhatsApp link');
     assert.ok(nodes(end).includes(whatsapp[0]), 'WhatsApp in the closing');

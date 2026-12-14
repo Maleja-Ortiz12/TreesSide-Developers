@@ -26,5 +26,5 @@ test('ecommerce has an isolated layout, scoped footer and preserved FAQ data', (
  assert.match(source, /Ejemplo ilustrativo/);
  assert.match(source, /enquiryHref/);
  assert.match(readFileSync('src/components/services/layouts/index.ts','utf8'), /ecommerce: EcommerceLayout/);
- assert.match(readFileSync('src/app/servicios/[categoria]/page.tsx','utf8'), /showClosing=\{category.slug !== 'ecommerce'\}/);
+ assert.match(readFileSync('src/app/servicios/[categoria]/page.tsx','utf8'), /showClosing=\{category.slug !== 'ecommerce' && category.slug !== 'datos-y-analitica'\}/);
 });
