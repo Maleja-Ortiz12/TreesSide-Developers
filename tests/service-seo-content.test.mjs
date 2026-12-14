@@ -70,37 +70,20 @@ const PAGES = {
   restaurantes: {
     title: 'Desarrollo web para restaurantes | TreesSet Developers',
     description: 'Creamos páginas web, menús digitales y soluciones a medida para restaurantes. Presenta tu cocina y organiza pedidos o reservas según tus necesidades.',
-    h1: 'Desarrollo web y soluciones digitales para restaurantes',
-    lead: 'Haz que tus clientes conozcan tu restaurante, exploren tu menú y encuentren cómo contactarte. En TreesSet Developers creamos páginas web y herramientas a medida para presentar tu cocina y organizar tu operación.',
-    cta: 'Cotizar mi proyecto',
-    secondary: ['Conocer La Lupe', '/casos/la-lupe'],
-    audience: 'Para restaurantes, cafeterías y negocios de comida que necesitan mejorar su presencia en internet o gestionar sus procesos con herramientas adaptadas a su forma de trabajar.',
-    problems: ['Tu restaurante, más fácil de conocer y gestionar', [
-      'Información y menús dispersos entre publicaciones y mensajes.',
-      'Dificultad para mantener actualizados productos, precios y horarios.',
-      'Pedidos y reservas que requieren demasiadas conversaciones.',
-      'Procesos operativos que necesitan mayor organización.',
-    ]],
-    develop: [
-      'Web del restaurante: concepto, fotografías, platos destacados, horarios y sedes.',
-      'Menú digital: categorías, productos, descripciones y precios.',
-      'Pedidos por WhatsApp: selección de productos y envío del pedido para confirmar disponibilidad.',
-      'Reservas: solicitudes o gestión de disponibilidad, según el alcance.',
-      'Panel administrativo: actualización de información, productos y pedidos.',
-      'Gestión operativa: herramientas para cocina, caja e inventario, si el proyecto lo requiere.',
-    ],
-    note: 'Definimos contigo las funciones necesarias y las incluimos expresamente en la propuesta.',
-    process: ['Cómo definimos el alcance', undefined],
+    // restaurantes-service S2-S4: the updated mockup copy replaced the commercial template; SEO copy and WhatsApp message stay.
+    h1: 'Que descubran tu sabor. Que sea fácil contactarte.',
+    lead: 'Una web con la identidad de tu restaurante, un menú fácil de explorar y canales claros para recibir consultas.',
+    cta: 'Cotizar mi web de restaurante',
     faq: [
-      ['¿Puedo empezar solo con una página y un menú digital?', 'Sí. Podemos definir una primera versión enfocada en presentar tu restaurante, mostrar el menú y facilitar el contacto, y evaluar nuevas funciones más adelante.'],
-      ['¿Puedo actualizar los productos y los precios?', 'Podemos incluir un panel para gestionar esa información. Esta funcionalidad debe formar parte del alcance acordado.'],
-      ['¿Los pedidos por WhatsApp incluyen pagos en línea?', 'Son funciones distintas. Podemos plantear pedidos enviados por WhatsApp o evaluar una integración de pagos, según lo que necesite el proyecto.'],
-      ['¿Cuánto cuesta y cuánto tarda?', 'Depende del número de páginas, las funcionalidades, las integraciones y los materiales disponibles. Definimos el alcance antes de presentar el presupuesto y el plazo estimado.'],
+      ['¿Puedo empezar solo con menú y WhatsApp?', 'Sí. Podemos definir una primera versión enfocada en presentar tu restaurante, mostrar el menú y facilitar el contacto, y evaluar nuevas funciones más adelante.'],
+      ['¿Podré actualizar platos y precios?', 'Podemos incluir un panel para gestionar esa información. Esta funcionalidad debe formar parte del alcance acordado.'],
+      ['¿Se pueden agregar pedidos o pagos después?', 'Son funciones distintas. Podemos plantear pedidos enviados por WhatsApp o evaluar una integración de pagos, según lo que necesite el proyecto.'],
+      ['¿Qué imágenes y contenidos necesitan?', 'Para la web del restaurante: concepto, fotografías, platos destacados, horarios y sedes. Para el menú digital: categorías, productos, descripciones y precios.'],
     ],
-    closing: ['¿Qué necesita tu restaurante?', 'Cuéntanos cuántas sedes tienes, cómo recibes los pedidos y qué te gustaría mejorar. Con esa información definimos el alcance y preparamos una cotización.', 'Cotizar mi solución para restaurante'],
+    closing: ['Hagamos que tu restaurante se vea tan bien como sabe.', 'Cuéntanos qué ofreces, cuántas sedes tienes y cómo atiendes hoy a tus clientes.', 'Quiero cotizar mi proyecto'],
     whatsapp: 'Hola, quiero cotizar una solución para mi restaurante. Mi negocio es ___ y necesito ___.',
     related: ['sistemas-de-gestion'],
-    concept: /Vista conceptual/,
+    concept: /Propuesta ilustrativa/,
   },
   ecommerce: {
     title: 'Desarrollo de tiendas virtuales | TreesSet Developers',
@@ -242,7 +225,27 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     assert.equal(meta.robots, undefined, 'no noindex');
   });
 
-  test(`S3-S5 /servicios/${slug} hero: one exact H1, presentation and one principal quote CTA`, async () => {
+  // restaurantes follows its own mockup (restaurantes-layout.test.mjs); its SEO, FAQ, related links and truthfulness keep the shared checks.
+  if (slug === 'restaurantes') test('restaurantes mockup keeps one exact H1, contextual quotes, one Ver planes and the WhatsApp closing', async () => {
+    const tree = await render(slug);
+    assert.equal(byType(tree, 'h1').length, 1, 'one h1');
+    assert.equal(clean(byType(tree, 'h1')[0]), copy.h1);
+    const hero = byType(tree, 'header').find(node => nodes(node).includes(byType(tree, 'h1')[0]));
+    assert.ok(byType(hero, 'p').some(node => clean(node) === copy.lead), 'exact presentation');
+    const contact = links(tree).filter(link => String(link.props.href).startsWith('/contacto'));
+    assert.deepEqual(contact.map(link => [link.props.href, clean(link)]), [copy.cta, 'Quiero una web similar', copy.closing[2]].map(label => [`/contacto?servicio=${slug}`, label]));
+    assert.equal(links(tree).filter(link => link.props.href === '/planes' && clean(link) === 'Ver planes').length, 1, 'single "Ver planes"');
+    const end = closing(tree);
+    assert.equal(clean(byType(end, 'h2')[0]), copy.closing[0]);
+    assert.ok(byType(end, 'p').some(node => clean(node) === copy.closing[1]), 'exact closing text');
+    const whatsapp = links(tree).filter(link => String(link.props.href).startsWith('https://wa.me/'));
+    assert.equal(whatsapp.length, 1, 'WhatsApp only in the closing');
+    assert.ok(nodes(end).includes(whatsapp[0]));
+    assert.equal(whatsapp[0].props.href, waHref(copy.whatsapp));
+    assert.match(whatsapp[0].props.rel, /noopener/);
+  });
+
+  if (slug !== 'restaurantes') test(`S3-S5 /servicios/${slug} hero: one exact H1, presentation and one principal quote CTA`, async () => {
     const tree = await render(slug);
     const h1 = byType(tree, 'h1');
     assert.equal(h1.length, 1, 'one h1');
@@ -265,7 +268,7 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     assert.equal(links(tree).filter(link => link.props.href === '/planes' && clean(link) === 'Ver planes').length, 1, 'single "Ver planes"');
   });
 
-  test(`S2 /servicios/${slug} sections follow the commercial order with the exact copy and no duplicates`, async () => {
+  if (slug !== 'restaurantes') test(`S2 /servicios/${slug} sections follow the commercial order with the exact copy and no duplicates`, async () => {
     const tree = await render(slug), all = nodes(tree);
     const ids = ['audiencia-title', 'problemas-title', 'desarrollo-title', 'process-title', 'preguntas-servicio-title'];
     for (const id of ids) assert.equal(sections(tree, id).length, 1, `one #${id}`);
@@ -356,9 +359,8 @@ test('S3 restaurantes presents La Lupe with its real image, internal case and ex
   const tree = await render('restaurantes');
   const block = section(tree, 'lupe-title');
   assert.ok(block, 'La Lupe block');
-  assert.equal(clean(byType(block, 'h2')[0]), 'Un proyecto que puedes conocer');
-  assert.equal(clean(byType(block, 'h3')[0]), 'La Lupe');
-  assert.ok(byType(block, 'p').some(node => clean(node) === 'Desarrollamos una web para presentar la identidad del restaurante, su menú y sus platos destacados, con contacto por WhatsApp.'));
+  assert.equal(clean(byType(block, 'h2')[0]), 'Una referencia real: La Lupe.');
+  assert.ok(byType(block, 'p').some(node => clean(node) === 'Presentación del restaurante, menú, platos destacados y consultas de catering por WhatsApp.'));
   const internal = links(block).filter(link => link.props.href === '/casos/la-lupe');
   assert.equal(internal.length, 1, 'internal case link');
   assert.match(clean(internal[0]), /La Lupe/);
@@ -370,7 +372,7 @@ test('S3 restaurantes presents La Lupe with its real image, internal case and ex
   assert.deepEqual(images.map(image => image.props.src), ['/images/projects/la-lupe.webp']);
   assert.match(images[0].props.alt, /La Lupe/);
   const note = nodes(block).find(node => node.props?.['data-illustrative-note'] !== undefined);
-  const claims = nodes(tree).filter(node => ['p', 'li', 'h3', 'summary', 'figcaption'].includes(node.type) && !(note && nodes(note).includes(node)) && text(node).includes('La Lupe'));
+  const claims = nodes(tree).filter(node => ['p', 'li', 'h2', 'h3', 'summary', 'figcaption'].includes(node.type) && !(note && nodes(note).includes(node)) && text(node).includes('La Lupe'));
   for (const claim of claims) assert.doesNotMatch(clean(claim), /panel|reserva|pago|inventario/i, clean(claim));
   for (const image of byType(tree, 'next/image')) if (/La Lupe/.test(image.props.alt)) assert.equal(image.props.src, '/images/projects/la-lupe.webp');
 });

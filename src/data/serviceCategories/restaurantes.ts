@@ -1,8 +1,9 @@
-import { Boxes, ChartColumn, ChefHat, Monitor, Printer, ShoppingCart, Users, UtensilsCrossed } from 'lucide-react';
-import { SCOPE_PROCESS_STEPS, type ServiceCategory } from './types';
+import { Boxes, ChartColumn, ChefHat, ClipboardCheck, Monitor, Printer, Rocket, ShoppingCart, Users, UtensilsCrossed } from 'lucide-react';
+import type { ServiceCategory } from './types';
 
-// Commercial and SEO copy from the client (odd/tasks/service-pages-copy-v2.md S3, verbatim); the flow, POS conceptual
-// view and plans keep the copy of Images/Restaurante conectado_ servicios y planes-5.png and Images/mockup de restaurantes.png.
+// SEO copy from the client (odd/tasks/service-pages-copy-v2.md S3, verbatim). Hero, process, FAQ questions and closing follow
+// `mockup de restaurantes actualizada.png` (odd/tasks/restaurantes-service.md S2-S4); FAQ answers reuse the existing restaurant copy.
+// Offers, flow, concept and plans keep the earlier mockup copy for /planes and shared consumers.
 export const restaurantes: ServiceCategory = {
   slug: 'restaurantes',
   label: 'Restaurantes',
@@ -10,11 +11,13 @@ export const restaurantes: ServiceCategory = {
   metaTitle: 'Desarrollo web para restaurantes | TreesSet Developers',
   metaDescription: 'Creamos páginas web, menús digitales y soluciones a medida para restaurantes. Presenta tu cocina y organiza pedidos o reservas según tus necesidades.',
   hero: {
-    title: 'Desarrollo web y soluciones digitales',
-    highlight: 'para restaurantes',
-    lead: 'Haz que tus clientes conozcan tu restaurante, exploren tu menú y encuentren cómo contactarte. En TreesSet Developers creamos páginas web y herramientas a medida para presentar tu cocina y organizar tu operación.',
-    cta: 'Cotizar mi proyecto',
-    secondary: { label: 'Conocer La Lupe', href: '/casos/la-lupe' },
+    badge: 'SOLUCIONES PARA RESTAURANTES',
+    title: 'Que descubran tu sabor.',
+    highlight: 'Que sea fácil contactarte.',
+    lead: 'Una web con la identidad de tu restaurante, un menú fácil de explorar y canales claros para recibir consultas.',
+    cta: 'Cotizar mi web de restaurante',
+    secondary: { label: 'Explorar soluciones', href: '#soluciones' },
+    chips: ['Menú desde el celular', 'Ubicación y sedes', 'Contacto por WhatsApp'],
   },
   offers: {
     title: '¿Qué te ofrecemos?',
@@ -69,11 +72,19 @@ export const restaurantes: ServiceCategory = {
     lead: 'La Lupe es un proyecto real de nuestro equipo para un restaurante de comida mexicana.',
     projectIds: ['equipo-la-lupe'],
   },
-  process: { title: 'Cómo definimos el alcance', steps: SCOPE_PROCESS_STEPS },
+  process: {
+    title: 'Así damos forma a tu proyecto.',
+    steps: [
+      { icon: UtensilsCrossed, title: 'Conocemos tu restaurante', text: 'Entendemos tu propuesta, platos, sedes y cómo atiendes hoy.' },
+      { icon: ClipboardCheck, title: 'Definimos el alcance', text: 'Acordamos las funciones y contenidos de tu sitio.' },
+      { icon: Monitor, title: 'Diseñamos y desarrollamos', text: 'Creamos una web alineada a la identidad de tu restaurante.' },
+      { icon: Rocket, title: 'Publicamos y entregamos', text: 'Dejamos tu sitio en línea, listo para que lo uses.' },
+    ],
+  },
   cta: {
-    title: '¿Qué necesita tu restaurante?',
-    text: 'Cuéntanos cuántas sedes tienes, cómo recibes los pedidos y qué te gustaría mejorar. Con esa información definimos el alcance y preparamos una cotización.',
-    button: 'Cotizar mi solución para restaurante',
+    title: 'Hagamos que tu restaurante se vea tan bien como sabe.',
+    text: 'Cuéntanos qué ofreces, cuántas sedes tienes y cómo atiendes hoy a tus clientes.',
+    button: 'Quiero cotizar mi proyecto',
     whatsapp: 'Hola, quiero cotizar una solución para mi restaurante. Mi negocio es ___ y necesito ___.',
   },
   audience: {
@@ -104,10 +115,11 @@ export const restaurantes: ServiceCategory = {
   faq: {
     title: 'Preguntas frecuentes',
     items: [
-      { question: '¿Puedo empezar solo con una página y un menú digital?', answer: 'Sí. Podemos definir una primera versión enfocada en presentar tu restaurante, mostrar el menú y facilitar el contacto, y evaluar nuevas funciones más adelante.' },
-      { question: '¿Puedo actualizar los productos y los precios?', answer: 'Podemos incluir un panel para gestionar esa información. Esta funcionalidad debe formar parte del alcance acordado.' },
-      { question: '¿Los pedidos por WhatsApp incluyen pagos en línea?', answer: 'Son funciones distintas. Podemos plantear pedidos enviados por WhatsApp o evaluar una integración de pagos, según lo que necesite el proyecto.' },
-      { question: '¿Cuánto cuesta y cuánto tarda?', answer: 'Depende del número de páginas, las funcionalidades, las integraciones y los materiales disponibles. Definimos el alcance antes de presentar el presupuesto y el plazo estimado.' },
+      { question: '¿Puedo empezar solo con menú y WhatsApp?', answer: 'Sí. Podemos definir una primera versión enfocada en presentar tu restaurante, mostrar el menú y facilitar el contacto, y evaluar nuevas funciones más adelante.' },
+      { question: '¿Podré actualizar platos y precios?', answer: 'Podemos incluir un panel para gestionar esa información. Esta funcionalidad debe formar parte del alcance acordado.' },
+      { question: '¿Se pueden agregar pedidos o pagos después?', answer: 'Son funciones distintas. Podemos plantear pedidos enviados por WhatsApp o evaluar una integración de pagos, según lo que necesite el proyecto.' },
+      // Composed only from the existing scopeFeatures items "Web del restaurante" and "Menú digital" above.
+      { question: '¿Qué imágenes y contenidos necesitan?', answer: 'Para la web del restaurante: concepto, fotografías, platos destacados, horarios y sedes. Para el menú digital: categorías, productos, descripciones y precios.' },
     ],
   },
   related: { title: 'Servicios relacionados', slugs: ['sistemas-de-gestion'] },

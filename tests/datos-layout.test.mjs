@@ -110,10 +110,10 @@ test('datos scopes typography, focus, anchors and reduced-motion scrolling', () 
  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
  assert.match(css, /:global\(html\):has\(\.root\) \{ scroll-behavior: auto;/);
 });
-test('only ecommerce and datos get edge-to-edge wrappers and compact closing', async () => {
+test('only ecommerce, datos and restaurantes get edge-to-edge wrappers and compact closing', async () => {
  for (const category of SERVICE_CATEGORIES) {
    const raw = await page.default({params: Promise.resolve({categoria: category.slug})});
-   const compact = ['ecommerce','datos-y-analitica'].includes(category.slug);
+   const compact = ['ecommerce','datos-y-analitica','restaurantes'].includes(category.slug);
    assert.equal(raw.props.footer.props.showClosing, CUSTOM_LAYOUTS[category.slug] ? !compact : undefined, category.slug);
    if (CUSTOM_LAYOUTS[category.slug]) assert.equal(raw.props.children.props.className === undefined, compact, category.slug);
  }

@@ -17,6 +17,9 @@ import styles from './category.module.css';
 
 type Props = { params: Promise<{ categoria: string }> };
 
+/** Custom layouts that paint their own full-width bands and closing, so they skip the page padding and the shared closing. */
+const FULL_BLEED_SLUGS = new Set(['ecommerce', 'datos-y-analitica', 'restaurantes']);
+
 export const generateStaticParams = () => [...SERVICE_CATEGORIES, ...LEGACY_SERVICE_CATEGORIES].map(({ slug }) => ({ categoria: slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -30,9 +33,10 @@ export default async function ServiceCategoryPage({ params }: Props) {
   if (!category) notFound();
   const Custom = CUSTOM_LAYOUTS[category.slug];
   if (Custom) {
+    const fullBleed = FULL_BLEED_SLUGS.has(category.slug);
     return (
-      <SitePage offsetHeader={false} footer={<HomeClosing showClosing={category.slug !== 'ecommerce' && category.slug !== 'datos-y-analitica'} />}>
-        <article className={category.slug === 'ecommerce' || category.slug === 'datos-y-analitica' ? undefined : styles.page}><Custom category={category} /></article>
+      <SitePage offsetHeader={false} footer={<HomeClosing showClosing={!fullBleed} />}>
+        <article className={fullBleed ? undefined : styles.page}><Custom category={category} /></article>
       </SitePage>
     );
   }
