@@ -5,7 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import ts from 'typescript';
 
-// odd/tasks/restaurantes-service.md S1-S6: render the public restaurantes route without a server (same harness as datos).
+// odd/tasks/restaurantes-operacion.md S1-S6: render the public restaurantes route without a server (same harness as datos).
 function harness() {
   const cache = new Map();
   const jsx = (type, props) => ({ type, props });
@@ -54,15 +54,23 @@ const { CUSTOM_LAYOUTS } = h.load('src/components/services/layouts/index.ts');
 const { whatsAppMessageUrl } = h.load('src/lib/enquiry.ts');
 const page = h.load('src/app/servicios/[categoria]/page.tsx');
 const render = async slug => expand(await page.default({ params: Promise.resolve({ categoria: slug }) }));
-const art = n => `/images/services/restaurantes/restaurante-${n}.webp`;
+const art = n => `/images/services/restaurantes/operacion/${n}.webp`;
 const CONTACT = '/contacto?servicio=restaurantes';
 
-// FAQ: the four mockup questions; answers reuse restaurantes.ts content (see the task Log for the mapping).
+// Exact qualified FAQ copy from S5; visible answers and structured data must agree.
 const FAQ = [
-  ['¿Puedo empezar solo con menú y WhatsApp?', 'Sí. Podemos definir una primera versión enfocada en presentar tu restaurante, mostrar el menú y facilitar el contacto, y evaluar nuevas funciones más adelante.'],
-  ['¿Podré actualizar platos y precios?', 'Podemos incluir un panel para gestionar esa información. Esta funcionalidad debe formar parte del alcance acordado.'],
-  ['¿Se pueden agregar pedidos o pagos después?', 'Son funciones distintas. Podemos plantear pedidos enviados por WhatsApp o evaluar una integración de pagos, según lo que necesite el proyecto.'],
-  ['¿Qué imágenes y contenidos necesitan?', 'Para la web del restaurante: concepto, fotografías, platos destacados, horarios y sedes. Para el menú digital: categorías, productos, descripciones y precios.'],
+  [
+    "¿Puedo usarlo desde una tablet o computador?",
+    "Definimos contigo los dispositivos desde los que necesitas trabajar. La compatibilidad de las funciones operativas con tu tablet o computador se valida dentro del alcance del proyecto."
+  ],
+  [
+    "¿Se puede conectar con mi página o carta digital?",
+    "Podemos desarrollar una web y carta digital con pedidos en línea, y conectar los pedidos con cocina y bar según el alcance. Si ya tienes una página o carta, evaluamos la integración antes de incluirla en la propuesta. Los pagos en línea se acuerdan por separado."
+  ],
+  [
+    "¿Puedo comenzar con algunos módulos?",
+    "Sí. Podemos definir una primera versión con las funciones que necesitas hoy, por ejemplo web, menú y contacto por WhatsApp, y evaluar nuevas funciones más adelante. El alcance y las conexiones de cada etapa se acuerdan antes de iniciar."
+  ]
 ];
 
 test('S1 restaurantes keeps its custom layout and joins only ecommerce and datos in the edge-to-edge wrapper', async () => {
@@ -76,76 +84,57 @@ test('S1 restaurantes keeps its custom layout and joins only ecommerce and datos
   assert.equal(SERVICE_CATEGORIES.length, 16);
 });
 
-test('S2 hero follows the mockup copy with contextual quote, in-page anchor, chips and illustrative art', async () => {
+test('S2 hero follows the mockup copy with contextual quote, in-page anchor and illustrative art', async () => {
   const tree = await render('restaurantes');
   assert.equal(byType(tree, 'h1').length, 1, 'one h1');
-  assert.equal(clean(byType(tree, 'h1')[0]), 'Que descubran tu sabor. Que sea fácil contactarte.');
+  assert.equal(clean(byType(tree, 'h1')[0]), 'Pedidos, caja y cocina. Todo conectado.');
   const hero = byType(tree, 'header').find(node => nodes(node).includes(byType(tree, 'h1')[0]));
   const crumbs = nodes(hero).find(node => node.props?.['aria-label'] === 'Ruta de navegación');
   assert.deepEqual(links(crumbs).map(node => [clean(node), node.props.href]), [['Inicio', '/'], ['Servicios', '/servicios']]);
   assert.equal(clean(nodes(crumbs).find(node => node.props?.['aria-current'] === 'page')), 'Restaurantes');
-  assert.ok(byType(hero, 'p').some(node => clean(node) === 'SOLUCIONES PARA RESTAURANTES'), 'eyebrow');
-  assert.ok(byType(hero, 'p').some(node => clean(node) === 'Una web con la identidad de tu restaurante, un menú fácil de explorar y canales claros para recibir consultas.'), 'lead');
-  assert.equal(link(hero, 'Cotizar mi web de restaurante').props.href, CONTACT);
-  assert.equal(link(hero, 'Explorar soluciones').props.href, '#soluciones');
-  assert.ok(nodes(tree).some(node => node.type === 'section' && node.props.id === 'soluciones'), 'anchor target');
-  assert.deepEqual(byType(byType(hero, 'ul')[0], 'li').map(clean), ['Menú desde el celular', 'Ubicación y sedes', 'Contacto por WhatsApp']);
-  assert.deepEqual(srcs(hero), [art(1)]);
-  assert.equal(clean(byType(hero, 'figcaption')[0]), 'Propuesta ilustrativa. No representa un cliente real.');
+  assert.ok(byType(hero, 'p').some(node => clean(node) === 'TECNOLOGÍA PARA RESTAURANTES'), 'eyebrow');
+  assert.ok(byType(hero, 'p').some(node => clean(node) === 'Una app o web para coordinar tu restaurante, desde que entra el pedido hasta el cierre de caja.'), 'lead');
+  assert.equal(link(hero, 'Hablemos de mi restaurante').props.href, CONTACT);
+  assert.equal(link(hero, 'Ver cómo funciona').props.href, '#como-funciona');
+  assert.ok(nodes(tree).some(node => node.type === 'section' && node.props.id === 'como-funciona'), 'anchor target');
+  assert.deepEqual(srcs(hero), [art('hero')]);
+  assert.equal(clean(byType(hero, 'figcaption')[0]), 'Interfaz ilustrativa · Datos de ejemplo');
 });
 
-test('S3 sections follow the mockup order and copy', async () => {
+test('S2 S3 operational areas, flow, menu and growth follow the mockup', async () => {
   const tree = await render('restaurantes'), all = nodes(tree);
-  const ids = ['journey-title', 'solutions-title', 'identity-title', 'lupe-title', 'process-title', 'preguntas-servicio-title', 'quote-title'];
-  const positions = ids.map(id => all.indexOf(section(tree, id)));
-  assert.ok(positions.every(index => index >= 0), 'every section rendered');
-  assert.deepEqual([...positions].sort((a, b) => a - b), positions, 'mockup order');
   assert.deepEqual(byType(tree, 'h2').map(clean), [
-    'Del antojo a la conversación.', 'Una solución para la etapa de tu restaurante.', 'La identidad de tu restaurante, en cada detalle.',
-    'Una referencia real: La Lupe.', 'Así damos forma a tu proyecto.', 'Preguntas frecuentes', 'Hagamos que tu restaurante se vea tan bien como sabe.',
+    'Una sola operación. Cuatro áreas conectadas.', 'Así fluye un pedido en tu restaurante.',
+    'Tu menú también puede recibir pedidos.', 'Empieza con lo que tu restaurante necesita.',
+    'Una referencia real: La Lupe.', 'Preguntas frecuentes', 'Que cada pedido llegue a donde debe.',
   ]);
-
-  const journey = section(tree, 'journey-title');
-  assert.deepEqual(byType(journey, 'h3').map(clean), ['01 Descubre tu restaurante', '02 Explora el menú', '03 Consulta por WhatsApp']);
-  assert.deepEqual(srcs(journey), [art(3), art(2), art(4)], 'card 02 uses restaurante-2');
-  assert.ok(byType(journey, 'p').some(node => clean(node) === 'La selección de productos es opcional según el alcance. No se confirman pedidos por un simple clic en WhatsApp.'));
-
-  const solutions = section(tree, 'solutions-title');
-  assert.equal(solutions.props.id, 'soluciones');
-  const panels = byType(solutions, 'article');
-  assert.deepEqual(panels.map(panel => clean(byType(panel, 'h3')[0])), ['Tu restaurante en internet', 'Más herramientas para tu operación']);
-  assert.deepEqual(byType(panels[0], 'li').map(clean), ['Menú y platos destacados', 'Sedes y horarios', 'Contacto directo']);
-  assert.deepEqual(byType(panels[1], 'li').map(clean), ['Catálogo administrable', 'Gestión de pedidos', 'Inventario y reportes']);
-  assert.ok(byType(panels[1], 'p').some(node => clean(node) === 'MÓDULOS ADICIONALES'), 'additional-modules badge');
-  assert.deepEqual(panels.map(srcs), [[art(1)], [art(5)]]);
-  assert.ok(byType(solutions, 'p').some(node => clean(node) === 'Se cotizan según las necesidades del negocio.'));
-
-  const identity = section(tree, 'identity-title');
-  assert.deepEqual(byType(identity, 'li').map(item => [clean(byType(item, 'h3')[0]), clean(byType(item, 'p')[0])]), [
-    ['Menú claro', 'Tus platos organizados por categorías, con precios visibles.'],
-    ['Fotografías protagonistas', 'Imágenes de tus platos que invitan a probar.'],
-    ['Sedes y ubicación', 'Muestra tus sedes y horarios de atención.'],
-    ['Experiencia móvil', 'Un sitio pensado para consultarse cómodamente desde el celular.'],
-  ]);
-
-  const process = section(tree, 'process-title');
-  assert.deepEqual(byType(process, 'li').map(item => [clean(byType(item, 'h3')[0]), clean(byType(item, 'p')[0])]), [
-    ['Conocemos tu restaurante', 'Entendemos tu propuesta, platos, sedes y cómo atiendes hoy.'],
-    ['Definimos el alcance', 'Acordamos las funciones y contenidos de tu sitio.'],
-    ['Diseñamos y desarrollamos', 'Creamos una web alineada a la identidad de tu restaurante.'],
-    ['Publicamos y entregamos', 'Dejamos tu sitio en línea, listo para que lo uses.'],
-  ]);
-
-  const closing = all.find(node => node.type === 'section' && node.props['data-service-closing'] !== undefined);
-  assert.equal(closing, section(tree, 'quote-title'));
-  assert.ok(byType(closing, 'p').some(node => clean(node) === 'Cuéntanos qué ofreces, cuántas sedes tienes y cómo atiendes hoy a tus clientes.'));
-  assert.equal(link(closing, 'Quiero cotizar mi proyecto').props.href, CONTACT);
-  const whatsapp = link(closing, 'WhatsApp');
-  assert.equal(whatsapp.props.href, whatsAppMessageUrl(serviceCategory('restaurantes').cta.whatsapp));
-  assert.match(whatsapp.props.rel, /noopener/);
+  const ids = ['areas-title', 'flow-title', 'menu-title', 'growth-title', 'lupe-title', 'preguntas-servicio-title', 'quote-title'];
+  const positions = ids.map(id => all.indexOf(section(tree, id)));
+  assert.ok(positions.every(index => index >= 0));
+  assert.deepEqual([...positions].sort((a, b) => a - b), positions);
+  assert.deepEqual(byType(section(tree, 'areas-title'), 'h3').map(clean), ['Pedidos', 'Administración', 'Caja', 'Cocina']);
+  assert.deepEqual(srcs(section(tree, 'areas-title')), ['pedidos', 'admin', 'caja', 'cocina'].map(art));
+  const flow = section(tree, 'flow-title');
+  assert.equal(flow.props.id, 'como-funciona');
+  assert.deepEqual(byType(flow, 'li').map(clean), ['01 Entra el pedido', '02 Cocina lo recibe', '03 Se prepara y entrega', '04 Se cobra y registra']);
+  assert.deepEqual(srcs(flow), ['cocina', 'caja'].map(art));
+  assert.ok(clean(flow).includes('Ejemplo de flujo · Funciones según alcance'));
+  assert.ok(clean(flow).includes('Los estados, métodos de pago y el proceso de cierre de caja se definen según alcance.'));
+  const menu = section(tree, 'menu-title');
+  assert.deepEqual(srcs(menu), ['foto', 'menu'].map(art));
+  assert.ok(clean(menu).includes('Integraciones, pagos en línea y domicilios se cotizan según alcance.'));
+  assert.deepEqual(byType(section(tree, 'growth-title'), 'li').map(clean), ['Un local', 'Varias sedes', 'Crecimiento por módulos']);
+  assert.ok(clean(section(tree, 'growth-title')).includes('Definimos contigo los módulos, roles y conexiones antes de desarrollar.'));
+  for (const old of ['journey-title', 'identity-title', 'process-title']) assert.equal(section(tree, old), undefined);
+  const closing = section(tree, 'quote-title');
+  assert.equal(nodes(tree).filter(node => node.props?.['data-service-closing'] !== undefined).length, 1);
+  assert.equal(clean(byType(closing, 'h2')[0]), 'Que cada pedido llegue a donde debe.');
+  assert.ok(clean(closing).includes('Cuéntanos cómo funcionan hoy tus pedidos, caja y cocina.'));
+  assert.equal(link(closing, 'Cotizar mi solución').props.href, CONTACT);
+  assert.equal(link(closing, 'WhatsApp').props.href, whatsAppMessageUrl(serviceCategory('restaurantes').cta.whatsapp));
 });
 
-test('S3 S4 FAQ shows the mockup questions with existing answers, mirrored once in FAQPage JSON-LD', async () => {
+test('S5 FAQ shows the three qualified questions and answers, mirrored once in FAQPage JSON-LD', async () => {
   const tree = await render('restaurantes');
   const faq = section(tree, 'preguntas-servicio-title');
   const details = byType(faq, 'details');
@@ -185,13 +174,13 @@ test('S4 visible text has no prices, durations or unbacked claims; BRASA art is 
   for (const pattern of [/\$\s?\d/, /\bCOP\b/, /\d+\s*(semanas?|d[ií]as?|mes(es)?|horas?)\b/i, /garantiz|testimonio|\d+\s*%/i, /cómo llegar/i, /Pedidos y estados/]) assert.doesNotMatch(copy, pattern);
   const figures = byType(tree, 'figure');
   const serviceImages = byType(tree, 'next/image').filter(image => String(image.props.src).startsWith('/images/services/'));
-  assert.equal(serviceImages.length, 6, 'hero, three cards, two panels');
+  assert.equal(serviceImages.length, 9, 'hero, four areas, flow pair, food and menu');
   for (const image of serviceImages) {
-    assert.match(image.props.src, /^\/images\/services\/restaurantes\/restaurante-[1-5]\.webp$/);
+    assert.match(image.props.src, /^\/images\/services\/restaurantes\/operacion\/(hero|pedidos|admin|caja|cocina|foto|menu)\.webp$/);
     assert.match(image.props.alt, /^Vista conceptual/, image.props.src);
     const figure = figures.find(node => nodes(node).includes(image));
     assert.ok(figure, `${image.props.src} inside a figure`);
-    assert.match(clean(byType(figure, 'figcaption')[0]), /Propuesta ilustrativa/, image.props.src);
+    assert.match(clean(byType(figure, 'figcaption')[0]), /Interfaz ilustrativa · Datos de ejemplo/, image.props.src);
   }
   for (const old of ['hero-ai', 'pos-ai', 'web-ai', 'ventas-ai', 'operacion-ai']) assert.ok(!srcs(tree).some(src => src.includes(old)), `${old} not reused`);
   const plans = links(tree).filter(node => node.props.href === '/planes');
@@ -203,8 +192,8 @@ test('S4 visible text has no prices, durations or unbacked claims; BRASA art is 
   assert.equal(byType(tree, 'button').length, 0, 'artwork is not a working menu');
 });
 
-test('S5 derived restaurant illustrations, including card 02 (T2), are real WebP files', () => {
-  for (const n of [1, 2, 3, 4, 5]) {
+test('S6 all seven derived restaurant illustrations are real WebP files', () => {
+  for (const n of ['hero', 'pedidos', 'admin', 'caja', 'cocina', 'foto', 'menu']) {
     const file = 'public' + art(n);
     assert.ok(existsSync(file), `asset exists: ${file}`);
     const bytes = readFileSync(file);
@@ -224,4 +213,14 @@ test('S6 isolated CSS scopes typography, focus, navbar clearance, anchors and re
   assert.match(css, /:global\(html\):has\(\.root\) \{\s*scroll-behavior: auto;/);
   assert.match(readFileSync('src/components/services/layouts/RestaurantLayout.tsx', 'utf8'), /from '\.\/RestaurantLayout\.module\.css'/);
   assert.doesNotMatch(readFileSync('src/components/services/layouts/CustomLayouts.module.css', 'utf8'), /\.restaurant/);
+});
+
+// The /servicios card reads category.hero: the operational hero lives in the layout so the shared card keeps its copy.
+test('S1 restaurant refinement preserves the shared services card', () => {
+  const { ServiceCategories } = h.load('src/components/services/ServiceCategories.tsx');
+  const tree = expand(ServiceCategories());
+  const card = links(tree).find(node => node.props.href === '/servicios/restaurantes');
+  assert.ok(card, 'restaurant card');
+  const tagline = byType(card, 'span').find(node => node.props.className === 'categoryText');
+  assert.equal(clean(tagline), 'Que descubran tu sabor. Que sea fácil contactarte.');
 });

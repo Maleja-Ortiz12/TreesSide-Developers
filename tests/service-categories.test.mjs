@@ -90,19 +90,18 @@ const CUSTOM = {
   // restaurantes-service S2-S3: mockup de restaurantes actualizada.png, painted as full-width bands with a compact closing.
   restaurantes: {
     label: 'Restaurantes',
-    headline: 'Que descubran tu sabor. Que sea fácil contactarte.',
-    texts: ['SOLUCIONES PARA RESTAURANTES', 'Una web con la identidad de tu restaurante, un menú fácil de explorar y canales claros para recibir consultas.',
-      'Cotizar mi web de restaurante', 'Explorar soluciones', 'Menú desde el celular', 'Ubicación y sedes', 'Contacto por WhatsApp',
-      'Propuesta ilustrativa. No representa un cliente real.', 'Del antojo a la conversación.', 'Descubre tu restaurante', 'Explora el menú', 'Consulta por WhatsApp',
-      'La selección de productos es opcional según el alcance. No se confirman pedidos por un simple clic en WhatsApp.',
-      'Una solución para la etapa de tu restaurante.', 'Tu restaurante en internet', 'MÓDULOS ADICIONALES', 'Más herramientas para tu operación',
-      'Se cotizan según las necesidades del negocio.', 'La identidad de tu restaurante, en cada detalle.', 'Menú claro', 'Fotografías protagonistas',
-      'Sedes y ubicación', 'Experiencia móvil', 'WEB PARA RESTAURANTE MEXICANO', 'Una referencia real: La Lupe.', 'Ver proyecto La Lupe', 'Quiero una web similar',
-      'Así damos forma a tu proyecto.', 'Conocemos tu restaurante', 'Definimos el alcance', 'Diseñamos y desarrollamos', 'Publicamos y entregamos',
-      'Preguntas frecuentes', 'Dominio, servicios externos y mantenimiento se detallan en la propuesta.',
-      'Hagamos que tu restaurante se vea tan bien como sabe.', 'Quiero cotizar mi proyecto'],
+    headline: 'Pedidos, caja y cocina. Todo conectado.',
+    texts: ['TECNOLOGÍA PARA RESTAURANTES', 'Una app o web para coordinar tu restaurante, desde que entra el pedido hasta el cierre de caja.',
+      'Hablemos de mi restaurante', 'Ver cómo funciona', 'Una sola operación. Cuatro áreas conectadas.',
+      'Pedidos', 'Administración', 'Caja', 'Cocina', 'Así fluye un pedido en tu restaurante.',
+      'Entra el pedido', 'Cocina lo recibe', 'Se prepara y entrega', 'Se cobra y registra',
+      'Ejemplo de flujo · Funciones según alcance', 'Tu menú también puede recibir pedidos.',
+      'Integraciones, pagos en línea y domicilios se cotizan según alcance.',
+      'Empieza con lo que tu restaurante necesita.', 'Un local', 'Varias sedes', 'Crecimiento por módulos',
+      'Una referencia real: La Lupe.', 'Ver proyecto La Lupe', 'Quiero una web similar',
+      'Preguntas frecuentes', 'Que cada pedido llegue a donde debe.', 'Cotizar mi solución'],
     links: ['/casos/la-lupe', 'https://lalupe.co/', '/servicios/sistemas-de-gestion'],
-    art: [1, 2, 3, 4, 5],
+    art: ['hero', 'pedidos', 'admin', 'caja', 'cocina', 'foto', 'menu'],
   },
   // service-pages-remaining S7: copy in data/serviceCategories/videojuegos.ts, hosted with the shared commercial sections.
   videojuegos: {
@@ -136,7 +135,7 @@ for (const [slug, page] of Object.entries(CUSTOM)) {
     assert.ok(crumbs.includes('href="/"'), 'Inicio breadcrumb remains');
     assert.ok(crumbs.includes('aria-current="page"'), 'current breadcrumb remains');
     if (slug === 'restaurantes') {
-      for (const n of page.art) assert.ok(html.includes(`src="/images/services/restaurantes/restaurante-${n}.webp"`), `restaurante-${n} image`);
+      for (const n of page.art) assert.ok(html.includes(`src="/images/services/restaurantes/operacion/${n}.webp"`), `restaurante-${n} image`);
       assert.ok(!html.includes('data-tilt'), 'flat illustrations');
       for (const href of [...page.links, '/contacto?servicio=restaurantes']) assert.ok(html.includes(`href="${href}"`), href);
       assert.ok(html.includes(`rel="canonical" href="${site}/servicios/${slug}"`));
@@ -180,8 +179,8 @@ test('restaurant renders the updated mockup illustrations, not older art or icon
   assert.ok(!html.includes('data-service-preview='), 'no native icon/emoji preview substitutions');
   // restaurantes-service S5: the earlier hero/pos and plan-tier art are not reused, not even as a card 02 substitute.
   for (const art of ['hero', 'pos', 'web', 'ventas', 'operacion']) assert.ok(!html.includes(`src="/images/services/restaurantes/${art}-ai.webp"`), `${art}: earlier art not reused`);
-  for (const n of [1, 2, 3, 4, 5]) {
-    const image = `/images/services/restaurantes/restaurante-${n}.webp`;
+  for (const n of ['hero', 'pedidos', 'admin', 'caja', 'cocina', 'foto', 'menu']) {
+    const image = `/images/services/restaurantes/operacion/${n}.webp`;
     assert.ok(html.includes(`src="${image}"`), `restaurante-${n}: updated-mockup image rendered`);
     const response = await fetch(`${base}${image}`);
     assert.equal(response.status, 200, image);
@@ -221,9 +220,9 @@ const V2_PAGES = {
   restaurantes: {
     title: 'Desarrollo web para restaurantes | TreesSet Developers',
     description: 'Creamos páginas web, menús digitales y soluciones a medida para restaurantes. Presenta tu cocina y organiza pedidos o reservas según tus necesidades.',
-    h1: 'Que descubran tu sabor. Que sea fácil contactarte.',
-    buttons: ['Cotizar mi web de restaurante', 'Quiero una web similar', 'Quiero cotizar mi proyecto'],
-    faq: ['¿Puedo empezar solo con menú y WhatsApp?', '¿Podré actualizar platos y precios?', '¿Se pueden agregar pedidos o pagos después?', '¿Qué imágenes y contenidos necesitan?'],
+    h1: 'Pedidos, caja y cocina. Todo conectado.',
+    buttons: ['Hablemos de mi restaurante', 'Quiero una web similar', 'Cotizar mi solución'],
+    faq: ["¿Puedo usarlo desde una tablet o computador?","¿Se puede conectar con mi página o carta digital?","¿Puedo comenzar con algunos módulos?"],
     whatsapp: 'Hola, quiero cotizar una solución para mi restaurante. Mi negocio es ___ y necesito ___.',
     links: ['/servicios/sistemas-de-gestion', '/casos/la-lupe', 'https://lalupe.co/'],
   },
@@ -265,7 +264,7 @@ test('service pages v2 render their exact SEO copy, commercial sections, FAQ, pa
     assert.equal((body.match(/<h1\b/g) || []).length, 1, `${slug} one h1`);
     assert.equal(plain(body.match(/<h1\b[\s\S]*?<\/h1>/)[0]), page.h1, `${slug} h1`);
     const order = (slug === 'ecommerce' ? ['journey-title', 'operation-title', 'features-title', 'options-title', 'process-title', 'faq-title', 'quote-title']
-      : slug === 'restaurantes' ? ['journey-title', 'solutions-title', 'identity-title', 'lupe-title', 'process-title', 'preguntas-servicio-title', 'quote-title'] : ['audiencia-title', 'problemas-title', 'desarrollo-title', 'process-title', 'preguntas-servicio-title', 'cotizar-title']).map(id => body.indexOf(`id="${id}"`));
+      : slug === 'restaurantes' ? ['areas-title', 'flow-title', 'menu-title', 'growth-title', 'lupe-title', 'preguntas-servicio-title', 'quote-title'] : ['audiencia-title', 'problemas-title', 'desarrollo-title', 'process-title', 'preguntas-servicio-title', 'cotizar-title']).map(id => body.indexOf(`id="${id}"`));
     assert.ok(order.every(index => index >= 0), `${slug} sections`);
     assert.deepEqual([...order].sort((a, b) => a - b), order, `${slug} commercial order`);
     const questions = [...body.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>/g)].map(match => plain(match[1]));

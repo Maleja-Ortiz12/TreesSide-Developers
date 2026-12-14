@@ -71,19 +71,27 @@ const PAGES = {
     title: 'Desarrollo web para restaurantes | TreesSet Developers',
     description: 'Creamos páginas web, menús digitales y soluciones a medida para restaurantes. Presenta tu cocina y organiza pedidos o reservas según tus necesidades.',
     // restaurantes-service S2-S4: the updated mockup copy replaced the commercial template; SEO copy and WhatsApp message stay.
-    h1: 'Que descubran tu sabor. Que sea fácil contactarte.',
-    lead: 'Una web con la identidad de tu restaurante, un menú fácil de explorar y canales claros para recibir consultas.',
-    cta: 'Cotizar mi web de restaurante',
+    h1: 'Pedidos, caja y cocina. Todo conectado.',
+    lead: 'Una app o web para coordinar tu restaurante, desde que entra el pedido hasta el cierre de caja.',
+    cta: 'Hablemos de mi restaurante',
     faq: [
-      ['¿Puedo empezar solo con menú y WhatsApp?', 'Sí. Podemos definir una primera versión enfocada en presentar tu restaurante, mostrar el menú y facilitar el contacto, y evaluar nuevas funciones más adelante.'],
-      ['¿Podré actualizar platos y precios?', 'Podemos incluir un panel para gestionar esa información. Esta funcionalidad debe formar parte del alcance acordado.'],
-      ['¿Se pueden agregar pedidos o pagos después?', 'Son funciones distintas. Podemos plantear pedidos enviados por WhatsApp o evaluar una integración de pagos, según lo que necesite el proyecto.'],
-      ['¿Qué imágenes y contenidos necesitan?', 'Para la web del restaurante: concepto, fotografías, platos destacados, horarios y sedes. Para el menú digital: categorías, productos, descripciones y precios.'],
-    ],
-    closing: ['Hagamos que tu restaurante se vea tan bien como sabe.', 'Cuéntanos qué ofreces, cuántas sedes tienes y cómo atiendes hoy a tus clientes.', 'Quiero cotizar mi proyecto'],
+  [
+    "¿Puedo usarlo desde una tablet o computador?",
+    "Definimos contigo los dispositivos desde los que necesitas trabajar. La compatibilidad de las funciones operativas con tu tablet o computador se valida dentro del alcance del proyecto."
+  ],
+  [
+    "¿Se puede conectar con mi página o carta digital?",
+    "Podemos desarrollar una web y carta digital con pedidos en línea, y conectar los pedidos con cocina y bar según el alcance. Si ya tienes una página o carta, evaluamos la integración antes de incluirla en la propuesta. Los pagos en línea se acuerdan por separado."
+  ],
+  [
+    "¿Puedo comenzar con algunos módulos?",
+    "Sí. Podemos definir una primera versión con las funciones que necesitas hoy, por ejemplo web, menú y contacto por WhatsApp, y evaluar nuevas funciones más adelante. El alcance y las conexiones de cada etapa se acuerdan antes de iniciar."
+  ]
+],
+    closing: ['Que cada pedido llegue a donde debe.', 'Cuéntanos cómo funcionan hoy tus pedidos, caja y cocina.', 'Cotizar mi solución'],
     whatsapp: 'Hola, quiero cotizar una solución para mi restaurante. Mi negocio es ___ y necesito ___.',
     related: ['sistemas-de-gestion'],
-    concept: /Propuesta ilustrativa/,
+    concept: /Interfaz ilustrativa/,
   },
   ecommerce: {
     title: 'Desarrollo de tiendas virtuales | TreesSet Developers',
@@ -312,7 +320,7 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     assert.equal(links(tree).filter(link => String(link.props.href).startsWith('https://wa.me/')).length, 1, 'WhatsApp only in the closing');
   });
 
-  test(`S2 /servicios/${slug} answers exactly the four FAQs, mirrored once in FAQPage JSON-LD`, async () => {
+  test(`S2 /servicios/${slug} answers its exact FAQs, mirrored once in FAQPage JSON-LD`, async () => {
     const tree = await render(slug);
     const faq = section(tree, 'preguntas-servicio-title');
     const details = byType(faq, 'details');

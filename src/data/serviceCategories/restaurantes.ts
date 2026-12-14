@@ -1,9 +1,8 @@
 import { Boxes, ChartColumn, ChefHat, ClipboardCheck, Monitor, Printer, Rocket, ShoppingCart, Users, UtensilsCrossed } from 'lucide-react';
 import type { ServiceCategory } from './types';
 
-// SEO copy from the client (odd/tasks/service-pages-copy-v2.md S3, verbatim). Hero, process, FAQ questions and closing follow
-// `mockup de restaurantes actualizada.png` (odd/tasks/restaurantes-service.md S2-S4); FAQ answers reuse the existing restaurant copy.
-// Offers, flow, concept and plans keep the earlier mockup copy for /planes and shared consumers.
+// FAQ and closing: odd/tasks/restaurantes-operacion.md S3-S5. The operational hero lives in RestaurantLayout because
+// `hero` also feeds the /servicios category card; metadata, hero, offers, flow and plans stay unchanged for shared consumers.
 export const restaurantes: ServiceCategory = {
   slug: 'restaurantes',
   label: 'Restaurantes',
@@ -82,9 +81,9 @@ export const restaurantes: ServiceCategory = {
     ],
   },
   cta: {
-    title: 'Hagamos que tu restaurante se vea tan bien como sabe.',
-    text: 'Cuéntanos qué ofreces, cuántas sedes tienes y cómo atiendes hoy a tus clientes.',
-    button: 'Quiero cotizar mi proyecto',
+    title: 'Que cada pedido llegue a donde debe.',
+    text: 'Cuéntanos cómo funcionan hoy tus pedidos, caja y cocina.',
+    button: 'Cotizar mi solución',
     whatsapp: 'Hola, quiero cotizar una solución para mi restaurante. Mi negocio es ___ y necesito ___.',
   },
   audience: {
@@ -115,11 +114,9 @@ export const restaurantes: ServiceCategory = {
   faq: {
     title: 'Preguntas frecuentes',
     items: [
-      { question: '¿Puedo empezar solo con menú y WhatsApp?', answer: 'Sí. Podemos definir una primera versión enfocada en presentar tu restaurante, mostrar el menú y facilitar el contacto, y evaluar nuevas funciones más adelante.' },
-      { question: '¿Podré actualizar platos y precios?', answer: 'Podemos incluir un panel para gestionar esa información. Esta funcionalidad debe formar parte del alcance acordado.' },
-      { question: '¿Se pueden agregar pedidos o pagos después?', answer: 'Son funciones distintas. Podemos plantear pedidos enviados por WhatsApp o evaluar una integración de pagos, según lo que necesite el proyecto.' },
-      // Composed only from the existing scopeFeatures items "Web del restaurante" and "Menú digital" above.
-      { question: '¿Qué imágenes y contenidos necesitan?', answer: 'Para la web del restaurante: concepto, fotografías, platos destacados, horarios y sedes. Para el menú digital: categorías, productos, descripciones y precios.' },
+      { question: '¿Puedo usarlo desde una tablet o computador?', answer: 'Definimos contigo los dispositivos desde los que necesitas trabajar. La compatibilidad de las funciones operativas con tu tablet o computador se valida dentro del alcance del proyecto.' },
+      { question: '¿Se puede conectar con mi página o carta digital?', answer: 'Podemos desarrollar una web y carta digital con pedidos en línea, y conectar los pedidos con cocina y bar según el alcance. Si ya tienes una página o carta, evaluamos la integración antes de incluirla en la propuesta. Los pagos en línea se acuerdan por separado.' },
+      { question: '¿Puedo comenzar con algunos módulos?', answer: 'Sí. Podemos definir una primera versión con las funciones que necesitas hoy, por ejemplo web, menú y contacto por WhatsApp, y evaluar nuevas funciones más adelante. El alcance y las conexiones de cada etapa se acuerdan antes de iniciar.' },
     ],
   },
   related: { title: 'Servicios relacionados', slugs: ['sistemas-de-gestion'] },
