@@ -70,24 +70,15 @@ const PAGES = {
   restaurantes: {
     title: 'Desarrollo web para restaurantes | TreesSet Developers',
     description: 'Creamos páginas web, menús digitales y soluciones a medida para restaurantes. Presenta tu cocina y organiza pedidos o reservas según tus necesidades.',
-    // restaurantes-service S2-S4: the updated mockup copy replaced the commercial template; SEO copy and WhatsApp message stay.
+    // restaurantes-operacion S2-S5: the updated mockup copy replaced the commercial template; SEO copy and WhatsApp message stay.
     h1: 'Pedidos, caja y cocina. Todo conectado.',
     lead: 'Una app o web para coordinar tu restaurante, desde que entra el pedido hasta el cierre de caja.',
     cta: 'Hablemos de mi restaurante',
     faq: [
-  [
-    "¿Puedo usarlo desde una tablet o computador?",
-    "Definimos contigo los dispositivos desde los que necesitas trabajar. La compatibilidad de las funciones operativas con tu tablet o computador se valida dentro del alcance del proyecto."
-  ],
-  [
-    "¿Se puede conectar con mi página o carta digital?",
-    "Podemos desarrollar una web y carta digital con pedidos en línea, y conectar los pedidos con cocina y bar según el alcance. Si ya tienes una página o carta, evaluamos la integración antes de incluirla en la propuesta. Los pagos en línea se acuerdan por separado."
-  ],
-  [
-    "¿Puedo comenzar con algunos módulos?",
-    "Sí. Podemos definir una primera versión con las funciones que necesitas hoy, por ejemplo web, menú y contacto por WhatsApp, y evaluar nuevas funciones más adelante. El alcance y las conexiones de cada etapa se acuerdan antes de iniciar."
-  ]
-],
+      ['¿Puedo usarlo desde una tablet o computador?', 'Definimos contigo los dispositivos desde los que necesitas trabajar. La compatibilidad de las funciones operativas con tu tablet o computador se valida dentro del alcance del proyecto.'],
+      ['¿Se puede conectar con mi página o carta digital?', 'Podemos desarrollar una web y carta digital con pedidos en línea, y conectar los pedidos con cocina y bar según el alcance. Si ya tienes una página o carta, evaluamos la integración antes de incluirla en la propuesta. Los pagos en línea se acuerdan por separado.'],
+      ['¿Puedo comenzar con algunos módulos?', 'Sí. Podemos definir una primera versión con las funciones que necesitas hoy, por ejemplo web, menú y contacto por WhatsApp, y evaluar nuevas funciones más adelante. El alcance y las conexiones de cada etapa se acuerdan antes de iniciar.'],
+    ],
     closing: ['Que cada pedido llegue a donde debe.', 'Cuéntanos cómo funcionan hoy tus pedidos, caja y cocina.', 'Cotizar mi solución'],
     whatsapp: 'Hola, quiero cotizar una solución para mi restaurante. Mi negocio es ___ y necesito ___.',
     related: ['sistemas-de-gestion'],

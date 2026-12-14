@@ -15,15 +15,16 @@ const areas = [
   { title: 'Caja', text: 'Herramientas para cobro, control diario y movimientos del restaurante.', image: 'caja', icon: Wallet },
   { title: 'Cocina', text: 'Envío de pedidos a cocina y bar, según el flujo acordado.', image: 'cocina', icon: ChefHat },
 ];
-// Page-only hero (S2): category.hero keeps the /servicios card copy, so this route does not change shared consumers.
-const hero = {
+// Page-only hero (S2). Not `category.hero`: that object keeps feeding the /servicios card copy, so this route's
+// operational headline never leaks into shared consumers. Typed against the same shape to keep the fields aligned.
+const pageHero = {
   badge: 'TECNOLOGÍA PARA RESTAURANTES',
   title: 'Pedidos, caja y cocina.',
   highlight: 'Todo conectado.',
   lead: 'Una app o web para coordinar tu restaurante, desde que entra el pedido hasta el cierre de caja.',
   cta: 'Hablemos de mi restaurante',
   secondary: { label: 'Ver cómo funciona', href: '#como-funciona' },
-};
+} satisfies ServiceCategory['hero'];
 const art: Record<string, string> = {
   hero: 'propuesta de operación gastronómica en computador, tablet y celular',
   pedidos: 'panel de pedidos por canal y detalle de un pedido',
@@ -65,12 +66,12 @@ export function RestaurantLayout({ category }: { category: ServiceCategory }) {
                 <Link href="/servicios">Servicios</Link><span aria-hidden="true">/</span>
                 <span aria-current="page">{category.label}</span>
               </nav>
-              <p className={styles.kicker}>{hero.badge}</p>
-              <h1>{hero.title} <span>{hero.highlight}</span></h1>
-              <p className={styles.lead}>{hero.lead}</p>
+              <p className={styles.kicker}>{pageHero.badge}</p>
+              <h1>{pageHero.title} <span>{pageHero.highlight}</span></h1>
+              <p className={styles.lead}>{pageHero.lead}</p>
               <div className={styles.actions}>
-                <Link className={styles.primary} href={contact}>{hero.cta} <ArrowRight size={18} aria-hidden="true" /></Link>
-                <a className={styles.secondary} href={hero.secondary.href}>{hero.secondary.label}</a>
+                <Link className={styles.primary} href={contact}>{pageHero.cta} <ArrowRight size={18} aria-hidden="true" /></Link>
+                <a className={styles.secondary} href={pageHero.secondary.href}>{pageHero.secondary.label}</a>
               </div>
             </div>
             <Illustration image="hero" priority sizes="(max-width: 900px) 92vw, 740px" />

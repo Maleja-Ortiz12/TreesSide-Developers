@@ -87,7 +87,7 @@ test('category illustrations sit on tilting 3D stages', async () => {
 });
 
 const CUSTOM = {
-  // restaurantes-service S2-S3: mockup de restaurantes actualizada.png, painted as full-width bands with a compact closing.
+  // restaurantes-operacion S2-S3: Pedidos y cocina, todo conectado actualizado.png, painted as full-width bands with a compact closing.
   restaurantes: {
     label: 'Restaurantes',
     headline: 'Pedidos, caja y cocina. Todo conectado.',
@@ -135,7 +135,7 @@ for (const [slug, page] of Object.entries(CUSTOM)) {
     assert.ok(crumbs.includes('href="/"'), 'Inicio breadcrumb remains');
     assert.ok(crumbs.includes('aria-current="page"'), 'current breadcrumb remains');
     if (slug === 'restaurantes') {
-      for (const n of page.art) assert.ok(html.includes(`src="/images/services/restaurantes/operacion/${n}.webp"`), `restaurante-${n} image`);
+      for (const n of page.art) assert.ok(html.includes(`src="/images/services/restaurantes/operacion/${n}.webp"`), `operacion/${n}.webp image`);
       assert.ok(!html.includes('data-tilt'), 'flat illustrations');
       for (const href of [...page.links, '/contacto?servicio=restaurantes']) assert.ok(html.includes(`href="${href}"`), href);
       assert.ok(html.includes(`rel="canonical" href="${site}/servicios/${slug}"`));
@@ -177,16 +177,16 @@ test('restaurant renders the updated mockup illustrations, not older art or icon
   const { html } = await get('/servicios/restaurantes');
   for (const old of ['restaurantes-hero.webp', 'restaurantes-concept.webp']) assert.ok(!html.includes(`src="/images/services/${old}"`), 'older mockup not substituted');
   assert.ok(!html.includes('data-service-preview='), 'no native icon/emoji preview substitutions');
-  // restaurantes-service S5: the earlier hero/pos and plan-tier art are not reused, not even as a card 02 substitute.
+  // restaurantes-operacion S6: the earlier hero/pos and plan-tier art are not reused; only the operacion/ exports render.
   for (const art of ['hero', 'pos', 'web', 'ventas', 'operacion']) assert.ok(!html.includes(`src="/images/services/restaurantes/${art}-ai.webp"`), `${art}: earlier art not reused`);
   for (const n of ['hero', 'pedidos', 'admin', 'caja', 'cocina', 'foto', 'menu']) {
     const image = `/images/services/restaurantes/operacion/${n}.webp`;
-    assert.ok(html.includes(`src="${image}"`), `restaurante-${n}: updated-mockup image rendered`);
+    assert.ok(html.includes(`src="${image}"`), `operacion/${n}.webp: updated-mockup image rendered`);
     const response = await fetch(`${base}${image}`);
     assert.equal(response.status, 200, image);
     assert.match(response.headers.get('content-type'), /image\/webp/);
     const bytes = new Uint8Array(await response.arrayBuffer());
-    assert.ok(bytes.length > 2000, `restaurante-${n}: nonempty image`);
+    assert.ok(bytes.length > 2000, `operacion/${n}.webp: nonempty image`);
     assert.equal(String.fromCharCode(...bytes.slice(8, 12)), 'WEBP');
   }
 });
@@ -222,7 +222,7 @@ const V2_PAGES = {
     description: 'Creamos páginas web, menús digitales y soluciones a medida para restaurantes. Presenta tu cocina y organiza pedidos o reservas según tus necesidades.',
     h1: 'Pedidos, caja y cocina. Todo conectado.',
     buttons: ['Hablemos de mi restaurante', 'Quiero una web similar', 'Cotizar mi solución'],
-    faq: ["¿Puedo usarlo desde una tablet o computador?","¿Se puede conectar con mi página o carta digital?","¿Puedo comenzar con algunos módulos?"],
+    faq: ['¿Puedo usarlo desde una tablet o computador?', '¿Se puede conectar con mi página o carta digital?', '¿Puedo comenzar con algunos módulos?'],
     whatsapp: 'Hola, quiero cotizar una solución para mi restaurante. Mi negocio es ___ y necesito ___.',
     links: ['/servicios/sistemas-de-gestion', '/casos/la-lupe', 'https://lalupe.co/'],
   },

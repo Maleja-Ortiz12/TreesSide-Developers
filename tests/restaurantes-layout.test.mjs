@@ -59,18 +59,9 @@ const CONTACT = '/contacto?servicio=restaurantes';
 
 // Exact qualified FAQ copy from S5; visible answers and structured data must agree.
 const FAQ = [
-  [
-    "¿Puedo usarlo desde una tablet o computador?",
-    "Definimos contigo los dispositivos desde los que necesitas trabajar. La compatibilidad de las funciones operativas con tu tablet o computador se valida dentro del alcance del proyecto."
-  ],
-  [
-    "¿Se puede conectar con mi página o carta digital?",
-    "Podemos desarrollar una web y carta digital con pedidos en línea, y conectar los pedidos con cocina y bar según el alcance. Si ya tienes una página o carta, evaluamos la integración antes de incluirla en la propuesta. Los pagos en línea se acuerdan por separado."
-  ],
-  [
-    "¿Puedo comenzar con algunos módulos?",
-    "Sí. Podemos definir una primera versión con las funciones que necesitas hoy, por ejemplo web, menú y contacto por WhatsApp, y evaluar nuevas funciones más adelante. El alcance y las conexiones de cada etapa se acuerdan antes de iniciar."
-  ]
+  ['¿Puedo usarlo desde una tablet o computador?', 'Definimos contigo los dispositivos desde los que necesitas trabajar. La compatibilidad de las funciones operativas con tu tablet o computador se valida dentro del alcance del proyecto.'],
+  ['¿Se puede conectar con mi página o carta digital?', 'Podemos desarrollar una web y carta digital con pedidos en línea, y conectar los pedidos con cocina y bar según el alcance. Si ya tienes una página o carta, evaluamos la integración antes de incluirla en la propuesta. Los pagos en línea se acuerdan por separado.'],
+  ['¿Puedo comenzar con algunos módulos?', 'Sí. Podemos definir una primera versión con las funciones que necesitas hoy, por ejemplo web, menú y contacto por WhatsApp, y evaluar nuevas funciones más adelante. El alcance y las conexiones de cada etapa se acuerdan antes de iniciar.'],
 ];
 
 test('S1 restaurantes keeps its custom layout and joins only ecommerce and datos in the edge-to-edge wrapper', async () => {

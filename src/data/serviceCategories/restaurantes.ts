@@ -1,7 +1,7 @@
 import { Boxes, ChartColumn, ChefHat, ClipboardCheck, Monitor, Printer, Rocket, ShoppingCart, Users, UtensilsCrossed } from 'lucide-react';
 import type { ServiceCategory } from './types';
 
-// FAQ and closing: odd/tasks/restaurantes-operacion.md S3-S5. The operational hero lives in RestaurantLayout because
+// FAQ and closing: odd/tasks/restaurantes-operacion.md S3-S5. The operational hero is `pageHero` in RestaurantLayout because
 // `hero` also feeds the /servicios category card; metadata, hero, offers, flow and plans stay unchanged for shared consumers.
 export const restaurantes: ServiceCategory = {
   slug: 'restaurantes',
