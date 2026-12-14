@@ -78,15 +78,15 @@ const PAGES = {
   'redes-sociales': {
     title: 'Redes sociales, marketing y marca | TreesSet Developers',
     description: 'Gestión de redes sociales, marketing digital, fotografía e identidad de marca para tu negocio, con alcance, producción y pauta definidos por separado.',
-    h1: 'Redes sociales y marca para que tu negocio se vea y conecte.',
+    h1: 'Haz que tu marca se reconozca. Y tenga algo que decir.',
     processId: 'proceso-title',
-    button: 'Hablemos de tu marca',
+    button: 'Quiero una propuesta',
     whatsapp: 'Hola, quiero cotizar un servicio de redes sociales y marca. Mi negocio es ___ y necesito ___.',
     related: ['sitios-web', 'ecommerce'],
     references: [],
-    art: ['/images/services/redes-sociales/hero-ai.webp', '/images/services/redes-sociales/concept-ai.webp', '/images/services/redes-sociales/cta-left-ai.webp', '/images/services/redes-sociales/cta-right-ai.webp'],
+    art: [1,2,3,4,5].map(n => `/images/services/redes-sociales/redessociales-${n}.webp`),
     // S6: confirmed offers only; objectives, channels and materials; fees vs production vs ad budget; no guarantees.
-    must: [/Gestión de redes sociales/, /Marketing digital/, /Fotografía y contenido/, /Identidad y mejora de marca/, /Diseño de piezas/,
+    must: [/Gestión de redes/, /Marketing digital/, /Fotografía y contenido/, /Identidad de marca/, /Diseño de piezas/,
       /objetivos/, /canales/, /materiales/, /Honorarios:/, /Producción:/, /Presupuesto publicitario:/, /No prometemos/],
   },
   videojuegos: {
@@ -153,6 +153,18 @@ for (const [slug, copy] of Object.entries(PAGES)) {
 
   test(`S2 S16 /servicios/${slug} shows audience, problems, development with note, process, FAQ and closing in order`, async () => {
     const tree = await render(slug), all = nodes(tree), category = serviceCategory(slug);
+    if (slug === 'redes-sociales') {
+      const ids = ['touchpoints-title', 'capabilities-title', 'gallery-title', 'desarrollo-title', copy.processId, 'preguntas-servicio-title'];
+      const order = ids.map(id => all.indexOf(section(tree,id)));
+      assert.ok(order.every(i => i >= 0));
+      assert.deepEqual([...order].sort((a,b)=>a-b),order);
+      assert.equal(closing(tree).length,1);
+      assert.ok(clean(tree).includes(category.audience.text));
+      for (const item of [...category.problems.items, ...category.scopeFeatures.items, category.scopeFeatures.note]) assert.ok(clean(tree).includes(item), item);
+      for (const pattern of copy.must) assert.match(clean(tree),pattern);
+      assert.deepEqual(byType(section(tree,copy.processId),'h3').map(clean), own(category.process.steps.map(s=>s.title)));
+      return;
+    }
     const ids = ['audiencia-title', 'problemas-title', 'desarrollo-title', copy.processId, 'preguntas-servicio-title'];
     for (const id of ids) assert.equal(sections(tree, id).length, 1, `one #${id}`);
     assert.equal(closing(tree).length, 1, 'one quote closing');
@@ -234,7 +246,7 @@ for (const [slug, copy] of Object.entries(PAGES)) {
       assert.ok(!body.includes(plan.summary), `no plan summary ${plan.name}`);
       for (const item of plan.scope) assert.ok(!body.includes(item), `no plan scope ${item}`);
     }
-    assert.match(body, /Vista conceptual/);
+    assert.match(body, slug === 'redes-sociales' ? /Propuesta ilustrativa/ : /Vista conceptual/);
     const sources = byType(tree, 'next/image').map(image => String(image.props.src));
     for (const art of copy.art) assert.ok(sources.includes(art), `art kept: ${art}`);
     assert.equal(links(tree).filter(link => link.props.href === '/planes' && clean(link) === 'Ver planes').length, 1, 'single "Ver planes"');

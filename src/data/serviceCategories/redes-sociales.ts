@@ -11,9 +11,9 @@ export const redesSociales: ServiceCategory = {
   metaTitle: 'Redes sociales, marketing y marca | TreesSet Developers',
   metaDescription: 'Gestión de redes sociales, marketing digital, fotografía e identidad de marca para tu negocio, con alcance, producción y pauta definidos por separado.',
   hero: {
-    title: 'Redes sociales y marca para que tu negocio se vea y',
-    highlight: 'conecte.',
-    lead: 'Estrategia, contenido visual y presencia digital para mostrar mejor lo que hace tu negocio.',
+    title: 'Haz que tu marca se reconozca. Y tenga',
+    highlight: 'algo que decir.',
+    lead: 'Estrategia, fotografía y contenido para comunicar lo que hace especial a tu negocio.',
     cta: '',
   },
   offers: {
@@ -55,8 +55,8 @@ export const redesSociales: ServiceCategory = {
   },
   cta: {
     title: 'Démosle una presencia clara a tu marca.',
-    text: 'Cuéntanos tus objetivos, qué canales usas hoy y con qué materiales cuentas. Con esa información preparamos una propuesta que separa honorarios, producción y presupuesto publicitario.',
-    button: 'Hablemos de tu marca',
+    text: 'Cuéntanos qué haces, a quién quieres llegar y qué canales utilizas.',
+    button: 'Quiero una propuesta',
     whatsapp: 'Hola, quiero cotizar un servicio de redes sociales y marca. Mi negocio es ___ y necesito ___.',
   },
   audience: {
