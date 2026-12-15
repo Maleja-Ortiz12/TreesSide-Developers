@@ -26,9 +26,9 @@ test('ecommerce has an isolated layout, scoped footer and preserved FAQ data', (
  assert.match(source, /Ejemplo ilustrativo/);
  assert.match(source, /enquiryHref/);
  assert.match(readFileSync('src/components/services/layouts/index.ts','utf8'), /ecommerce: EcommerceLayout/);
- // Exactly ecommerce, sistemas, datos, restaurantes, social and reservas paint their own closing; all other layouts keep the shared one.
+ // Exactly ecommerce, sistemas, datos, restaurantes, social, reservas and soporte paint their own closing; all other layouts keep the shared one.
  const page = readFileSync('src/app/servicios/[categoria]/page.tsx','utf8');
- assert.match(page, /const FULL_BLEED_SLUGS = new Set\(\['ecommerce', 'sistemas-de-gestion', 'datos-y-analitica', 'restaurantes', 'redes-sociales', 'reservas-y-citas'\]\);/);
+ assert.match(page, /const FULL_BLEED_SLUGS = new Set\(\['ecommerce', 'sistemas-de-gestion', 'datos-y-analitica', 'restaurantes', 'redes-sociales', 'reservas-y-citas', 'soporte-tecnico'\]\);/);
  assert.match(page, /const fullBleed = FULL_BLEED_SLUGS\.has\(category\.slug\);/);
  assert.match(page, /showClosing=\{!fullBleed\}/);
 });

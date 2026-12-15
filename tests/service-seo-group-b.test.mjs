@@ -53,19 +53,27 @@ const h = harness();
 const { SERVICE_CATEGORIES, serviceCategory } = h.load('src/data/serviceCategories/index.ts');
 const { FEATURED_PROJECTS } = h.load('src/data/content.ts');
 const page = h.load('src/app/servicios/[categoria]/page.tsx');
+const { CUSTOM_LAYOUTS } = h.load('src/components/services/layouts/index.ts');
 const render = async slug => expand(await page.default({ params: Promise.resolve({ categoria: slug }) }));
 const WA = 'https://wa.me/573057173986';
 const SUFFIX = ' | TreesSet Developers';
 
 // Per page: exact H1, WhatsApp message (S19 template), related slugs, verified references and the service rules of S11-S15.
 const PAGES = {
+  // soporte-service S1-S4: the updated mockup copy replaced the generic template (soporte-layout.test.mjs); metadata, the
+  // WhatsApp message and the related link stay; the FAQ shows three mockup questions answered by data items 0, 1 and 2.
   'soporte-tecnico': {
-    h1: 'Servicio técnico y soporte para tus equipos y software',
+    h1: 'Que tu tecnología vuelva a trabajar contigo.',
     whatsapp: 'Hola, quiero cotizar un servicio técnico. Mi equipo o sistema es ___, el problema es ___ y estoy en ___.',
     related: ['infraestructura'],
     references: [],
-    must: [/[Dd]iagnóstico/, /[Mm]antenimiento preventivo/, /[Mm]antenimiento correctivo/, /[Cc]onfiguración/, /remot[oa] o presencial/, /según disponibilidad/, /[Rr]epuestos, licencias, desplazamientos/],
+    must: [/[Dd]iagnóstico/, /[Mm]antenimiento preventivo/, /[Mm]antenimiento correctivo/, /[Cc]onfiguración/, /remot[oa] o presencial/, /según disponibilidad/, /[Rr]epuestos, licencias y desplazamientos/],
     mustNot: [/24\s*\/\s*7|cobertura|repuestos incluidos|atención permanente|atención inmediata|respuesta en/i],
+    isolated: '#servicios',
+    quote: [/problema/, /siguientes pasos/],
+    faq: [['¿Atienden remoto o presencial?', 0], ['¿El diagnóstico incluye la reparación?', 1], ['¿Qué se cotiza por separado?', 2]],
+    concept: /Ejemplo ilustrativo de seguimiento\./,
+    ids: ['frena-title', 'atencion-title', 'process-title', 'seguimiento-title', 'caso-title', 'preguntas-servicio-title', 'relacionados-title', 'quote-title'],
   },
   marketplaces: {
     h1: 'Desarrollo de marketplaces para varios vendedores',
@@ -149,6 +157,18 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     const lead = byType(hero, 'p').map(clean).filter(item => item.length > 80);
     assert.equal(lead.length, 1, 'one brief presentation');
     assert.ok(lead[0].length <= 260, `brief presentation: ${lead[0].length}`);
+    // Isolated mockup layout (soporte): route-local button classes and an in-page anchor as the secondary action.
+    if (copy.isolated) {
+      assert.ok(CUSTOM_LAYOUTS[slug], `isolated ${slug} layout`);
+      const own = links(hero).filter(link => String(link.props.className) === 'primary');
+      assert.equal(own.length, 1, 'one principal hero button');
+      assert.equal(own[0].props.href, `/contacto?servicio=${slug}`);
+      assert.ok(links(hero).some(link => link.props.href === copy.isolated), 'in-page anchor');
+      const quotes = links(tree).filter(link => String(link.props.href).startsWith('/contacto'));
+      assert.equal(quotes.length, 2, 'hero and closing quote CTAs');
+      for (const link of quotes) assert.equal(link.props.href, `/contacto?servicio=${slug}`);
+      return;
+    }
     const primary = links(hero).filter(link => String(link.props.className).includes('btn-primary'));
     assert.equal(primary.length, 1, 'one principal hero button');
     assert.equal(primary[0].props.href, `/contacto?servicio=${slug}`);
@@ -159,6 +179,25 @@ for (const [slug, copy] of Object.entries(PAGES)) {
 
   test(`S2 S16 /servicios/${slug} renders audience, problems, scope, process, FAQ and closing in order`, async () => {
     const tree = await render(slug), all = nodes(tree), category = serviceCategory(slug);
+    if (copy.ids) {
+      const order = copy.ids.map(id => { assert.equal(sections(tree, id).length, 1, id); return all.indexOf(section(tree, id)); });
+      assert.deepEqual([...order].sort((a, b) => a - b), order, 'sections in mockup order');
+      assert.equal(byType(tree, 'h2').filter(node => !clean(node)).length, 0, 'no empty headings');
+      const steps = byType(byType(section(tree, 'process-title'), 'ol')[0], 'li');
+      assert.ok(steps.length >= 3 && steps.length <= 5, `process steps ${steps.length}`);
+      for (const step of steps) assert.ok(clean(byType(step, 'h3')[0]) && clean(byType(step, 'p')[0]), 'step title and text');
+      assert.equal(sections(tree, 'offers-title').length, 0, 'no generic offers');
+      const end = closing(tree);
+      assert.equal(end, section(tree, 'quote-title'), 'mockup closing');
+      const asks = byType(end, 'p').map(clean).join(' ');
+      for (const pattern of copy.quote) assert.match(asks, pattern);
+      const whatsapp = links(end).filter(link => String(link.props.href).startsWith('https://wa.me/'));
+      assert.equal(whatsapp.length, 1, 'one WhatsApp link');
+      assert.equal(whatsapp[0].props.href, waHref(copy.whatsapp));
+      assert.match(whatsapp[0].props.rel, /noopener/);
+      assert.equal(links(tree).filter(link => String(link.props.href).startsWith('https://wa.me/')).length, 1, 'WhatsApp only in the closing');
+      return;
+    }
     const ids = ['audiencia-title', 'problemas-title', 'desarrollo-title', 'process-title', 'preguntas-servicio-title', 'relacionados-title'];
     for (const id of ids) assert.equal(sections(tree, id).length, 1, `one #${id}`);
     assert.equal(sections(tree, 'offers-title').length, 0, 'mockup offers replaced by the scope');
@@ -201,6 +240,24 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     const details = byType(section(tree, 'preguntas-servicio-title'), 'details');
     const faq = details.map(item => [clean(byType(item, 'summary')[0]), clean(byType(item, 'p')[0])]);
     assert.ok(faq.length >= 3 && faq.length <= 5, `FAQ count ${faq.length}`);
+    // Mockup questions answered verbatim by the listed data items; own questions/answers stay unique across pages.
+    if (copy.faq) {
+      assert.deepEqual(faq, copy.faq.map(([question, index]) => [question, category.faq.items[index].answer]));
+      const ld = nodes(tree).filter(node => node.type === 'script' && node.props.type === 'application/ld+json')
+        .map(node => JSON.parse(node.props.dangerouslySetInnerHTML.__html)).filter(schema => schema['@type'] === 'FAQPage');
+      assert.equal(ld.length, 1, 'one FAQPage');
+      assert.deepEqual(ld[0], {
+        '@context': 'https://schema.org', '@type': 'FAQPage',
+        mainEntity: faq.map(([name, answer]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text: answer } })),
+      });
+      for (const other of SERVICE_CATEGORIES.filter(item => item.slug !== slug)) {
+        for (const item of other.faq?.items ?? []) {
+          assert.ok(!faq.some(([question]) => question === item.question), `question reused from ${other.slug}: ${item.question}`);
+          assert.ok(!faq.some(([, answer]) => answer === item.answer), `answer reused from ${other.slug}`);
+        }
+      }
+      return;
+    }
     assert.deepEqual(faq, Array.from(category.faq.items, item => [item.question, item.answer]));
     const schemas = nodes(tree).filter(node => node.type === 'script' && node.props.type === 'application/ld+json')
       .map(node => JSON.parse(node.props.dangerouslySetInnerHTML.__html)).filter(schema => schema['@type'] === 'FAQPage');
@@ -259,6 +316,11 @@ for (const [slug, copy] of Object.entries(PAGES)) {
       assert.ok(!raw.includes(plan.name), `no plan name ${plan.name}`);
       assert.ok(!raw.includes(plan.summary), `no plan summary ${plan.name}`);
       for (const item of plan.scope) assert.ok(!raw.includes(item), `no plan scope "${item}"`);
+    }
+    if (copy.concept) {
+      assert.match(body, copy.concept, 'visible illustrative notice');
+      assert.ok(category.plans.items.length, 'plans data kept for /planes');
+      return;
     }
     assert.match(body, /Vista conceptual/, 'visible conceptual notice');
     assert.ok(category.plans.items.length, 'plans data kept for /planes');

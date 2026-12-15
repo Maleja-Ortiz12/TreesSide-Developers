@@ -1,0 +1,703 @@
+/* Servicio técnico mockup. All bands and typography are route-local.
+   soporte-tecnico is in FULL_BLEED_SLUGS: no `.page` wrapper and compact closing, so this layout paints its own
+   edge-to-edge bands and the single closing band of the mockup. */
+.root {
+  --mint: #65f3be;
+  --mint-soft: #d6f6e8;
+  --mint-band: #e3f6ec;
+  --ink: #102d25;
+  --green: #0b6247;
+  --line: #d9e0d7;
+  font-family: var(--font-outfit), sans-serif;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+/* Base text colours for the cream bands; at 0-1-2 they also outrank any `.page h2/h3/p` rule (0-1-1) regardless of
+   stylesheet order, and classed overrides below use `.root .x` (0-2-0). */
+.root :is(header, section) :is(h2, h3, p, li) {
+  color: inherit;
+}
+
+.root h1 {
+  font-size: clamp(2.4rem, 4.6vw, 3.9rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.root h1 span {
+  color: var(--mint);
+}
+
+.root :is(header, section) h2 {
+  font-size: clamp(1.6rem, 2.7vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.root :is(header, section) h3 {
+  font-size: 1.1rem;
+  line-height: 1.25;
+}
+
+.root a {
+  color: inherit;
+}
+
+.root a:focus-visible,
+.root summary:focus-visible,
+.root button:focus-visible,
+.root input:focus-visible {
+  outline: 3px solid #168d68;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.dark a:focus-visible {
+  outline-color: var(--mint);
+}
+
+.root section[id] {
+  /* Fixed navbar is 76px tall (Navbar.tsx); 18px more keeps the anchored heading clear of its edge. */
+  scroll-margin-top: 94px;
+}
+
+.inner {
+  max-width: 1360px;
+  margin-inline: auto;
+  padding: 2.4rem 2rem;
+}
+
+.dark {
+  background: radial-gradient(ellipse at 75% 80%, #125542 0, #062f26 45%, #061f1d 100%);
+  color: #f7faf7;
+}
+
+.cream {
+  background: #f4f3ee;
+}
+
+.mint {
+  background: var(--mint-band);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.root img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Hero */
+.hero {
+  /* With SitePage offsetHeader={false} and no wrapper padding, reserve the 76px fixed navbar here, once. */
+  padding-top: 76px;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.root :is(.heroGrid, .three, .services, .serviceGrid, .process, .tracking, .caseGrid, .fields, .faq, .closingGrid) > * {
+  min-width: 0;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  margin-bottom: 1.4rem;
+}
+
+.crumbs a {
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  text-decoration: underline;
+}
+
+.crumbs [aria-current] {
+  font-weight: 600;
+}
+
+.root .eyebrow {
+  margin-bottom: 0.9rem;
+  color: var(--mint);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.lead {
+  margin-top: 1.2rem;
+  max-width: 42ch;
+  font-size: 1.12rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 46px;
+  padding: 0.7rem 1.3rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* `.root .primary` outranks the `.root a { color: inherit }` reset above, so no priority override is needed. */
+.root .primary {
+  background: var(--mint);
+  color: #052d24;
+  border: 1px solid var(--mint);
+}
+
+.root .primary:hover {
+  background: #9affd7;
+}
+
+.secondary {
+  border: 1px solid #c0dbd2;
+}
+
+.secondary:hover {
+  background: #ffffff15;
+}
+
+.heroArt {
+  position: relative;
+  padding-bottom: 1.6rem;
+}
+
+.heroArt img {
+  border-radius: 18px;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.chips {
+  position: absolute;
+  right: 1rem;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 10px 30px #0000003d;
+  list-style: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.chips li svg {
+  color: var(--green);
+}
+
+.chips li + li::before {
+  content: '→';
+  content: '→' / '';
+  margin-right: 0.5rem;
+  color: var(--green);
+}
+
+/* Problems (cream) */
+.three {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin-top: 1.4rem;
+}
+
+.problem {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.problem img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.problem div {
+  padding: 1rem 1.2rem 1.2rem;
+}
+
+.problem p {
+  margin-top: 0.3rem;
+  font-size: 0.95rem;
+}
+
+/* Services (dark) */
+.services {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.8fr) 3fr;
+  gap: 1.25rem;
+  margin-top: 1.4rem;
+}
+
+.thumbs {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+
+.thumbs img {
+  border-radius: 12px;
+  aspect-ratio: 836 / 284;
+  object-fit: cover;
+}
+
+.serviceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem;
+}
+
+.service {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid #65f3be80;
+  border-radius: 12px;
+  background: #ffffff08;
+}
+
+.service > svg {
+  flex-shrink: 0;
+  color: var(--mint);
+}
+
+.root .service p {
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+  color: #d8e9e2;
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.note svg {
+  flex-shrink: 0;
+  color: var(--mint);
+}
+
+.plans {
+  font-size: 0.9rem;
+}
+
+.plans a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--mint);
+}
+
+/* Process (cream) */
+.process {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin-top: 1.4rem;
+}
+
+.photo {
+  border-radius: 16px;
+}
+
+.steps {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+}
+
+.steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 14px;
+}
+
+.root .steps .highlight {
+  background: #b8f5d9;
+}
+
+.number {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 2px solid var(--mint);
+  border-radius: 50%;
+  background: var(--mint-soft);
+  color: var(--green);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.steps p {
+  margin-top: 0.2rem;
+  font-size: 0.92rem;
+}
+
+/* Tracking (mint) */
+.tracking {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.subtitle {
+  margin-top: 0.6rem;
+  font-size: 1.05rem;
+}
+
+.trackingArt {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) auto;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.trackingArt img {
+  border-radius: 14px;
+  box-shadow: 0 10px 30px #0b624724;
+}
+
+.trackingArt figcaption {
+  max-width: 12rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--green);
+  font-size: 0.85rem;
+}
+
+/* Case form (cream) */
+.caseGrid {
+  display: grid;
+  grid-template-columns: 1fr 2.4fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  border: 0;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #bacbc2;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip svg {
+  color: var(--green);
+}
+
+.chip:has(input:checked) {
+  border-color: var(--green);
+  background: var(--mint-soft);
+}
+
+.chip:has(input:focus-visible) {
+  outline: 3px solid #168d68;
+  outline-offset: 3px;
+}
+
+.caseForm {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.9rem 1.2rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.field input {
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #bacbc2;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.field input::placeholder {
+  color: #5d746b;
+}
+
+.send {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  max-width: 15rem;
+  padding: 0.7rem 1.3rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--green);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.send:hover {
+  background: #084d38;
+}
+
+/* FAQ (cream) with the related service card */
+.faq {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1.1fr;
+  gap: 2rem;
+  align-items: start;
+  padding-top: 0;
+}
+
+.faq details {
+  margin-bottom: 0.6rem;
+  border: 1px solid #bacbc2;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.faq summary {
+  min-height: 44px;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.faq details p {
+  padding: 0 1rem 1rem;
+  max-width: 70ch;
+}
+
+.related {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--line);
+}
+
+.relatedLink {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 64px;
+  padding: 1rem 1.2rem;
+  border-radius: 14px;
+  background: var(--mint-soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.relatedLink span {
+  flex: 1;
+}
+
+.relatedLink svg {
+  flex-shrink: 0;
+  color: var(--green);
+}
+
+.relatedLink:hover {
+  background: #c2f0dc;
+}
+
+/* Closing (dark) */
+.closingGrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+}
+
+.closingGrid .actions {
+  margin-top: 0;
+}
+
+.closing p {
+  margin-top: 0.4rem;
+  font-size: 1.05rem;
+}
+
+@media (max-width: 1100px) {
+  .serviceGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .caseGrid,
+  .tracking {
+    grid-template-columns: 1fr;
+  }
+
+  .faq {
+    grid-template-columns: 1fr 2fr;
+  }
+
+  .related {
+    grid-column: 2;
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .heroGrid,
+  .services,
+  .process,
+  .faq {
+    grid-template-columns: 1fr;
+  }
+
+  .related {
+    grid-column: auto;
+  }
+
+  .thumbs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .three {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .caseForm {
+    grid-template-columns: 1fr;
+  }
+
+  .send {
+    max-width: none;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 760px) {
+  .inner {
+    padding: 2rem 1.25rem;
+  }
+
+  .hero .inner {
+    padding-top: 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .three,
+  .serviceGrid,
+  .fields,
+  .thumbs {
+    grid-template-columns: 1fr;
+  }
+
+  .trackingArt {
+    grid-template-columns: 1fr;
+  }
+
+  .chips {
+    position: static;
+    max-width: none;
+    margin-top: 0.75rem;
+    border-radius: 14px;
+  }
+
+  .heroArt {
+    padding-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html):has(.root) {
+    scroll-behavior: auto;
+  }
+}

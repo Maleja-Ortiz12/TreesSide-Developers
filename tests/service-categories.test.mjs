@@ -30,7 +30,7 @@ const CATEGORIES = {
   'inteligencia-artificial': ['Inteligencia artificial y APIs', 'Inteligencia artificial e integración de APIs para tu negocio', 'API a medida'],
   'reservas-y-citas': ['Reservas y citas', 'Que reservar sea fácil. Y organizarte también.', 'Agenda digital'],
   agropecuario: ['Soluciones agropecuarias', 'Software a medida para la gestión agropecuaria', 'Registro de campo'],
-  'soporte-tecnico': ['Servicio técnico', 'Servicio técnico y soporte para tus equipos y software', 'Diagnóstico y solución puntual'],
+  'soporte-tecnico': ['Servicio técnico', 'Que tu tecnología vuelva a trabajar contigo.', 'Diagnóstico y solución puntual'],
   marketplaces: ['Marketplaces', 'Desarrollo de marketplaces para varios vendedores', 'Directorio especializado'],
   infraestructura: ['Infraestructura', 'Infraestructura en la nube para tus aplicaciones', 'Puesta en marcha'],
   'sitios-web': ['Webs corporativas e institucionales', 'Diseño de sitios web corporativos e institucionales', 'Web informativa'],
@@ -82,6 +82,18 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
       assert.ok(html.includes('id="como-funciona"') && html.includes('href="#como-funciona"'), 'how-it-works anchor');
       return;
     }
+    // soporte-service S1-S5, L8: full-bleed mockup layout with its seven derived illustrations and a single closing band
+    // (compact shared closing, as in the mockup).
+    if (slug === 'soporte-tecnico') {
+      assertNoPlans(html, [firstPlan]);
+      for (const art of ['hero', 'lento', 'configuracion', 'limpieza', 'codigo', 'diagnostico', 'seguimiento']) assert.ok(html.includes(`/images/services/soporte-tecnico/${art}.webp`), art);
+      assert.ok(html.includes('Ejemplo ilustrativo de seguimiento.'));
+      assert.ok(html.includes(`rel="canonical" href="${site}/servicios/${slug}"`));
+      assert.equal((bodyOf(html).match(/data-service-closing/g) || []).length, 1, 'one service closing');
+      assert.ok(!html.includes('id="closing-title"'), 'compact closing: no shared "Lo que sigue" band');
+      assert.ok(html.includes('id="servicios"') && html.includes('href="#servicios"'), 'services anchor');
+      return;
+    }
     const back = (html.match(/<a\b[^>]*href="\/servicios#categorias"[^>]*>[\s\S]*?<\/a>/) || [''])[0];
     assert.ok(back.replace(/<[^>]+>/g, '').includes('Volver a servicios'), 'back link');
     assertNoPlans(html, [firstPlan]);
@@ -98,6 +110,7 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
 test('category illustrations sit on tilting 3D stages', async () => {
   for (const slug of Object.keys(CATEGORIES)) {
     const { html } = await get(`/servicios/${slug}`);
+    if (slug === 'soporte-tecnico') { assert.ok(!html.includes('data-tilt')); continue; }
     if (['ecommerce', 'datos-y-analitica', 'sistemas-de-gestion', 'reservas-y-citas'].includes(slug)) { assert.ok(!html.includes('data-tilt')); continue; }
     for (const art of ['hero', 'concept']) {
       const stage = html.match(new RegExp(`<div[^>]*data-art-3d="${art}"[^>]*>[\\s\\S]*?<\\/div>`))?.[0] ?? '';
