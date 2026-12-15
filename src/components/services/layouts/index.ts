@@ -6,10 +6,12 @@ import { StreamingLayout } from './StreamingLayout';
 import { SocialLayout } from './SocialLayout';
 import { EcommerceLayout } from './EcommerceLayout';
 import { DatosLayout } from './DatosLayout';
+import { SistemasLayout } from './SistemasLayout';
 
 /** Categories whose mockup has its own structure instead of the shared category template. */
 export const CUSTOM_LAYOUTS: Record<string, ComponentType<{ category: ServiceCategory }>> = {
   ecommerce: EcommerceLayout,
+  'sistemas-de-gestion': SistemasLayout,
   'datos-y-analitica': DatosLayout,
   restaurantes: RestaurantLayout,
   videojuegos: GamesLayout,

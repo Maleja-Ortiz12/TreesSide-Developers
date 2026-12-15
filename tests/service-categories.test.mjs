@@ -22,7 +22,7 @@ const assertNoPlans = (html, plans = []) => {
 // slug → [breadcrumb label, fragment of the mockup headline, first former plan name (now only on /planes)]
 const CATEGORIES = {
   ecommerce: ['E-commerce', 'Dale a tus productos una tienda a su altura.', 'Catálogo digital'],
-  'sistemas-de-gestion': ['Sistemas de gestión', 'Software de gestión a medida para empresas', 'Módulo esencial'],
+  'sistemas-de-gestion': ['Sistemas de gestión', 'Menos tareas dispersas. Más control de tu negocio.', 'Módulo esencial'],
   'datos-y-analitica': ['Datos y analítica', 'Tus datos, más claros. Tus decisiones, mejor informadas.', 'Diagnóstico de datos'],
   logistica: ['Logística empresarial', 'Software de logística para coordinar tu operación', 'Herramienta puntual'],
   'streaming-y-redes': ['Streaming y redes sociales', 'Tu contenido', 'Streaming web'],
@@ -61,6 +61,16 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
       assert.ok(!html.includes('id="closing-title"'), 'no duplicate closing');
       return;
     }
+    // sistemas-gestion-service S1-S5: full-bleed mockup layout with its eight derived illustrations and a compact closing.
+    if (slug === 'sistemas-de-gestion') {
+      assertNoPlans(html, [firstPlan]);
+      for (const art of ['hero', 'registros', 'asignacion', 'seguimiento', 'kanban', 'solicitud', 'inventario', 'tareas']) assert.ok(html.includes(`/images/services/sistemas-de-gestion/${art}.webp`), art);
+      assert.ok(html.includes('Ejemplo ilustrativo · Datos de muestra'));
+      assert.ok(html.includes(`rel="canonical" href="${site}/servicios/${slug}"`));
+      assert.ok(!html.includes('id="closing-title"'), 'no duplicate closing');
+      assert.ok(html.includes('id="modulos"') && html.includes('href="#modulos"'), 'modules anchor');
+      return;
+    }
     const back = (html.match(/<a\b[^>]*href="\/servicios#categorias"[^>]*>[\s\S]*?<\/a>/) || [''])[0];
     assert.ok(back.replace(/<[^>]+>/g, '').includes('Volver a servicios'), 'back link');
     assertNoPlans(html, [firstPlan]);
@@ -77,7 +87,7 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
 test('category illustrations sit on tilting 3D stages', async () => {
   for (const slug of Object.keys(CATEGORIES)) {
     const { html } = await get(`/servicios/${slug}`);
-    if (slug === 'ecommerce' || slug === 'datos-y-analitica') { assert.ok(!html.includes('data-tilt')); continue; }
+    if (slug === 'ecommerce' || slug === 'datos-y-analitica' || slug === 'sistemas-de-gestion') { assert.ok(!html.includes('data-tilt')); continue; }
     for (const art of ['hero', 'concept']) {
       const stage = html.match(new RegExp(`<div[^>]*data-art-3d="${art}"[^>]*>[\\s\\S]*?<\\/div>`))?.[0] ?? '';
       assert.match(stage, /data-tilt/, `${slug} ${art} tilts`);
@@ -238,9 +248,9 @@ const V2_PAGES = {
   'sistemas-de-gestion': {
     title: 'Software de gestión a medida | TreesSet Developers',
     description: 'Creamos sistemas de gestión a medida para organizar procesos, coordinar equipos y centralizar información. Define tu proyecto con TreesSet Developers.',
-    h1: 'Software de gestión a medida para empresas',
-    buttons: ['Hablemos de mi operación', 'Cotizar mi sistema de gestión'],
-    faq: ['¿Debo reemplazar todas mis herramientas?', '¿Pueden conectar el sistema con herramientas que ya usamos?', '¿Podemos desarrollar el sistema por módulos?', '¿Cómo se calcula el presupuesto?'],
+    h1: 'Menos tareas dispersas. Más control de tu negocio.',
+    buttons: ['Hablemos de mi operación', 'Cotizar mi sistema'],
+    faq: ['¿Debo reemplazar todas mis herramientas?', '¿Podemos construirlo por módulos?', '¿Cómo se calcula el presupuesto?'],
     whatsapp: 'Hola, quiero cotizar un sistema de gestión. Actualmente manejamos ___ con ___ y necesitamos mejorar ___.',
     links: ['/servicios/automatizacion'],
   },
@@ -264,7 +274,9 @@ test('service pages v2 render their exact SEO copy, commercial sections, FAQ, pa
     assert.equal((body.match(/<h1\b/g) || []).length, 1, `${slug} one h1`);
     assert.equal(plain(body.match(/<h1\b[\s\S]*?<\/h1>/)[0]), page.h1, `${slug} h1`);
     const order = (slug === 'ecommerce' ? ['journey-title', 'operation-title', 'features-title', 'options-title', 'process-title', 'faq-title', 'quote-title']
-      : slug === 'restaurantes' ? ['areas-title', 'flow-title', 'menu-title', 'growth-title', 'lupe-title', 'preguntas-servicio-title', 'quote-title'] : ['audiencia-title', 'problemas-title', 'desarrollo-title', 'process-title', 'preguntas-servicio-title', 'cotizar-title']).map(id => body.indexOf(`id="${id}"`));
+      : slug === 'restaurantes' ? ['areas-title', 'flow-title', 'menu-title', 'growth-title', 'lupe-title', 'preguntas-servicio-title', 'quote-title']
+      : slug === 'sistemas-de-gestion' ? ['connected-title', 'modules-title', 'start-title', 'process-title', 'preguntas-servicio-title', 'relacionados-title', 'quote-title']
+      : ['audiencia-title', 'problemas-title', 'desarrollo-title', 'process-title', 'preguntas-servicio-title', 'cotizar-title']).map(id => body.indexOf(`id="${id}"`));
     assert.ok(order.every(index => index >= 0), `${slug} sections`);
     assert.deepEqual([...order].sort((a, b) => a - b), order, `${slug} commercial order`);
     const questions = [...body.matchAll(/<summary[^>]*>([\s\S]*?)<\/summary>/g)].map(match => plain(match[1]));

@@ -122,37 +122,20 @@ const PAGES = {
   'sistemas-de-gestion': {
     title: 'Software de gestión a medida | TreesSet Developers',
     description: 'Creamos sistemas de gestión a medida para organizar procesos, coordinar equipos y centralizar información. Define tu proyecto con TreesSet Developers.',
-    h1: 'Software de gestión a medida para empresas',
-    lead: 'Centraliza la información y organiza los procesos que hoy manejas entre mensajes, hojas de cálculo y herramientas desconectadas. Desarrollamos software adaptado a la operación de tu empresa.',
+    // sistemas-gestion-service S2-S4: the updated mockup copy replaced the commercial template (sistemas-layout.test.mjs);
+    // SEO copy, existing FAQ answers, WhatsApp message and related link stay.
+    h1: 'Menos tareas dispersas. Más control de tu negocio.',
+    lead: 'Conecta procesos, personas e información en un sistema diseñado para tu operación.',
     cta: 'Hablemos de mi operación',
-    audience: 'Para empresas y equipos que necesitan coordinar personas, consultar información y dar seguimiento a sus procesos desde un mismo sistema.',
-    problems: ['Organiza los procesos que sostienen tu negocio', [
-      'Información duplicada o dispersa.',
-      'Falta de claridad sobre estados y responsables.',
-      'Tareas repetitivas que consumen tiempo.',
-      'Dificultad para consultar datos y preparar reportes.',
-    ]],
-    develop: [
-      'Paneles administrativos: información y acciones según cada función.',
-      'Usuarios y permisos: accesos adecuados para cada integrante.',
-      'Gestión de procesos: pedidos, servicios, tareas, reservas o inventario.',
-      'Seguimiento: estados, responsables y registro de cambios.',
-      'Reportes: consultas, filtros y exportaciones según tus necesidades.',
-      'Integraciones: conexión con otras herramientas cuando sea técnicamente viable.',
-      'Automatización: acciones para reducir tareas repetitivas.',
-    ],
-    note: undefined,
-    process: ['Empezamos por entender tu operación', 'Primero entendemos cómo trabaja tu equipo. Después identificamos las prioridades y proponemos los módulos necesarios. Podemos plantear una primera versión y ampliar sus funciones por etapas.'],
     faq: [
       ['¿Debo reemplazar todas mis herramientas?', 'No necesariamente. Primero revisamos cuáles conviene conservar, cuáles pueden integrarse y qué procesos requieren una solución nueva.'],
-      ['¿Pueden conectar el sistema con herramientas que ya usamos?', 'Podemos evaluar integraciones según las APIs, permisos, documentación y restricciones de cada proveedor.'],
-      ['¿Podemos desarrollar el sistema por módulos?', 'Sí, podemos proponer una primera versión con los procesos prioritarios y definir ampliaciones posteriores, según la arquitectura y el alcance acordados.'],
+      ['¿Podemos construirlo por módulos?', 'Sí, podemos proponer una primera versión con los procesos prioritarios y definir ampliaciones posteriores, según la arquitectura y el alcance acordados.'],
       ['¿Cómo se calcula el presupuesto?', 'Revisamos los procesos, roles de usuario, módulos, integraciones y necesidades de implementación. Con esa información preparamos una propuesta.'],
     ],
-    closing: ['¿Qué proceso te está quitando más tiempo?', 'Explícanos cómo lo gestionas actualmente, cuántas personas participan y qué necesitas controlar. Con eso podremos proponer una solución y estimar su alcance.', 'Cotizar mi sistema de gestión'],
+    closing: ['¿Qué proceso te está quitando más tiempo?', 'Conversemos sobre tu operación y cómo un sistema de gestión puede ayudarte a tener más control.', 'Cotizar mi sistema'],
     whatsapp: 'Hola, quiero cotizar un sistema de gestión. Actualmente manejamos ___ con ___ y necesitamos mejorar ___.',
     related: ['automatizacion'],
-    concept: /Propuesta ilustrativa|Interfaz conceptual/,
+    concept: /Ejemplo ilustrativo · Datos de muestra/,
   },
 };
 
@@ -244,7 +227,27 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     assert.match(whatsapp[0].props.rel, /noopener/);
   });
 
-  if (slug !== 'restaurantes') test(`S3-S5 /servicios/${slug} hero: one exact H1, presentation and one principal quote CTA`, async () => {
+  // sistemas-de-gestion follows its own mockup (sistemas-layout.test.mjs): hero, contacts, plans link and closing WhatsApp.
+  if (slug === 'sistemas-de-gestion') test('sistemas-de-gestion mockup keeps one exact H1, contextual quotes, one Ver planes and the WhatsApp closing', async () => {
+    const tree = await render(slug);
+    assert.equal(byType(tree, 'h1').length, 1, 'one h1');
+    assert.equal(clean(byType(tree, 'h1')[0]), copy.h1);
+    const hero = byType(tree, 'header').find(node => nodes(node).includes(byType(tree, 'h1')[0]));
+    assert.ok(byType(hero, 'p').some(node => clean(node) === copy.lead), 'exact presentation');
+    const contact = links(tree).filter(link => String(link.props.href).startsWith('/contacto'));
+    assert.deepEqual(contact.map(link => [link.props.href, clean(link)]), [copy.cta, copy.closing[2]].map(label => [`/contacto?servicio=${slug}`, label]));
+    assert.equal(links(tree).filter(link => link.props.href === '/planes' && clean(link) === 'Ver planes').length, 1, 'single "Ver planes"');
+    const end = closing(tree);
+    assert.equal(clean(byType(end, 'h2')[0]), copy.closing[0]);
+    assert.ok(byType(end, 'p').some(node => clean(node) === copy.closing[1]), 'exact closing text');
+    const whatsapp = links(tree).filter(link => String(link.props.href).startsWith('https://wa.me/'));
+    assert.equal(whatsapp.length, 1, 'WhatsApp only in the closing');
+    assert.ok(nodes(end).includes(whatsapp[0]));
+    assert.equal(whatsapp[0].props.href, waHref(copy.whatsapp));
+    assert.match(whatsapp[0].props.rel, /noopener/);
+  });
+
+  if (!['restaurantes', 'sistemas-de-gestion'].includes(slug)) test(`S3-S5 /servicios/${slug} hero: one exact H1, presentation and one principal quote CTA`, async () => {
     const tree = await render(slug);
     const h1 = byType(tree, 'h1');
     assert.equal(h1.length, 1, 'one h1');
@@ -267,7 +270,7 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     assert.equal(links(tree).filter(link => link.props.href === '/planes' && clean(link) === 'Ver planes').length, 1, 'single "Ver planes"');
   });
 
-  if (slug !== 'restaurantes') test(`S2 /servicios/${slug} sections follow the commercial order with the exact copy and no duplicates`, async () => {
+  if (!['restaurantes', 'sistemas-de-gestion'].includes(slug)) test(`S2 /servicios/${slug} sections follow the commercial order with the exact copy and no duplicates`, async () => {
     const tree = await render(slug), all = nodes(tree);
     const ids = ['audiencia-title', 'problemas-title', 'desarrollo-title', 'process-title', 'preguntas-servicio-title'];
     for (const id of ids) assert.equal(sections(tree, id).length, 1, `one #${id}`);
