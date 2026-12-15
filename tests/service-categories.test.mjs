@@ -28,7 +28,7 @@ const CATEGORIES = {
   'streaming-y-redes': ['Streaming y redes sociales', 'Tu contenido', 'Streaming web'],
   automatizacion: ['Automatización empresarial', 'Automatización de procesos y tareas repetitivas', 'Flujo puntual'],
   'inteligencia-artificial': ['Inteligencia artificial y APIs', 'Inteligencia artificial e integración de APIs para tu negocio', 'API a medida'],
-  'reservas-y-citas': ['Reservas y citas', 'Agenda de reservas y citas en línea', 'Agenda digital'],
+  'reservas-y-citas': ['Reservas y citas', 'Que reservar sea fácil. Y organizarte también.', 'Agenda digital'],
   agropecuario: ['Soluciones agropecuarias', 'Software a medida para la gestión agropecuaria', 'Registro de campo'],
   'soporte-tecnico': ['Servicio técnico', 'Servicio técnico y soporte para tus equipos y software', 'Diagnóstico y solución puntual'],
   marketplaces: ['Marketplaces', 'Desarrollo de marketplaces para varios vendedores', 'Directorio especializado'],
@@ -71,6 +71,17 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
       assert.ok(html.includes('id="modulos"') && html.includes('href="#modulos"'), 'modules anchor');
       return;
     }
+    // reservas-service S1-S5: full-bleed mockup layout with its six derived illustrations, the real UptownHair capture and a compact closing.
+    if (slug === 'reservas-y-citas') {
+      assertNoPlans(html, [firstPlan]);
+      for (const art of ['hero', 'horario', 'equipo', 'detalle', 'reserva', 'profesional']) assert.ok(html.includes(`/images/services/reservas-y-citas/${art}.webp`), art);
+      assert.ok(html.includes('Interfaz ilustrativa · Datos de ejemplo'));
+      assert.ok(html.includes('/images/projects/uptownhair.webp') && html.includes('Captura del proyecto'), 'UptownHair capture');
+      assert.ok(html.includes(`rel="canonical" href="${site}/servicios/${slug}"`));
+      assert.ok(!html.includes('id="closing-title"'), 'no duplicate closing');
+      assert.ok(html.includes('id="como-funciona"') && html.includes('href="#como-funciona"'), 'how-it-works anchor');
+      return;
+    }
     const back = (html.match(/<a\b[^>]*href="\/servicios#categorias"[^>]*>[\s\S]*?<\/a>/) || [''])[0];
     assert.ok(back.replace(/<[^>]+>/g, '').includes('Volver a servicios'), 'back link');
     assertNoPlans(html, [firstPlan]);
@@ -87,7 +98,7 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
 test('category illustrations sit on tilting 3D stages', async () => {
   for (const slug of Object.keys(CATEGORIES)) {
     const { html } = await get(`/servicios/${slug}`);
-    if (slug === 'ecommerce' || slug === 'datos-y-analitica' || slug === 'sistemas-de-gestion') { assert.ok(!html.includes('data-tilt')); continue; }
+    if (['ecommerce', 'datos-y-analitica', 'sistemas-de-gestion', 'reservas-y-citas'].includes(slug)) { assert.ok(!html.includes('data-tilt')); continue; }
     for (const art of ['hero', 'concept']) {
       const stage = html.match(new RegExp(`<div[^>]*data-art-3d="${art}"[^>]*>[\\s\\S]*?<\\/div>`))?.[0] ?? '';
       assert.match(stage, /data-tilt/, `${slug} ${art} tilts`);

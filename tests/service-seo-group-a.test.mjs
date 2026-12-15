@@ -97,16 +97,23 @@ const PAGES = {
     references: ['equipo-api-de-tienda-asistente-ia'],
     quote: [/casos de uso/, /fuentes de información/, /sistemas involucrados/],
   },
+  // reservas-service S2-S4: the updated mockup copy replaced the generic template (reservas-layout.test.mjs); SEO copy,
+  // existing FAQ answers (three mockup questions, by data index), WhatsApp message, related links and the UptownHair disclosure stay.
   'reservas-y-citas': {
     title: 'Sistema de reservas y citas en línea | TreesSet Developers',
     description: 'Creamos agendas en línea con servicios, profesionales y disponibilidad para recibir solicitudes de reserva. Recordatorios y pagos, según el alcance.',
-    h1: 'Agenda de reservas y citas en línea',
+    h1: 'Que reservar sea fácil. Y organizarte también.',
     whatsapp: 'Hola, quiero cotizar una solución de reservas y citas. Mi negocio es ___, tenemos ___ profesionales y necesito ___.',
     related: ['sistemas-de-gestion', 'automatizacion'],
     references: ['equipo-uptownhair'],
-    quote: [/sedes/, /profesionales/, /reglas de disponibilidad/, /políticas de reserva/],
+    quote: [/servicios/, /profesionales/, /reglas de atención/],
+    faq: [['¿Reserva directa o solicitud?', 0], ['¿Puedo gestionar varias sedes?', 1], ['¿Cómo se manejan cambios y cancelaciones?', 3]],
+    concept: /Interfaz ilustrativa · Datos de ejemplo/,
+    ids: ['clarity-title', 'flow-title', 'team-title', 'extend-title', 'references-title', 'process-title', 'preguntas-servicio-title', 'relacionados-title', 'quote-title'],
   },
 };
+// Pages with their own mockup layout → the in-page anchor of their secondary hero action.
+const ISOLATED = { 'datos-y-analitica': '#ejemplos', 'reservas-y-citas': '#como-funciona' };
 
 const FORBIDDEN = [
   [/Plan (básico|medio|completo)/, 'plan badge'],
@@ -155,17 +162,17 @@ for (const [slug, copy] of Object.entries(PAGES)) {
   });
 
   test(`S16 /servicios/${slug} uses the generic template with one specific H1 and one principal quote CTA`, async () => {
-    if (slug === 'datos-y-analitica') assert.ok(CUSTOM_LAYOUTS[slug], 'isolated datos layout');
+    if (ISOLATED[slug]) assert.ok(CUSTOM_LAYOUTS[slug], `isolated ${slug} layout`);
     else assert.equal(CUSTOM_LAYOUTS[slug], undefined, 'generic template');
     const tree = await render(slug);
     const h1 = byType(tree, 'h1');
     assert.equal(h1.length, 1, 'one h1');
     assert.equal(clean(h1[0]), copy.h1);
     const hero = byType(tree, 'header').find(node => nodes(node).includes(h1[0]));
-    const primary = links(hero).filter(link => String(link.props.className).includes(slug === 'datos-y-analitica' ? 'primary' : 'btn-primary'));
+    const primary = links(hero).filter(link => String(link.props.className).includes(ISOLATED[slug] ? 'primary' : 'btn-primary'));
     assert.equal(primary.length, 1, 'one principal hero button');
     assert.equal(primary[0].props.href, `/contacto?servicio=${slug}`);
-    if (slug === 'datos-y-analitica') assert.ok(links(hero).some(link => link.props.href === '#ejemplos'), 'examples anchor');
+    if (ISOLATED[slug]) assert.ok(links(hero).some(link => link.props.href === ISOLATED[slug]), 'in-page anchor');
     else assert.equal(links(hero).filter(link => String(link.props.className).includes('btn-secondary')).length, 0, 'no secondary hero button');
     const contact = links(tree).filter(link => String(link.props.href).startsWith('/contacto'));
     assert.equal(contact.length, 2, 'quote CTA in hero and closing');
@@ -180,6 +187,15 @@ for (const [slug, copy] of Object.entries(PAGES)) {
       const order = ids.map(id => { assert.equal(sections(tree, id).length, 1, id); return all.indexOf(section(tree, id)); });
       assert.deepEqual([...order].sort((a,b) => a-b), order);
       assert.equal(byType(section(tree, 'features-title'), 'li').length, 6);
+      return;
+    }
+    if (copy.ids) {
+      const order = copy.ids.map(id => { assert.equal(sections(tree, id).length, 1, id); return all.indexOf(section(tree, id)); });
+      assert.deepEqual([...order].sort((a, b) => a - b), order, 'sections in mockup order');
+      assert.equal(byType(tree, 'h2').filter(node => !clean(node)).length, 0, 'no empty headings');
+      const steps = byType(byType(section(tree, 'process-title'), 'ol')[0], 'li');
+      assert.ok(steps.length >= 3 && steps.length <= 5, `process steps ${steps.length}`);
+      for (const step of steps) assert.ok(clean(byType(step, 'h3')[0]) && clean(byType(step, 'p')[0]), 'step title and text');
       return;
     }
     const ids = ['audiencia-title', 'problemas-title', 'desarrollo-title', 'process-title', 'preguntas-servicio-title', 'relacionados-title'];
@@ -213,7 +229,8 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     const faq = details.map(item => [clean(byType(item, 'summary')[0]), clean(byType(item, 'p')[0])]);
     assert.ok(faq.length >= 3 && faq.length <= 5, `faq ${faq.length}`);
     // Data arrays come from the vm realm; copy them into this realm before deep comparisons.
-    assert.deepEqual(faq, Array.from(serviceCategory(slug).faq.items, ({ question, answer }) => [question, answer]));
+    const items = serviceCategory(slug).faq.items;
+    assert.deepEqual(faq, copy.faq ? copy.faq.map(([question, index]) => [question, items[index].answer]) : Array.from(items, ({ question, answer }) => [question, answer]));
     const schemas = nodes(tree).filter(node => node.type === 'script' && node.props.type === 'application/ld+json')
       .map(node => JSON.parse(node.props.dangerouslySetInnerHTML.__html)).filter(schema => schema['@type'] === 'FAQPage');
     assert.equal(schemas.length, 1, 'one FAQPage');
@@ -241,7 +258,7 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     const asks = byType(end, 'p').map(clean).join(' ');
     for (const pattern of copy.quote) assert.match(asks, pattern);
     const button = links(end).find(link => link.props.href === `/contacto?servicio=${slug}`);
-    assert.ok(button && String(button.props.className).includes(slug === 'datos-y-analitica' ? 'primary' : 'btn-primary'), 'closing quote button');
+    assert.ok(button && String(button.props.className).includes(ISOLATED[slug] ? 'primary' : 'btn-primary'), 'closing quote button');
     const whatsapp = links(tree).filter(link => String(link.props.href).startsWith('https://wa.me/'));
     assert.equal(whatsapp.length, 1, 'one WhatsApp link');
     assert.ok(nodes(end).includes(whatsapp[0]), 'WhatsApp in the closing');
@@ -257,14 +274,16 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     const tree = await render(slug), body = clean(tree);
     for (const [pattern, what] of FORBIDDEN) assert.doesNotMatch(body, pattern, `no ${what}`);
     for (const banned of BANNED) assert.ok(!body.includes(banned), `no "${banned}"`);
-    assert.match(body, /Vista conceptual/, 'visible conceptual notice');
+    assert.match(body, copy.concept ?? /Vista conceptual/, 'visible conceptual notice');
     const block = section(tree, 'references-title');
     assert.deepEqual([...(serviceCategory(slug).references?.projectIds ?? [])], copy.references);
     if (copy.references.length) {
       assert.ok(block, 'references block');
       for (const id of copy.references) assert.ok(FEATURED_PROJECTS.some(project => project.id === id && !project.experience), `${id} is an own project`);
-      assert.equal(byType(block, 'h3').length, copy.references.length, 'every reference rendered');
-      const lead = clean(byType(block, 'p')[0]);
+      // The reservas mockup names its single reference in the block heading and keeps the data disclosure as its own paragraph.
+      if (copy.ids) for (const id of copy.references) assert.ok(clean(byType(block, 'h2')[0]).includes(FEATURED_PROJECTS.find(project => project.id === id).title), `${id} rendered`);
+      else assert.equal(byType(block, 'h3').length, copy.references.length, 'every reference rendered');
+      const lead = copy.ids ? byType(block, 'p').map(clean).find(value => value === serviceCategory(slug).references.lead) : clean(byType(block, 'p')[0]);
       assert.match(lead, /personal/, 'honest provenance');
       assert.match(lead, /no (es|son) (un )?(proyecto|trabajo)s? (para|de) clientes/i, 'not client work');
     } else assert.equal(block, undefined, 'no references without a verified project');
