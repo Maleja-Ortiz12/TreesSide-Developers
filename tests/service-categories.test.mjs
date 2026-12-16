@@ -29,7 +29,7 @@ const CATEGORIES = {
   automatizacion: ['Automatización empresarial', 'Automatización de procesos y tareas repetitivas', 'Flujo puntual'],
   'inteligencia-artificial': ['Inteligencia artificial y APIs', 'Inteligencia artificial e integración de APIs para tu negocio', 'API a medida'],
   'reservas-y-citas': ['Reservas y citas', 'Que reservar sea fácil. Y organizarte también.', 'Agenda digital'],
-  agropecuario: ['Soluciones agropecuarias', 'Software a medida para la gestión agropecuaria', 'Registro de campo'],
+  agropecuario: ['Soluciones agropecuarias', 'Lo que pasa en tu finca, organizado en un solo lugar.', 'Registro de campo'],
   'soporte-tecnico': ['Servicio técnico', 'Que tu tecnología vuelva a trabajar contigo.', 'Diagnóstico y solución puntual'],
   marketplaces: ['Marketplaces', 'Desarrollo de marketplaces para varios vendedores', 'Directorio especializado'],
   infraestructura: ['Infraestructura', 'Tu aplicación necesita una base bien preparada.', 'Puesta en marcha'],
@@ -45,6 +45,14 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
     assert.ok(h1.includes(headline), `headline: ${h1}`);
     const crumbs = html.match(/<nav[^>]*aria-label="Ruta de navegación"[\s\S]*?<\/nav>/)?.[0] ?? '';
     assert.ok(crumbs.includes('href="/"') && crumbs.includes('href="/servicios"') && crumbs.includes(label), 'breadcrumb');
+    if (slug === 'agropecuario') {
+      assertNoPlans(html, [firstPlan]);
+      for (const art of ['hero','labores','insumos','costos','consulta','campo','panorama','actividades','cultivos','ganaderia','inventario','gastos','reportes']) assert.ok(html.includes('/images/services/agropecuario/'+art+'.webp'), art);
+      assert.ok(html.includes('Ilustración conceptual · No es una captura real'));
+      assert.ok(!html.includes('id="closing-title"'));
+      assert.equal((html.match(/data-service-closing=/g)||[]).length,1);
+      return;
+    }
     if (slug === 'ecommerce') {
       assertNoPlans(html, [firstPlan]);
       assert.ok(html.includes('Ejemplo ilustrativo'));
@@ -134,6 +142,7 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
 test('category illustrations sit on tilting 3D stages', async () => {
   for (const slug of Object.keys(CATEGORIES)) {
     const { html } = await get(`/servicios/${slug}`);
+    if (slug === 'agropecuario') { assert.ok(!html.includes('data-tilt')); continue; }
     if (slug === 'soporte-tecnico') { assert.ok(!html.includes('data-tilt')); continue; }
     if (slug === 'infraestructura') { assert.ok(!html.includes('data-tilt')); continue; }
     if (slug === 'logistica') { assert.ok(!html.includes('data-tilt')); continue; }
