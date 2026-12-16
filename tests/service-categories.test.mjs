@@ -24,7 +24,7 @@ const CATEGORIES = {
   ecommerce: ['E-commerce', 'Dale a tus productos una tienda a su altura.', 'Catálogo digital'],
   'sistemas-de-gestion': ['Sistemas de gestión', 'Menos tareas dispersas. Más control de tu negocio.', 'Módulo esencial'],
   'datos-y-analitica': ['Datos y analítica', 'Tus datos, más claros. Tus decisiones, mejor informadas.', 'Diagnóstico de datos'],
-  logistica: ['Logística empresarial', 'Software de logística para coordinar tu operación', 'Herramienta puntual'],
+  logistica: ['Logística empresarial', 'Tu equipo en movimiento. Tu operación, conectada.', 'Herramienta puntual'],
   'streaming-y-redes': ['Streaming y redes sociales', 'Tu contenido', 'Streaming web'],
   automatizacion: ['Automatización empresarial', 'Automatización de procesos y tareas repetitivas', 'Flujo puntual'],
   'inteligencia-artificial': ['Inteligencia artificial y APIs', 'Inteligencia artificial e integración de APIs para tu negocio', 'API a medida'],
@@ -106,6 +106,18 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
       assert.ok(html.includes('id="servicios"') && html.includes('href="#servicios"'), 'services anchor');
       return;
     }
+    // logistica-service S1-S5: full-bleed mockup layout with its derived illustrations, the four AI-upscaled operation tiles
+    // and a single closing band (compact shared closing, as in the mockup).
+    if (slug === 'logistica') {
+      assertNoPlans(html, [firstPlan]);
+      for (const art of ['hero', 'tareas', 'rutas', 'evidencia', 'equipo', 'tablero', 'movil', 'carga', 'entregas', 'visitas', 'mantenimiento', 'activos']) assert.ok(html.includes(`/images/services/logistica/${art}.webp`), art);
+      assert.ok(html.includes('Interfaz ilustrativa · Datos de ejemplo') && html.includes('Visualización conceptual'));
+      assert.ok(html.includes(`rel="canonical" href="${site}/servicios/${slug}"`));
+      assert.equal((bodyOf(html).match(/data-service-closing/g) || []).length, 1, 'one service closing');
+      assert.ok(!html.includes('id="closing-title"'), 'compact closing: no shared "Lo que sigue" band');
+      assert.ok(html.includes('id="funciones"') && html.includes('href="#funciones"'), 'functions anchor');
+      return;
+    }
     const back = (html.match(/<a\b[^>]*href="\/servicios#categorias"[^>]*>[\s\S]*?<\/a>/) || [''])[0];
     assert.ok(back.replace(/<[^>]+>/g, '').includes('Volver a servicios'), 'back link');
     assertNoPlans(html, [firstPlan]);
@@ -124,6 +136,7 @@ test('category illustrations sit on tilting 3D stages', async () => {
     const { html } = await get(`/servicios/${slug}`);
     if (slug === 'soporte-tecnico') { assert.ok(!html.includes('data-tilt')); continue; }
     if (slug === 'infraestructura') { assert.ok(!html.includes('data-tilt')); continue; }
+    if (slug === 'logistica') { assert.ok(!html.includes('data-tilt')); continue; }
     if (['ecommerce', 'datos-y-analitica', 'sistemas-de-gestion', 'reservas-y-citas'].includes(slug)) { assert.ok(!html.includes('data-tilt')); continue; }
     for (const art of ['hero', 'concept']) {
       const stage = html.match(new RegExp(`<div[^>]*data-art-3d="${art}"[^>]*>[\\s\\S]*?<\\/div>`))?.[0] ?? '';

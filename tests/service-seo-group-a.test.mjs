@@ -70,14 +70,19 @@ const PAGES = {
     references: ['equipo-dashboard-bi-superstore', 'equipo-eda-renta-ciudadana', 'equipo-analisis-de-ventas-de-cafeteria'],
     quote: [/dónde guardas tus datos/, /qué necesitas consultar/],
   },
+  // logistica-service S2-S4: the updated mockup copy replaced the generic template (logistica-layout.test.mjs); SEO copy,
+  // existing FAQ answers (three mockup questions, by data index), WhatsApp message, related links and the calculator disclosure stay.
   logistica: {
     title: 'Software de logística empresarial | TreesSet Developers',
     description: 'Desarrollamos herramientas para coordinar tareas, servicios, rutas, propiedades y equipos, con ubicación y seguimiento según el alcance acordado.',
-    h1: 'Software de logística para coordinar tu operación',
+    h1: 'Tu equipo en movimiento. Tu operación, conectada.',
     whatsapp: 'Hola, quiero cotizar una solución de logística. Mi negocio es ___, operamos en ___ y necesito coordinar ___.',
     related: ['sistemas-de-gestion', 'automatizacion', 'datos-y-analitica'],
     references: ['equipo-calculadora-de-contenedores'],
-    quote: [/proceso actual/, /número de usuarios|cuántos usuarios/, /zonas de operación|zonas en las que operas/, /seguimiento/],
+    quote: [/procesos/, /usuarios/, /zonas de trabajo/],
+    faq: [['¿Puede registrar ubicación?', 0], ['¿Se pueden adjuntar fotos o firmas?', 1], ['¿Sirve para diferentes operaciones?', 2]],
+    concept: /Interfaz ilustrativa · Datos de ejemplo/,
+    ids: ['saber-title', 'funciones-title', 'flujo-title', 'carga-title', 'references-title', 'operaciones-title', 'process-title', 'preguntas-servicio-title', 'relacionados-title', 'quote-title'],
   },
   automatizacion: {
     title: 'Automatización de procesos empresariales | TreesSet Developers',
@@ -113,7 +118,7 @@ const PAGES = {
   },
 };
 // Pages with their own mockup layout → the in-page anchor of their secondary hero action.
-const ISOLATED = { 'datos-y-analitica': '#ejemplos', 'reservas-y-citas': '#como-funciona' };
+const ISOLATED = { 'datos-y-analitica': '#ejemplos', logistica: '#funciones', 'reservas-y-citas': '#como-funciona' };
 
 const FORBIDDEN = [
   [/Plan (básico|medio|completo)/, 'plan badge'],

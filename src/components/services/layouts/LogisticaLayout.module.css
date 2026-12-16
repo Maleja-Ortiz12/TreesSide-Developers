@@ -1,0 +1,697 @@
+/* Logística empresarial mockup. All bands and typography are route-local (same tokens as InfraLayout).
+   logistica is in FULL_BLEED_SLUGS: no `.page` wrapper and compact closing, so this layout paints its own
+   edge-to-edge bands and the single closing band of the mockup. */
+.root {
+  --mint: #65f3be;
+  --mint-soft: #d6f6e8;
+  --mint-band: #e3f6ec;
+  --ink: #102d25;
+  --green: #0b6247;
+  --line: #d9e0d7;
+  font-family: var(--font-outfit), sans-serif;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+/* Base text colours; at 0-1-2 they also outrank any `.page h2/h3/p` rule (0-1-1) regardless of stylesheet order, and
+   classed colour overrides below use `.root .x` (0-2-0) so they are never lost to this reset (infra advisory). */
+.root :is(header, section) :is(h2, h3, p, li) {
+  color: inherit;
+}
+
+.root h1 {
+  font-size: clamp(2.3rem, 4.4vw, 3.7rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.root h1 span {
+  display: block;
+  color: var(--mint);
+}
+
+.root :is(header, section) h2 {
+  font-size: clamp(1.55rem, 2.6vw, 2.2rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.root :is(header, section) h3 {
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.root a {
+  color: inherit;
+}
+
+.root a:focus-visible,
+.root summary:focus-visible {
+  outline: 3px solid #168d68;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.dark a:focus-visible {
+  outline-color: var(--mint);
+}
+
+.root section[id] {
+  /* Fixed navbar is 76px tall (Navbar.tsx); 18px more keeps the anchored heading clear of its edge. */
+  scroll-margin-top: 94px;
+}
+
+.inner {
+  max-width: 1360px;
+  margin-inline: auto;
+  padding: 2.4rem 2rem;
+}
+
+.dark {
+  background: radial-gradient(ellipse at 75% 80%, #125542 0, #062f26 45%, #061f1d 100%);
+  color: #f7faf7;
+}
+
+.cream {
+  background: #f4f3ee;
+}
+
+.mint {
+  background: linear-gradient(120deg, var(--mint-band), #d2f3e4);
+}
+
+.root img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.root :is(.heroGrid, .three, .functions, .functionGrid, .flowHead, .flow, .carga, .operations, .tiles, .process, .steps, .faq, .closingInner) > * {
+  min-width: 0;
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--mint-soft);
+  color: var(--green);
+}
+
+/* Hero */
+.hero {
+  /* With SitePage offsetHeader={false} and no wrapper padding, reserve the 76px fixed navbar here, once. */
+  padding-top: 76px;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 2.5rem;
+  align-items: center;
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  margin-bottom: 1.4rem;
+}
+
+.crumbs a {
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  text-decoration: underline;
+}
+
+.crumbs [aria-current] {
+  font-weight: 600;
+  color: var(--mint);
+}
+
+.root .eyebrow {
+  margin-bottom: 0.9rem;
+  color: var(--mint);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+
+.lead {
+  margin-top: 1.2rem;
+  max-width: 44ch;
+  font-size: 1.12rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 46px;
+  padding: 0.7rem 1.3rem;
+  border-radius: 999px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* `.root .primary` outranks the `.root a { color: inherit }` reset above, so no priority override is needed. */
+.root .primary {
+  background: var(--mint);
+  color: #052d24;
+  border: 1px solid var(--mint);
+}
+
+.root .primary:hover {
+  background: #9affd7;
+}
+
+.secondary {
+  border: 1px solid #c0dbd2;
+}
+
+.secondary:hover {
+  background: #ffffff15;
+}
+
+.heroArt img {
+  border-radius: 18px;
+  box-shadow: 0 18px 40px #00000059;
+}
+
+.heroArt figcaption {
+  margin-top: 0.6rem;
+  text-align: right;
+  font-size: 0.8rem;
+  color: #c9ded6;
+}
+
+/* "Saber qué se asignó" cards (cream) */
+.three {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin-top: 1.4rem;
+}
+
+.clarity {
+  display: grid;
+  align-content: start;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+/* The panels are cropped to the mockup's wide card frame; the art keeps its own aspect in the files. */
+.root .cardArt {
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: center 70%;
+  border-bottom: 1px solid var(--line);
+}
+
+.clarityBody {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 1.2rem 1.2rem;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.clarity p {
+  font-size: 0.95rem;
+}
+
+/* Functions (dark) */
+.functions {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 1.8rem;
+  align-items: center;
+}
+
+.functionGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem;
+  margin-top: 1.4rem;
+}
+
+.function {
+  padding: 1rem;
+  border: 1px solid #65f3be80;
+  border-radius: 12px;
+  background: #ffffff08;
+}
+
+.root .function .icon {
+  background: #65f3be1f;
+  color: var(--mint);
+}
+
+.root .function p {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: #d8e9e2;
+}
+
+.root .photo {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 45% center;
+  border-radius: 18px;
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1rem;
+}
+
+.note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+
+.note svg {
+  flex-shrink: 0;
+  color: var(--mint);
+}
+
+.plans {
+  font-size: 0.9rem;
+}
+
+.plans a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--mint);
+}
+
+/* Task flow (cream) with the board and the phone overlay */
+.flowHead {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) 2.2fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.flow,
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.9rem;
+  list-style: none;
+}
+
+.flow li,
+.steps li {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.flow p,
+.steps p {
+  margin-top: 0.2rem;
+  font-size: 0.88rem;
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: -0.85rem;
+  transform: translateY(-50%);
+  color: #6b8178;
+}
+
+.board {
+  position: relative;
+  margin-top: 1.6rem;
+  padding-right: 17%;
+}
+
+.root .boardArt {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 16px;
+  box-shadow: 0 14px 34px #0b624740;
+}
+
+/* The phone screen crop gets its own dark frame so it reads as the handset drawn over the board in the mockup. */
+.root .phone {
+  position: absolute;
+  right: 0;
+  bottom: -1rem;
+  width: 22%;
+  border: 6px solid #0b1412;
+  border-radius: 24px;
+  box-shadow: 0 16px 36px #00000059;
+}
+
+/* Load (mint) with the personal project card */
+.carga {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.cargaArt figcaption {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: #35514a;
+}
+
+.project {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+  padding: 1.2rem 1.3rem;
+  border: 1px solid #bfe3d1;
+  border-radius: 16px;
+  background: #ffffffd9;
+}
+
+.projectHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+}
+
+.root .project h2 {
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
+
+.badge {
+  padding: 0.15rem 0.7rem;
+  border-radius: 999px;
+  background: #b8f5d9;
+  color: var(--green);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.root .disclosure {
+  font-size: 0.85rem;
+  color: #35514a;
+}
+
+.root .projectLink {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6rem 1.2rem;
+  border-radius: 999px;
+  background: var(--mint);
+  color: #052d24;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.root .projectLink:hover {
+  background: #9affd7;
+}
+
+/* Operation tiles (cream): AI-upscaled crops of the mockup photos, labelled in text over a dark fade */
+.operations,
+.process {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) 2.2fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8rem;
+  list-style: none;
+}
+
+.tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #1c2622;
+}
+
+.root .tile img {
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+}
+
+.tile::after {
+  content: '';
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, #000000b3);
+}
+
+.root .tileLabel {
+  position: absolute;
+  left: 0.7rem;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+.tileLabel svg {
+  flex-shrink: 0;
+}
+
+/* Process (cream) */
+.number {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--mint-soft);
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* FAQ (cream) with the related systems */
+.faq {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 2.5rem;
+  align-items: start;
+  padding-top: 0;
+}
+
+.faq details {
+  margin-top: 0.6rem;
+  border: 1px solid #bacbc2;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.faq summary {
+  min-height: 44px;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.faq details p {
+  padding: 0 1rem 1rem;
+  max-width: 70ch;
+}
+
+.root .faq h2 {
+  font-size: 1.3rem;
+}
+
+.related {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  padding-left: 2rem;
+  border-left: 1px solid var(--line);
+}
+
+.root .related p {
+  font-size: 0.92rem;
+  color: #35514a;
+}
+
+.relatedLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.relatedLink {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.6rem 1rem;
+  border: 1px solid #bacbc2;
+  border-radius: 12px;
+  background: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.relatedLink svg {
+  flex-shrink: 0;
+  color: var(--green);
+}
+
+.relatedLink:hover {
+  background: var(--mint-soft);
+}
+
+/* Closing (dark): question and text on the left, actions on the right, tagline below as in the mockup */
+.closingInner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 2rem;
+  align-items: center;
+}
+
+.closingInner .actions {
+  margin-top: 0;
+}
+
+.closing p {
+  margin-top: 0.35rem;
+  font-size: 1.05rem;
+}
+
+.root .tagline {
+  grid-column: 1 / -1;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #ffffff26;
+  font-size: 0.85rem;
+  color: #c9ded6;
+}
+
+@media (max-width: 1100px) {
+  .functionGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .flowHead,
+  .operations,
+  .process {
+    grid-template-columns: 1fr;
+  }
+
+  .flow,
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .chevron {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .heroGrid,
+  .functions,
+  .carga,
+  .faq,
+  .closingInner {
+    grid-template-columns: 1fr;
+  }
+
+  .three,
+  .tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .root .photo {
+    aspect-ratio: 3 / 2;
+  }
+
+  .related {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .inner {
+    padding: 2rem 1.25rem;
+  }
+
+  .hero .inner {
+    padding-top: 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .three,
+  .functionGrid,
+  .flow,
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .root .tileLabel {
+    font-size: 0.85rem;
+  }
+
+  .root .phone {
+    border-width: 4px;
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(html):has(.root) {
+    scroll-behavior: auto;
+  }
+}
