@@ -9,6 +9,7 @@ import { DatosLayout } from './DatosLayout';
 import { SistemasLayout } from './SistemasLayout';
 import { ReservasLayout } from './ReservasLayout';
 import { SoporteLayout } from './SoporteLayout';
+import { InfraLayout } from './InfraLayout';
 
 /** Categories whose mockup has its own structure instead of the shared category template. */
 export const CUSTOM_LAYOUTS: Record<string, ComponentType<{ category: ServiceCategory }>> = {
@@ -21,4 +22,5 @@ export const CUSTOM_LAYOUTS: Record<string, ComponentType<{ category: ServiceCat
   'redes-sociales': SocialLayout,
   'reservas-y-citas': ReservasLayout,
   'soporte-tecnico': SoporteLayout,
+  infraestructura: InfraLayout,
 };

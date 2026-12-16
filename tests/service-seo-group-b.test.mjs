@@ -84,13 +84,21 @@ const PAGES = {
     must: [/tienda propia/, /varios vendedores/, /[Rr]oles/, /[Pp]agos divididos/, /comisiones/, /liquidaciones/, /requisitos/, /proveedor/],
     mustNot: [/Gudfy[^.]*cliente de TreesSet|clientes? como Gudfy|clientes? como Tanku/i],
   },
+  // infraestructura-service S1-S4: the updated mockup copy replaced the generic template (infraestructura-layout.test.mjs);
+  // metadata, the WhatsApp message, the related links and the visible honesty note stay; the FAQ shows three mockup
+  // questions answered by data items 1, 2 and 0.
   infraestructura: {
-    h1: 'Infraestructura en la nube para tus aplicaciones',
+    h1: 'Tu aplicación necesita una base bien preparada.',
     whatsapp: 'Hola, quiero cotizar un servicio de infraestructura. Mi aplicación es ___, hoy usamos ___ y necesito ___.',
     related: ['soporte-tecnico', 'sistemas-de-gestion'],
     references: [],
     must: [/[Ss]ervidores en la nube/, /[Dd]espliegue/, /[Dd]ominio/, /[Rr]espaldos/, /[Mm]onitoreo/, /[Ii]mplementación/, /[Aa]dministración recurrente/, /disponibilidad absoluta/, /seguridad total/],
     mustNot: [/certificad|SSL|TLS|100\s*%|99[.,]\d|siempre disponible|sin caídas|a prueba de/i],
+    isolated: '#servicios',
+    quote: [/dónde funciona hoy/, /necesitas resolver/],
+    faq: [['¿Pueden trabajar con mi proveedor actual?', 1], ['¿Quién paga la nube y el dominio?', 2], ['¿Qué incluye la administración recurrente?', 0]],
+    concept: /Vista ilustrativa · Datos de ejemplo/,
+    ids: ['base-title', 'sostiene-title', 'entornos-title', 'modalidades-title', 'process-title', 'preguntas-servicio-title', 'relacionados-title', 'quote-title'],
   },
   'sitios-web': {
     h1: 'Diseño de sitios web corporativos e institucionales',

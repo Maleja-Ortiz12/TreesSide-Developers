@@ -32,7 +32,7 @@ const CATEGORIES = {
   agropecuario: ['Soluciones agropecuarias', 'Software a medida para la gestión agropecuaria', 'Registro de campo'],
   'soporte-tecnico': ['Servicio técnico', 'Que tu tecnología vuelva a trabajar contigo.', 'Diagnóstico y solución puntual'],
   marketplaces: ['Marketplaces', 'Desarrollo de marketplaces para varios vendedores', 'Directorio especializado'],
-  infraestructura: ['Infraestructura', 'Infraestructura en la nube para tus aplicaciones', 'Puesta en marcha'],
+  infraestructura: ['Infraestructura', 'Tu aplicación necesita una base bien preparada.', 'Puesta en marcha'],
   'sitios-web': ['Webs corporativas e institucionales', 'Diseño de sitios web corporativos e institucionales', 'Web informativa'],
 };
 
@@ -94,6 +94,18 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
       assert.ok(html.includes('id="servicios"') && html.includes('href="#servicios"'), 'services anchor');
       return;
     }
+    // infraestructura-service S1-S5: full-bleed mockup layout with its six derived illustrations and a single closing band
+    // (compact shared closing, as in the mockup).
+    if (slug === 'infraestructura') {
+      assertNoPlans(html, [firstPlan]);
+      for (const art of ['hero', 'despliegue', 'accesos', 'respaldos', 'servidores', 'entornos']) assert.ok(html.includes(`/images/services/infraestructura/${art}.webp`), art);
+      assert.ok(html.includes('Vista ilustrativa · Datos de ejemplo') && html.includes('Ejemplo de organización del entorno'));
+      assert.ok(html.includes(`rel="canonical" href="${site}/servicios/${slug}"`));
+      assert.equal((bodyOf(html).match(/data-service-closing/g) || []).length, 1, 'one service closing');
+      assert.ok(!html.includes('id="closing-title"'), 'compact closing: no shared "Lo que sigue" band');
+      assert.ok(html.includes('id="servicios"') && html.includes('href="#servicios"'), 'services anchor');
+      return;
+    }
     const back = (html.match(/<a\b[^>]*href="\/servicios#categorias"[^>]*>[\s\S]*?<\/a>/) || [''])[0];
     assert.ok(back.replace(/<[^>]+>/g, '').includes('Volver a servicios'), 'back link');
     assertNoPlans(html, [firstPlan]);
@@ -111,6 +123,7 @@ test('category illustrations sit on tilting 3D stages', async () => {
   for (const slug of Object.keys(CATEGORIES)) {
     const { html } = await get(`/servicios/${slug}`);
     if (slug === 'soporte-tecnico') { assert.ok(!html.includes('data-tilt')); continue; }
+    if (slug === 'infraestructura') { assert.ok(!html.includes('data-tilt')); continue; }
     if (['ecommerce', 'datos-y-analitica', 'sistemas-de-gestion', 'reservas-y-citas'].includes(slug)) { assert.ok(!html.includes('data-tilt')); continue; }
     for (const art of ['hero', 'concept']) {
       const stage = html.match(new RegExp(`<div[^>]*data-art-3d="${art}"[^>]*>[\\s\\S]*?<\\/div>`))?.[0] ?? '';
