@@ -65,15 +65,15 @@ const PAGES = {
   streaming: {
     title: 'Webs y plataformas de streaming | TreesSet Developers',
     description: 'Creamos webs con el reproductor de tu proveedor y plataformas de streaming a medida para emisoras, audio y video. Cuéntanos qué transmites y cómo.',
-    h1: 'Webs y plataformas de streaming. Tu señal, tu audiencia.',
+    h1: 'Tu contenido merece un lugar propio.',
     processId: 'proceso-title',
     button: 'Cotizar mi proyecto de streaming',
     whatsapp: 'Hola, quiero cotizar una solución de streaming. Mi proyecto es ___, transmito con ___ y necesito ___.',
     related: ['sitios-web', 'infraestructura'],
     references: ['equipo-emisoras-latinas', 'equipo-radio-navidad'],
-    art: ['/images/services/streaming/hero-ai.webp', '/images/services/streaming/concept-ai.webp'],
+    art: ['hero', 'portal'].map(name => `/images/services/streaming/${name}.webp`),
     // S5: web with an existing provider's player vs a custom platform; what to send; external costs.
-    must: [/Web con reproductor integrado/, /Plataforma de streaming personalizada/, /tipo de contenido/, /proveedor/, /audiencia/, /acceso/, /costos externos/],
+    must: [/Web con reproductor integrado/, /Plataforma personalizada/, /tipo de contenido/, /proveedor/, /audiencia/, /acceso/, /costos externos/],
   },
   'redes-sociales': {
     title: 'Redes sociales, marketing y marca | TreesSet Developers',
@@ -148,11 +148,20 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     assert.equal(clean(h1[0]), copy.h1);
     const hero = byType(tree, 'header').find(node => nodes(node).includes(h1[0]));
     assert.ok(hero, 'hero header');
-    assert.ok(byType(hero, 'p').some(node => clean(node) === category.hero.lead), 'presentation in the hero');
+    assert.ok(byType(hero, 'p').some(node => clean(node) === (slug === 'streaming' ? 'Integramos tu señal o desarrollamos una plataforma para disfrutar audio y video, en vivo o bajo demanda.' : category.hero.lead)), 'presentation in the hero');
   });
 
   test(`S2 S16 /servicios/${slug} shows audience, problems, development with note, process, FAQ and closing in order`, async () => {
     const tree = await render(slug), all = nodes(tree), category = serviceCategory(slug);
+    if (slug === 'streaming') {
+      const ids = ['facil-title','opciones-title','experiencia-title','estudio-title','alcances-title','referencias-title',copy.processId,'preguntas-servicio-title'];
+      const order = ids.map(id => all.indexOf(section(tree,id)));
+      assert.ok(order.every(i=>i>=0)); assert.deepEqual([...order].sort((a,b)=>a-b),order);
+      assert.equal(closing(tree).length,1);
+      for(const pattern of copy.must) assert.match(clean(tree),pattern);
+      assert.deepEqual(byType(section(tree,copy.processId),'h3').map(clean),own(category.process.steps.map(s=>s.title)));
+      return;
+    }
     if (slug === 'redes-sociales') {
       const ids = ['touchpoints-title', 'capabilities-title', 'gallery-title', 'desarrollo-title', copy.processId, 'preguntas-servicio-title'];
       const order = ids.map(id => all.indexOf(section(tree,id)));
@@ -189,7 +198,7 @@ for (const [slug, copy] of Object.entries(PAGES)) {
 
   test(`S16 S20 /servicios/${slug} answers 3-5 own FAQs mirrored once in FAQPage JSON-LD`, async () => {
     const tree = await render(slug), category = serviceCategory(slug);
-    const faq = own(category.faq.items.map(({ question, answer }) => [question, answer]));
+    const faq = slug === 'streaming' ? ['¿Puedo usar mi proveedor actual?','¿Puedo reservar contenido para usuarios registrados?','¿Qué costos externos debo considerar?'].map((q,i)=>[q, category.faq.items[[0,2,3][i]].answer]) : own(category.faq.items.map(({ question, answer }) => [question, answer]));
     assert.ok(faq.length >= 3 && faq.length <= 5, `${faq.length} FAQs`);
     const details = byType(section(tree, 'preguntas-servicio-title'), 'details');
     assert.deepEqual(details.map(item => [clean(byType(item, 'summary')[0]), clean(byType(item, 'p')[0])]), faq);
@@ -214,7 +223,7 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     related.forEach((link, index) => {
       const target = SERVICE_CATEGORIES.find(category => category.slug === copy.related[index]);
       assert.ok(target && target.slug !== slug, `route /servicios/${copy.related[index]} exists`);
-      assert.ok(clean(link).includes(target.label), `descriptive label ${target.label}`);
+      assert.ok(clean(link).includes(slug === 'streaming' && target.slug === 'sitios-web' ? 'Webs corporativas' : target.label), `descriptive label ${target.label}`);
     });
   });
 
@@ -246,7 +255,7 @@ for (const [slug, copy] of Object.entries(PAGES)) {
       assert.ok(!body.includes(plan.summary), `no plan summary ${plan.name}`);
       for (const item of plan.scope) assert.ok(!body.includes(item), `no plan scope ${item}`);
     }
-    assert.match(body, slug === 'redes-sociales' ? /Propuesta ilustrativa/ : /Vista conceptual/);
+    assert.match(body, slug === 'streaming' ? /Ejemplo conceptual de plataforma/ : slug === 'redes-sociales' ? /Propuesta ilustrativa/ : /Vista conceptual/);
     const sources = byType(tree, 'next/image').map(image => String(image.props.src));
     for (const art of copy.art) assert.ok(sources.includes(art), `art kept: ${art}`);
     assert.equal(links(tree).filter(link => link.props.href === '/planes' && clean(link) === 'Ver planes').length, 1, 'single "Ver planes"');

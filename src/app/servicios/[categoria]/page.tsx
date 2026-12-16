@@ -18,7 +18,7 @@ import styles from './category.module.css';
 type Props = { params: Promise<{ categoria: string }> };
 
 /** Custom layouts that paint their own full-width bands and closing, so they skip the page padding and the shared closing. */
-const FULL_BLEED_SLUGS = new Set(['ecommerce', 'sistemas-de-gestion', 'datos-y-analitica', 'restaurantes', 'redes-sociales', 'reservas-y-citas', 'soporte-tecnico', 'infraestructura', 'logistica']);
+const FULL_BLEED_SLUGS = new Set(['ecommerce', 'sistemas-de-gestion', 'datos-y-analitica', 'restaurantes', 'redes-sociales', 'reservas-y-citas', 'soporte-tecnico', 'infraestructura', 'logistica', 'streaming']);
 
 export const generateStaticParams = () => [...SERVICE_CATEGORIES, ...LEGACY_SERVICE_CATEGORIES].map(({ slug }) => ({ categoria: slug }));
 
