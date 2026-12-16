@@ -31,7 +31,7 @@ const CATEGORIES = {
   'reservas-y-citas': ['Reservas y citas', 'Que reservar sea fácil. Y organizarte también.', 'Agenda digital'],
   agropecuario: ['Soluciones agropecuarias', 'Lo que pasa en tu finca, organizado en un solo lugar.', 'Registro de campo'],
   'soporte-tecnico': ['Servicio técnico', 'Que tu tecnología vuelva a trabajar contigo.', 'Diagnóstico y solución puntual'],
-  marketplaces: ['Marketplaces', 'Desarrollo de marketplaces para varios vendedores', 'Directorio especializado'],
+  marketplaces: ['Marketplaces', 'Muchos vendedores. Una experiencia bien conectada.', 'Directorio especializado'],
   infraestructura: ['Infraestructura', 'Tu aplicación necesita una base bien preparada.', 'Puesta en marcha'],
   'sitios-web': ['Webs corporativas e institucionales', 'Diseño de sitios web corporativos e institucionales', 'Web informativa'],
 };
@@ -45,6 +45,16 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
     assert.ok(h1.includes(headline), `headline: ${h1}`);
     const crumbs = html.match(/<nav[^>]*aria-label="Ruta de navegación"[\s\S]*?<\/nav>/)?.[0] ?? '';
     assert.ok(crumbs.includes('href="/"') && crumbs.includes('href="/servicios"') && crumbs.includes(label), 'breadcrumb');
+    if (slug === 'marketplaces') {
+      assertNoPlans(html, [firstPlan]);
+      for (const art of ['hero','compradores','vendedores','administracion','productos','roles','perfiles','catalogo','moderacion','pedidos','panel','empaque','artesana','naturaleza']) assert.ok(html.includes('/images/services/marketplaces/'+art+'.webp'), art);
+      assert.ok(html.includes('Interfaz ilustrativa · Datos de ejemplo'));
+      assert.ok(html.includes('No son proyectos de clientes de TreesSet.'));
+      assert.ok(!html.includes('id="closing-title"'));
+      assert.equal((bodyOf(html).match(/data-service-closing/g)||[]).length,1);
+      assert.ok(html.includes('id="experiencias"') && html.includes('href="#experiencias"'));
+      return;
+    }
     if (slug === 'agropecuario') {
       assertNoPlans(html, [firstPlan]);
       for (const art of ['hero','labores','insumos','costos','consulta','campo','panorama','actividades','cultivos','ganaderia','inventario','gastos','reportes']) assert.ok(html.includes('/images/services/agropecuario/'+art+'.webp'), art);
@@ -142,7 +152,7 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
 test('category illustrations sit on tilting 3D stages', async () => {
   for (const slug of Object.keys(CATEGORIES)) {
     const { html } = await get(`/servicios/${slug}`);
-    if (slug === 'agropecuario') { assert.ok(!html.includes('data-tilt')); continue; }
+    if (['agropecuario', 'marketplaces'].includes(slug)) { assert.ok(!html.includes('data-tilt')); continue; }
     if (slug === 'soporte-tecnico') { assert.ok(!html.includes('data-tilt')); continue; }
     if (slug === 'infraestructura') { assert.ok(!html.includes('data-tilt')); continue; }
     if (slug === 'logistica') { assert.ok(!html.includes('data-tilt')); continue; }

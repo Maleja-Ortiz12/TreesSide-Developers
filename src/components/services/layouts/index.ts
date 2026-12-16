@@ -12,6 +12,7 @@ import { SoporteLayout } from './SoporteLayout';
 import { InfraLayout } from './InfraLayout';
 import { LogisticaLayout } from './LogisticaLayout';
 import { AgroLayout } from './AgroLayout';
+import { MarketplacesLayout } from './MarketplacesLayout';
 
 /** Categories whose mockup has its own structure instead of the shared category template. */
 export const CUSTOM_LAYOUTS: Record<string, ComponentType<{ category: ServiceCategory }>> = {
@@ -27,4 +28,5 @@ export const CUSTOM_LAYOUTS: Record<string, ComponentType<{ category: ServiceCat
   infraestructura: InfraLayout,
   logistica: LogisticaLayout,
   agropecuario: AgroLayout,
+  marketplaces: MarketplacesLayout,
 };

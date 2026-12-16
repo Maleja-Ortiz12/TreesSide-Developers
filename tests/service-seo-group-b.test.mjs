@@ -76,7 +76,12 @@ const PAGES = {
     ids: ['frena-title', 'atencion-title', 'process-title', 'seguimiento-title', 'caso-title', 'preguntas-servicio-title', 'relacionados-title', 'quote-title'],
   },
   marketplaces: {
-    h1: 'Desarrollo de marketplaces para varios vendedores',
+    h1: 'Muchos vendedores. Una experiencia bien conectada.',
+    isolated: '#experiencias',
+    quote: [/venderán/, /pagos/],
+    faq: [['¿Qué lo diferencia de una tienda virtual?', 0], ['¿Puede cobrar comisiones?', 1], ['¿Se puede empezar sin pagos en línea?', 2]],
+    concept: /Vista conceptual · Datos de ejemplo/,
+    ids: ['experiencias-title', 'flow-title', 'features-title', 'payments-title', 'admin-title', 'references-title', 'process-title', 'preguntas-servicio-title', 'relacionados-title', 'quote-title'],
     whatsapp: 'Hola, quiero cotizar un marketplace. Mi modelo de negocio es ___, los vendedores serían ___ y necesito ___.',
     related: ['ecommerce', 'sistemas-de-gestion'],
     references: ['equipo-gudfy', 'equipo-tanku'],
