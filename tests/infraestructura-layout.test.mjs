@@ -80,7 +80,7 @@ test('S1 infraestructura gets its own full-bleed layout with compact closing and
   assert.equal(raw.props.children.props.className, undefined, 'edge-to-edge wrapper');
   const dispatcher = readFileSync('src/app/servicios/[categoria]/page.tsx', 'utf8');
   assert.equal(dispatcher.match(/infraestructura/g)?.length, 1, 'dispatcher only lists the slug once');
-  assert.match(dispatcher, /const FULL_BLEED_SLUGS = new Set\(\[[^\]]*'soporte-tecnico', 'infraestructura', 'logistica', 'streaming'\]\);/);
+  assert.match(dispatcher, /const FULL_BLEED_SLUGS = new Set\(\[[^\]]*'soporte-tecnico', 'infraestructura', 'logistica', 'streaming', 'videojuegos'\]\);/);
   const registry = readFileSync('src/components/services/layouts/index.ts', 'utf8');
   assert.equal(registry.match(/InfraLayout/g)?.length, 3, 'one import (name + path) and one entry');
   const meta = await page.generateMetadata({ params: Promise.resolve({ categoria: SLUG }) });

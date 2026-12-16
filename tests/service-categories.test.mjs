@@ -163,19 +163,12 @@ const CUSTOM = {
     links: ['/casos/la-lupe', 'https://lalupe.co/', '/servicios/sistemas-de-gestion'],
     art: ['hero', 'pedidos', 'admin', 'caja', 'cocina', 'foto', 'menu'],
   },
-  // service-pages-remaining S7: copy in data/serviceCategories/videojuegos.ts, hosted with the shared commercial sections.
+  // videojuegos-service S1-S6: isolated mockup, concept art and verified personal references.
   videojuegos: {
-    label: 'Videojuegos',
-    headline: 'Desarrollo de videojuegos: ideas que se juegan, mundos que se exploran.',
-    texts: ['Arte e interfaces conceptuales.', 'Cuéntanos tu juego', 'Explorar posibilidades', '¿Para quién es?', 'De la idea a algo que se puede jugar',
-      '¿Qué quieres crear?', 'Juegos web', 'Prototipos jugables', 'Experiencias interactivas',
-      '¿Qué podemos desarrollar?', 'Prototipo:', 'Versión inicial:', 'Juego completo:', 'No prometemos publicación, monetización ni éxito comercial.',
-      'De la mecánica a la experiencia.', 'Mecánicas', 'Interfaz y controles', 'Arte y sonido', 'Pruebas y ajustes',
-      'Videojuegos de nuestro equipo', 'Atherium 3D Game', 'Dimension Shift', 'Proyecto personal del equipo',
-      'Nuestro proceso de desarrollo.', 'Concepto', 'Prototipo', 'Desarrollo', 'Pruebas', 'Aventura en islas flotantes',
-      'Preguntas frecuentes', 'Definamos juntos el alcance de tu juego.', 'Cotizar mi videojuego'],
-    links: ['/servicios/sitios-web', '/proyectos#equipo-atherium-3d-game', 'https://jorgepb.itch.io/atherium', '/proyectos#equipo-dimension-shift'],
-    art: ['hero', 'gameplay'],
+    label: 'Videojuegos', headline: 'De una idea a una experiencia que se juega.',
+    texts: ['Exploración visual · Juego conceptual','Cuéntanos tu juego','Explorar posibilidades','Empieza por la etapa que tu idea necesita.','Prototipo jugable','Versión inicial','Juego completo','¿Qué quieres crear?','La experiencia se construye en cada detalle.','Imagina el mundo. Probemos cómo se juega.','Videojuegos del equipo','Atherium 3D Game','Dimension Shift','Proyecto personal del equipo','No son trabajos realizados para clientes.','Primero la mecánica. Después el mundo.','Preguntas frecuentes','Definamos el alcance de tu juego.','Cotizar mi videojuego'],
+    links: ['/proyectos#equipo-atherium-3d-game','https://jorgepb.itch.io/atherium','/proyectos#equipo-dimension-shift'],
+    art: ['nuevo-hero','nuevo-prototipo','nuevo-inicial','nuevo-completo','nuevo-web','nuevo-graybox','nuevo-puzzle','nuevo-editor','nuevo-mundo','nuevo-cristal','nuevo-salto','nuevo-ruinas'],
   },
 };
 const VISIBLE_SLUGS = [...Object.keys(CATEGORIES).filter(slug => slug !== 'streaming-y-redes'), ...Object.keys(CUSTOM), 'streaming', 'redes-sociales'];
@@ -194,6 +187,14 @@ for (const [slug, page] of Object.entries(CUSTOM)) {
     assert.ok(!html.includes('aria-label="Otras categorías"'), 'no extra sector-category row');
     assert.ok(crumbs.includes('href="/"'), 'Inicio breadcrumb remains');
     assert.ok(crumbs.includes('aria-current="page"'), 'current breadcrumb remains');
+    if (slug === 'videojuegos') {
+      for(const n of page.art){const src='/images/services/videojuegos/'+n+'.webp';assert.ok(html.includes(src),src);assert.equal((await get(src)).status,200,src);}
+      for(const href of [...page.links,'/contacto?servicio=videojuegos'])assert.ok(html.includes('href="'+href+'"'),href);
+      assertNoPlans(html);assert.ok(!html.includes('id="closing-title"'));
+      assert.equal((html.match(/data-service-closing=/g)||[]).length,1);
+      for(const [,anchor] of html.matchAll(/href="#([^"]+)"/g))assert.ok(html.includes('id="'+anchor+'"'));
+      return;
+    }
     if (slug === 'restaurantes') {
       for (const n of page.art) assert.ok(html.includes(`src="/images/services/restaurantes/operacion/${n}.webp"`), `operacion/${n}.webp image`);
       assert.ok(!html.includes('data-tilt'), 'flat illustrations');
@@ -268,7 +269,16 @@ for (const [slug, expected] of Object.entries(BACKUP_PLANS)) {
   test(`${slug} no longer renders its backup plans and links to /planes instead`, async () => {
     const { status, html } = await get(`/servicios/${slug}`);
     assert.equal(status, 200);
-    const text = bodyOf(html).replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+    // Only the authorized stage H3 is exempt; the same name elsewhere remains a forbidden plan.
+    let visible = bodyOf(html);
+    if (slug === 'videojuegos') {
+      const stages = visible.match(/<section[^>]*aria-labelledby="stages-title"[\s\S]*?<\/section>/)?.[0] ?? '';
+      const headings = [...stages.matchAll(/<h3\b[^>]*>[\s\S]*?<\/h3>/g)].map(([h]) => h);
+      const prototype = headings.filter(h => h.replace(/<[^>]+>/g, '').trim() === 'Prototipo jugable');
+      assert.equal(prototype.length, 1, 'one authorized prototype stage heading');
+      visible = visible.replace(stages, stages.replace(prototype[0], ''));
+    }
+    const text = visible.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
     for (const value of [...expected.names, expected.billing, ...expected.scope, 'El alcance, los entregables y los costos externos se acuerdan antes de iniciar.']) assert.ok(!text.includes(value), value);
     assertNoPlans(html);
     assert.ok(/href="\/contacto\?servicio=[^"]+"/.test(html), 'service enquiries kept');

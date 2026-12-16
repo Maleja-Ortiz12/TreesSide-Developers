@@ -118,7 +118,7 @@ test('S4-S5 source qualifications, native FAQ/schema and honest static fictional
 test('S1 siblings preserve their wrapper and metadata dispatch', async () => {
   for (const category of SERVICE_CATEGORIES.filter(c=>c.slug !== 'redes-sociales')) {
     const raw=await page.default({params:Promise.resolve({categoria:category.slug})});
-    if (['ecommerce','sistemas-de-gestion','datos-y-analitica','restaurantes','reservas-y-citas','soporte-tecnico','infraestructura','logistica','streaming'].includes(category.slug)) assert.equal(raw.props.footer.props.showClosing,false);
+    if (['ecommerce','sistemas-de-gestion','datos-y-analitica','restaurantes','reservas-y-citas','soporte-tecnico','infraestructura','logistica','streaming','videojuegos'].includes(category.slug)) assert.equal(raw.props.footer.props.showClosing,false);
     else assert.notEqual(raw.props.footer.props.showClosing,false);
     const meta=await page.generateMetadata({params:Promise.resolve({categoria:category.slug})});
     assert.equal(meta.title,category.metaTitle);

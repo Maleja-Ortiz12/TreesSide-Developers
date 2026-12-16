@@ -92,15 +92,15 @@ const PAGES = {
   videojuegos: {
     title: 'Desarrollo de videojuegos y prototipos | TreesSet Developers',
     description: 'Desarrollamos prototipos jugables, versiones iniciales y videojuegos a medida. Cuéntanos el género, la plataforma y las mecánicas de tu idea.',
-    h1: 'Desarrollo de videojuegos: ideas que se juegan, mundos que se exploran.',
+    h1: 'De una idea a una experiencia que se juega.',
     processId: 'process-title',
     button: 'Cotizar mi videojuego',
     whatsapp: 'Hola, quiero cotizar el desarrollo de un videojuego. Mi idea es ___ y necesito ___.',
-    related: ['sitios-web'],
+    related: [],
     references: ['equipo-atherium-3d-game', 'equipo-dimension-shift'],
-    art: ['hero', 'gameplay', 'islas', 'cueva', 'portal', 'web', 'prototipo', 'interactivo'].map(art => `/images/services/videojuegos/${art}.webp`),
+    art: ['nuevo-hero', 'nuevo-editor', 'nuevo-mundo', 'nuevo-cristal', 'nuevo-salto', 'nuevo-web', 'nuevo-graybox', 'nuevo-puzzle', 'nuevo-prototipo', 'nuevo-inicial', 'nuevo-completo', 'nuevo-ruinas'].map(art => `/images/services/videojuegos/${art}.webp`),
     // S7: prototype vs initial version vs complete game; what to send; no publication/monetisation promises.
-    must: [/Prototipo:/, /Versión inicial:/, /Juego completo:/, /género/, /plataforma/, /mecánicas/, /dirección artística/, /recursos/, /no prometemos/i],
+    must: [/Prototipo jugable/, /Versión inicial/, /Juego completo/, /género/, /plataforma/, /mecánicas/, /dirección artística/, /recursos/, /no prometemos/i],
   },
 };
 
@@ -148,7 +148,7 @@ for (const [slug, copy] of Object.entries(PAGES)) {
     assert.equal(clean(h1[0]), copy.h1);
     const hero = byType(tree, 'header').find(node => nodes(node).includes(h1[0]));
     assert.ok(hero, 'hero header');
-    assert.ok(byType(hero, 'p').some(node => clean(node) === (slug === 'streaming' ? 'Integramos tu señal o desarrollamos una plataforma para disfrutar audio y video, en vivo o bajo demanda.' : category.hero.lead)), 'presentation in the hero');
+    assert.ok(byType(hero, 'p').some(node => clean(node) === (slug === 'streaming' ? 'Integramos tu señal o desarrollamos una plataforma para disfrutar audio y video, en vivo o bajo demanda.' : slug === 'videojuegos' ? 'Creamos prototipos, versiones iniciales y videojuegos con mecánicas y alcance definidos contigo.' : category.hero.lead)), 'presentation in the hero');
   });
 
   test(`S2 S16 /servicios/${slug} shows audience, problems, development with note, process, FAQ and closing in order`, async () => {
@@ -159,6 +159,15 @@ for (const [slug, copy] of Object.entries(PAGES)) {
       assert.ok(order.every(i=>i>=0)); assert.deepEqual([...order].sort((a,b)=>a-b),order);
       assert.equal(closing(tree).length,1);
       for(const pattern of copy.must) assert.match(clean(tree),pattern);
+      assert.deepEqual(byType(section(tree,copy.processId),'h3').map(clean),own(category.process.steps.map(s=>s.title)));
+      return;
+    }
+    if (slug === 'videojuegos') {
+      const ids=['stages-title','offers-title','mechanics-title','exploration-title','referencias-title',copy.processId,'preguntas-servicio-title'];
+      const order=ids.map(id=>all.indexOf(section(tree,id)));
+      assert.ok(order.every(i=>i>=0));assert.deepEqual([...order].sort((a,b)=>a-b),order);
+      assert.equal(closing(tree).length,1);for(const pattern of copy.must)assert.match(clean(tree),pattern);
+      assert.ok(clean(tree).includes(category.scopeFeatures.note));
       assert.deepEqual(byType(section(tree,copy.processId),'h3').map(clean),own(category.process.steps.map(s=>s.title)));
       return;
     }
@@ -198,7 +207,7 @@ for (const [slug, copy] of Object.entries(PAGES)) {
 
   test(`S16 S20 /servicios/${slug} answers 3-5 own FAQs mirrored once in FAQPage JSON-LD`, async () => {
     const tree = await render(slug), category = serviceCategory(slug);
-    const faq = slug === 'streaming' ? ['¿Puedo usar mi proveedor actual?','¿Puedo reservar contenido para usuarios registrados?','¿Qué costos externos debo considerar?'].map((q,i)=>[q, category.faq.items[[0,2,3][i]].answer]) : own(category.faq.items.map(({ question, answer }) => [question, answer]));
+    const faq = slug === 'streaming' ? ['¿Puedo usar mi proveedor actual?','¿Puedo reservar contenido para usuarios registrados?','¿Qué costos externos debo considerar?'].map((q,i)=>[q, category.faq.items[[0,2,3][i]].answer]) : slug === 'videojuegos' ? ['¿Por qué empezar con un prototipo?','¿Qué plataformas podemos evaluar?','¿Qué pasa con el arte y la música?'].map((q,i)=>[q,i===1 ? category.scopeFeatures.items.find(s=>s.startsWith('Plataforma:'))+' '+category.faq.items[1].answer : category.faq.items[i].answer]) : own(category.faq.items.map(({ question, answer }) => [question, answer]));
     assert.ok(faq.length >= 3 && faq.length <= 5, `${faq.length} FAQs`);
     const details = byType(section(tree, 'preguntas-servicio-title'), 'details');
     assert.deepEqual(details.map(item => [clean(byType(item, 'summary')[0]), clean(byType(item, 'p')[0])]), faq);
@@ -230,7 +239,7 @@ for (const [slug, copy] of Object.entries(PAGES)) {
   test(`S19 /servicios/${slug} closes with the quote CTA and its own encoded WhatsApp message`, async () => {
     const tree = await render(slug), category = serviceCategory(slug);
     const end = closing(tree)[0];
-    assert.equal(clean(byType(end, 'h2')[0]), category.cta.title);
+    assert.equal(clean(byType(end, 'h2')[0]), slug === 'videojuegos' ? 'Definamos el alcance de tu juego.' : category.cta.title);
     assert.ok(byType(end, 'p').some(node => clean(node) === category.cta.text), 'what we need to quote');
     const quote = links(end).filter(link => link.props.href === `/contacto?servicio=${slug}`);
     assert.equal(quote.length, 1, 'one quote link');
