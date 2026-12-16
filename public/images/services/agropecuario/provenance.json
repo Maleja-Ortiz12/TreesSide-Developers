@@ -1,0 +1,210 @@
+{
+  "model": "realesrgan-x4plus",
+  "scale": 4,
+  "assets": [
+    {
+      "name": "panorama",
+      "source": "TreesSet_ soluciones agropecuarias actualizada.png",
+      "source_sha256": "ad62ca6853e0fe135e08a30c4186eee015982cf7ddc5270d02f8469027f61f64",
+      "crop": [
+        716,
+        610,
+        1024,
+        841
+      ],
+      "size": [
+        1232,
+        924
+      ],
+      "output": "public/images/services/agropecuario/panorama.webp",
+      "sha256": "fb90bbbff7a177e1c17609423c9406539058e22eee6e343f8dafe2134d2f251b",
+      "quality": 85
+    },
+    {
+      "name": "actividades",
+      "source": "TreesSet_ soluciones agropecuarias actualizada.png",
+      "source_sha256": "ad62ca6853e0fe135e08a30c4186eee015982cf7ddc5270d02f8469027f61f64",
+      "crop": [
+        179,
+        655,
+        260,
+        733
+      ],
+      "size": [
+        324,
+        312
+      ],
+      "output": "public/images/services/agropecuario/actividades.webp",
+      "sha256": "1cc79e75027527f912a8763a0dd419b4565b9b6de1641713412a45cce0d9c3c9",
+      "quality": 85
+    },
+    {
+      "name": "cultivos",
+      "source": "TreesSet_ soluciones agropecuarias actualizada.png",
+      "source_sha256": "ad62ca6853e0fe135e08a30c4186eee015982cf7ddc5270d02f8469027f61f64",
+      "crop": [
+        410,
+        655,
+        488,
+        733
+      ],
+      "size": [
+        312,
+        312
+      ],
+      "output": "public/images/services/agropecuario/cultivos.webp",
+      "sha256": "5377a4a3571687a0a66f580d8f7d8a07ca3ec98540a348ddf76e56efd533aa8b",
+      "quality": 85
+    },
+    {
+      "name": "ganaderia",
+      "source": "TreesSet_ soluciones agropecuarias actualizada.png",
+      "source_sha256": "ad62ca6853e0fe135e08a30c4186eee015982cf7ddc5270d02f8469027f61f64",
+      "crop": [
+        656,
+        655,
+        712,
+        733
+      ],
+      "size": [
+        224,
+        312
+      ],
+      "output": "public/images/services/agropecuario/ganaderia.webp",
+      "sha256": "fde34371b9f4f17017ea09fe4636e52003e0cfe2b1e1f37864ebdd9e10e6e215",
+      "quality": 85
+    },
+    {
+      "name": "inventario",
+      "source": "TreesSet_ soluciones agropecuarias actualizada.png",
+      "source_sha256": "ad62ca6853e0fe135e08a30c4186eee015982cf7ddc5270d02f8469027f61f64",
+      "crop": [
+        201,
+        746,
+        260,
+        823
+      ],
+      "size": [
+        236,
+        308
+      ],
+      "output": "public/images/services/agropecuario/inventario.webp",
+      "sha256": "db02cc94013f66daa3cea3c166b3b9e82298db3c1d5fa2d2e98a6685adf9b2ef",
+      "quality": 85
+    },
+    {
+      "name": "gastos",
+      "source": "TreesSet_ soluciones agropecuarias actualizada.png",
+      "source_sha256": "ad62ca6853e0fe135e08a30c4186eee015982cf7ddc5270d02f8469027f61f64",
+      "crop": [
+        446,
+        746,
+        488,
+        823
+      ],
+      "size": [
+        168,
+        308
+      ],
+      "output": "public/images/services/agropecuario/gastos.webp",
+      "sha256": "e407cd6c7076a2b1f2ba2bdc0af9d163bb3c8abee871cd0d76175383ef976831",
+      "quality": 85
+    },
+    {
+      "name": "reportes",
+      "source": "TreesSet_ soluciones agropecuarias actualizada.png",
+      "source_sha256": "ad62ca6853e0fe135e08a30c4186eee015982cf7ddc5270d02f8469027f61f64",
+      "crop": [
+        680,
+        770,
+        711,
+        822
+      ],
+      "size": [
+        124,
+        208
+      ],
+      "output": "public/images/services/agropecuario/reportes.webp",
+      "sha256": "bfecab77d818ea458a1f28ab0821fb6497ab5a8126166f7876a215de9f733ad7",
+      "quality": 85
+    },
+    {
+      "name": "labores",
+      "source": "Agenda agrícola de Finca El Arrayán-1.png",
+      "source_sha256": "0f81ad4345b3af602722d109ece6374725e40a2cc6fa1933ada8bb7cd9e38f84",
+      "crop": null,
+      "size": [
+        1536,
+        1024
+      ],
+      "output": "public/images/services/agropecuario/labores.webp",
+      "sha256": "046ab2d1f47b8831c5701b0131c4380e004c26e96135f0bb00715c85acb4484e",
+      "quality": 85
+    },
+    {
+      "name": "hero",
+      "source": "Gestión agrícola digital en Finca El Arrayán-2.png",
+      "source_sha256": "850ff2e487372c7bf41cf25d91f956222e1fb440c90b89ef75b765c4ce7ee1ff",
+      "crop": null,
+      "size": [
+        1536,
+        1024
+      ],
+      "output": "public/images/services/agropecuario/hero.webp",
+      "sha256": "fa40a9ce98df0c677d006d7a79a0f05c29e590f0c3b54e1fcf559c52ee831a45",
+      "quality": 85
+    },
+    {
+      "name": "insumos",
+      "source": "Inventario agrícola de Finca El Arrayán-3.png",
+      "source_sha256": "098fc2c47c61aa1dbb8c12416a7fc5647bf35b69f77d5e6847286f7c883b0db1",
+      "crop": null,
+      "size": [
+        1536,
+        1024
+      ],
+      "output": "public/images/services/agropecuario/insumos.webp",
+      "sha256": "c6d1f6bfbd0fbe1ad369294fb367c272591e6b82d94ee70e070ab2acc98fe9b7",
+      "quality": 85
+    },
+    {
+      "name": "campo",
+      "source": "Agricultor colombiano con celular junto a vacas-4.png",
+      "source_sha256": "5f0ae97f9b4dec4657d2cfc6f98216d2ee7828b2397ec393fe88f567cbdef38c",
+      "crop": null,
+      "size": [
+        1536,
+        1024
+      ],
+      "output": "public/images/services/agropecuario/campo.webp",
+      "sha256": "ce3a69ab0cdf1e9dbcdc76df93058ba0b05e5317e2ff53738fc5c725e80000d7",
+      "quality": 85
+    },
+    {
+      "name": "costos",
+      "source": "Costos por actividad en Finca El Arrayán-5.png",
+      "source_sha256": "ed2caf9a43bbfa16f2aa51780ccd52e7b457a64a3f528a835de4996e95d3f137",
+      "crop": null,
+      "size": [
+        1536,
+        1024
+      ],
+      "output": "public/images/services/agropecuario/costos.webp",
+      "sha256": "475ac200e40d4a37123f0176594c8e173ab7a975ddaa9d09ef8f3501630f3f30",
+      "quality": 85
+    },
+    {
+      "name": "consulta",
+      "source": "Gestión de finca en tablet y móvil-6.png",
+      "source_sha256": "20ec7134d982c93e23025eb811a8ac194e6a81aeab123d18a4447b12218656bb",
+      "crop": null,
+      "size": [
+        1536,
+        1024
+      ],
+      "output": "public/images/services/agropecuario/consulta.webp",
+      "sha256": "cfdf7fbb747a20cbf44d52b58e4912f79a845287bb8d28b8c9b0f900c878d807",
+      "quality": 85
+    }
+  ]
+}
