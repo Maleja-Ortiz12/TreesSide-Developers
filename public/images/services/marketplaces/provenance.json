@@ -1,0 +1,246 @@
+{
+  "model": "realesrgan-x4plus",
+  "scale": 4,
+  "assets": [
+    {
+      "name": "productos",
+      "source": "NEXO, marketplace multivendedor conectado actualizado.png",
+      "source_sha256": "5f208ff61a9d9a33c07123f6c2e268b1a8824cbccb61d5e938bfc57916085995",
+      "crop": [
+        268,
+        550,
+        984,
+        752
+      ],
+      "size": [
+        1536,
+        433
+      ],
+      "output": "public/images/services/marketplaces/productos.webp",
+      "sha256": "0107ad7a3987cb12eb04034f6e051c534c9ffdbe80f89c0d691f3c3d271c33af",
+      "quality": 85
+    },
+    {
+      "name": "roles",
+      "source": "NEXO, marketplace multivendedor conectado actualizado.png",
+      "source_sha256": "5f208ff61a9d9a33c07123f6c2e268b1a8824cbccb61d5e938bfc57916085995",
+      "crop": [
+        380,
+        824,
+        480,
+        877
+      ],
+      "size": [
+        400,
+        212
+      ],
+      "output": "public/images/services/marketplaces/roles.webp",
+      "sha256": "aad968caa43a99413a9fa4712711a939cadcb962632361f462ba454a855a9d51",
+      "quality": 85
+    },
+    {
+      "name": "perfiles",
+      "source": "NEXO, marketplace multivendedor conectado actualizado.png",
+      "source_sha256": "5f208ff61a9d9a33c07123f6c2e268b1a8824cbccb61d5e938bfc57916085995",
+      "crop": [
+        640,
+        824,
+        736,
+        877
+      ],
+      "size": [
+        384,
+        212
+      ],
+      "output": "public/images/services/marketplaces/perfiles.webp",
+      "sha256": "7ac42951770866e9da766ee5100fd1966dcca482a124df78169251170f311d4b",
+      "quality": 85
+    },
+    {
+      "name": "catalogo",
+      "source": "NEXO, marketplace multivendedor conectado actualizado.png",
+      "source_sha256": "5f208ff61a9d9a33c07123f6c2e268b1a8824cbccb61d5e938bfc57916085995",
+      "crop": [
+        891,
+        824,
+        991,
+        877
+      ],
+      "size": [
+        400,
+        212
+      ],
+      "output": "public/images/services/marketplaces/catalogo.webp",
+      "sha256": "e1e527a8d736f5700d6ae749a2cb139f6ad09fde874200b9f33b7c8c28386142",
+      "quality": 85
+    },
+    {
+      "name": "moderacion",
+      "source": "NEXO, marketplace multivendedor conectado actualizado.png",
+      "source_sha256": "5f208ff61a9d9a33c07123f6c2e268b1a8824cbccb61d5e938bfc57916085995",
+      "crop": [
+        378,
+        898,
+        479,
+        947
+      ],
+      "size": [
+        404,
+        196
+      ],
+      "output": "public/images/services/marketplaces/moderacion.webp",
+      "sha256": "a5a7ffc79362a6b97ebb624a2684f2c8fb4256d616eb936eeb49c623a2a77782",
+      "quality": 85
+    },
+    {
+      "name": "pedidos",
+      "source": "NEXO, marketplace multivendedor conectado actualizado.png",
+      "source_sha256": "5f208ff61a9d9a33c07123f6c2e268b1a8824cbccb61d5e938bfc57916085995",
+      "crop": [
+        639,
+        898,
+        738,
+        947
+      ],
+      "size": [
+        396,
+        196
+      ],
+      "output": "public/images/services/marketplaces/pedidos.webp",
+      "sha256": "a089f24fd2712aa70950059217d86cafc15f53e1a5be052f6ebc8d63780a000f",
+      "quality": 85
+    },
+    {
+      "name": "panel",
+      "source": "NEXO, marketplace multivendedor conectado actualizado.png",
+      "source_sha256": "5f208ff61a9d9a33c07123f6c2e268b1a8824cbccb61d5e938bfc57916085995",
+      "crop": [
+        908,
+        898,
+        992,
+        947
+      ],
+      "size": [
+        336,
+        196
+      ],
+      "output": "public/images/services/marketplaces/panel.webp",
+      "sha256": "6c06cf1741da9f8138d25a44c5b4bf58d0b8068f3df8bcdaec73f9077ef179f9",
+      "quality": 85
+    },
+    {
+      "name": "artesana",
+      "source": "NEXO, marketplace multivendedor conectado actualizado.png",
+      "source_sha256": "5f208ff61a9d9a33c07123f6c2e268b1a8824cbccb61d5e938bfc57916085995",
+      "crop": [
+        360,
+        1183,
+        691,
+        1304
+      ],
+      "size": [
+        1324,
+        484
+      ],
+      "output": "public/images/services/marketplaces/artesana.webp",
+      "sha256": "ebbbc96dd8727978df8f2e2b096f508a43d34b895ab7a06fa57e182eaa6ffdb6",
+      "quality": 85
+    },
+    {
+      "name": "naturaleza",
+      "source": "NEXO, marketplace multivendedor conectado actualizado.png",
+      "source_sha256": "5f208ff61a9d9a33c07123f6c2e268b1a8824cbccb61d5e938bfc57916085995",
+      "crop": [
+        698,
+        1183,
+        1024,
+        1304
+      ],
+      "size": [
+        1304,
+        484
+      ],
+      "output": "public/images/services/marketplaces/naturaleza.webp",
+      "sha256": "d65226caf13ba85ba01787dfdc7469ac6ffacd9e6ca38c01dc64cad3caac17c7",
+      "quality": 85
+    },
+    {
+      "name": "vendedores",
+      "source": "Editor NEXO para mochila urbana-1.png",
+      "source_sha256": "12c8060a74118e8c11c3818d720516f4dbb99b036e79e82644112a5d62202e9f",
+      "crop": null,
+      "size": [
+        1536,
+        1024
+      ],
+      "output": "public/images/services/marketplaces/vendedores.webp",
+      "sha256": "2bdb028b12200cb263dd1b5a8a5b28e792d71d1377102192c47cec2137a76186",
+      "quality": 85
+    },
+    {
+      "name": "hero",
+      "source": "NEXO_ Mercado artesanal en laptop y móvil-2.png",
+      "source_sha256": "7aacf491c9eea2d2d5519130841d8635f16e15dff7a72f87c35f46636de85f0b",
+      "crop": null,
+      "size": [
+        1536,
+        1024
+      ],
+      "output": "public/images/services/marketplaces/hero.webp",
+      "sha256": "c841bf75f6a4fb87c6d75dcad5a5c13f1fd1d55cc4731a43c27da025f2c1c61e",
+      "quality": 85
+    },
+    {
+      "name": "compradores",
+      "source": "Explora productos en NEXO-3.png",
+      "source_sha256": "7f18e4ee9dd0b534f3871ce1243a50abf6875c5bdec3b809b27ed383dfad8b1e",
+      "crop": null,
+      "size": [
+        1536,
+        1024
+      ],
+      "output": "public/images/services/marketplaces/compradores.webp",
+      "sha256": "baa9547c34c1cb9ea4c6bf3843af5c190ee9f167b2e09593affeb69efa2bdf80",
+      "quality": 85
+    },
+    {
+      "name": "detalle",
+      "source": "Catálogo NEXO con jarrón artesanal destacado-4.png",
+      "source_sha256": "2f502ec7fb30083d8d2b640ecb6b9920d566ee886a13e7d2cc6014f9623fb8ee",
+      "crop": null,
+      "size": [
+        1536,
+        1024
+      ],
+      "output": "public/images/services/marketplaces/detalle.webp",
+      "sha256": "50d8a4fdb8d662ad9425e287ba72b1210dace7d89862e212b3a8f1f6d43cfa57",
+      "quality": 85
+    },
+    {
+      "name": "administracion",
+      "source": "Panel de supervisión del marketplace-5.png",
+      "source_sha256": "1dc4d48f232c78eaab7f70caca83286b7ebe1f8daddce151350859d933c6a2dc",
+      "crop": null,
+      "size": [
+        1536,
+        1024
+      ],
+      "output": "public/images/services/marketplaces/administracion.webp",
+      "sha256": "59021d67435cb10d66bf1a628fe1e5822f8499f03ee5ea15f10aaf295a9217d5",
+      "quality": 85
+    },
+    {
+      "name": "empaque",
+      "source": "Artesana empaca un jarrón artesanal-6.png",
+      "source_sha256": "e1c8d5066def5c94aab757eaad928ee68e4d17096bcf035686a102a583508ab6",
+      "crop": null,
+      "size": [
+        1536,
+        1024
+      ],
+      "output": "public/images/services/marketplaces/empaque.webp",
+      "sha256": "6eb9af1b02a15a536718fb237c647538b4014f0373b0563dbe904297978abd53",
+      "quality": 85
+    }
+  ]
+}
