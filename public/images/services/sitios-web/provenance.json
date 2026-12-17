@@ -1,0 +1,141 @@
+{
+  "task": "odd/tasks/corporativos-service.md S5",
+  "note": "HABITA, RAÍCES and ANA ESTUDIO are illustrative designs, not clients; forms in the images are not functional.",
+  "quality": 85,
+  "sources": {
+    "corporativos actualizado.png": {
+      "sha256": "0d27f885f7562e1bbec6386cc6da0ec02f9960d7955ca57ecc6b04e54a9e8f91"
+    },
+    "Mockup web de arquitectura y comunidad-1.png": {
+      "sha256": "f956b1ecc285eb9339cb8ce44bded5aa618e20b6e0d9e7b8c618962d60cebada"
+    },
+    "Raíces_ comunidades que crecen juntas-2.png": {
+      "sha256": "2caafd151df0b9e242dddd3c8ca9a4cae08c647cc740a46c5d15e6bf99e2e68f"
+    },
+    "Estudio Habita_ arquitectura para vivir mejor-3.png": {
+      "sha256": "2ab66ad993855528e8df4e3fe48a61264cb1810d30238047b4eb594f029df6ce"
+    },
+    "Contacto HABITA entre hojas y terracota-4.png": {
+      "sha256": "887ca8ac1678fd2745efef0247e26b2cf066e12a9113eea74baac9c7dd5f96fd"
+    },
+    "Estudio de arquitectura en tres pantallas-5.png": {
+      "sha256": "1efb2dca69f9cbfc2def7ad7916f0da774eeb12defe57a964c97c7e382c75df6"
+    },
+    "Diseño con propósito en ANA ESTUDIO-6.png": {
+      "sha256": "dec527fcd1a7ec708c3206426af9e22440cfa555d20b577cded477c838748cb7"
+    }
+  },
+  "outputs": {
+    "hero": {
+      "source": "Mockup web de arquitectura y comunidad-1.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "path": "public/images/services/sitios-web/hero.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "5f5216bb5720dc998d523354476fad4cf766de133b10cdc6e017d967d3175bbe"
+    },
+    "raices": {
+      "source": "Raíces_ comunidades que crecen juntas-2.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "path": "public/images/services/sitios-web/raices.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "59f96e41eac1cf1bb838f43342df5ae086f8051b2b8159c53ab2b8e6a7bd6303"
+    },
+    "habita": {
+      "source": "Estudio Habita_ arquitectura para vivir mejor-3.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "path": "public/images/services/sitios-web/habita.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "4a8c9525e1e89ac9b395598b56a8f898c54d2d9436e407d01faa51bc25de3266"
+    },
+    "contacto": {
+      "source": "Contacto HABITA entre hojas y terracota-4.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "path": "public/images/services/sitios-web/contacto.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "b3f26c97c7b5741444d149a57616971e37c4b614acd58d62ea67135d2927b1e6"
+    },
+    "pantallas": {
+      "source": "Estudio de arquitectura en tres pantallas-5.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "path": "public/images/services/sitios-web/pantallas.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "91d3626f11947ac72c891a106a0c20ed4c9723ac05aaad0dc9578319cd77e43f"
+    },
+    "ana": {
+      "source": "Diseño con propósito en ANA ESTUDIO-6.png",
+      "source_size": [
+        1536,
+        1024
+      ],
+      "path": "public/images/services/sitios-web/ana.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "73da4cbe13f4ac10bb31f312b8b1913064540677c4e65be3a5d2bf2af44bac88"
+    },
+    "que-haces": {
+      "source": "corporativos actualizado.png",
+      "crop": [
+        281,
+        358,
+        502,
+        446
+      ],
+      "model": "realesrgan-x4plus",
+      "scale": 4,
+      "path": "public/images/services/sitios-web/que-haces.webp",
+      "width": 884,
+      "height": 352,
+      "sha256": "4dc8658d1971d272c70e603bfbd25e7e010371c166322317cd0b574eb0711aa8"
+    },
+    "por-que": {
+      "source": "corporativos actualizado.png",
+      "crop": [
+        525,
+        358,
+        746,
+        456
+      ],
+      "model": "realesrgan-x4plus",
+      "scale": 4,
+      "path": "public/images/services/sitios-web/por-que.webp",
+      "width": 884,
+      "height": 392,
+      "sha256": "a916ea8fa739c3441180e2b670a882fdde4316a2b7d05ccfff54a7b358d6b28b"
+    },
+    "contactarte": {
+      "source": "corporativos actualizado.png",
+      "crop": [
+        768,
+        358,
+        996,
+        456
+      ],
+      "model": "realesrgan-x4plus",
+      "scale": 4,
+      "path": "public/images/services/sitios-web/contactarte.webp",
+      "width": 912,
+      "height": 392,
+      "sha256": "c27ea0cb0e7c43c0cdfd596fb382f6c3d88a0eee7c00a08fb899228f0fe314bf"
+    }
+  }
+}
