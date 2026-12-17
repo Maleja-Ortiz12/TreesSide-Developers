@@ -33,7 +33,7 @@ const CATEGORIES = {
   'soporte-tecnico': ['Servicio técnico', 'Que tu tecnología vuelva a trabajar contigo.', 'Diagnóstico y solución puntual'],
   marketplaces: ['Marketplaces', 'Muchos vendedores. Una experiencia bien conectada.', 'Directorio especializado'],
   infraestructura: ['Infraestructura', 'Tu aplicación necesita una base bien preparada.', 'Puesta en marcha'],
-  'sitios-web': ['Webs corporativas e institucionales', 'Diseño de sitios web corporativos e institucionales', 'Web informativa'],
+  'sitios-web': ['Sitios web', 'Que tu web explique lo que haces. Y dé ganas de conocerte.', 'Web informativa'],
 };
 
 for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
@@ -136,6 +136,19 @@ for (const [slug, [label, headline, firstPlan]] of Object.entries(CATEGORIES)) {
       assert.ok(html.includes('id="funciones"') && html.includes('href="#funciones"'), 'functions anchor');
       return;
     }
+    // corporativos-service S1-S5: full-bleed mockup layout with the supplied HABITA/RAÍCES/ANA art, three AI miniatures,
+    // the real Bendita Gracia and La Lupe projects and a single closing band (compact shared closing).
+    if (slug === 'sitios-web') {
+      assertNoPlans(html, [firstPlan]);
+      for (const art of ['hero', 'que-haces', 'por-que', 'contactarte', 'habita', 'raices', 'ana', 'contacto', 'pantallas']) assert.ok(html.includes(`/images/services/sitios-web/${art}.webp`), art);
+      assert.ok(html.includes('Diseños ilustrativos · Contenido de ejemplo') && html.includes('Ejemplos conceptuales'));
+      assert.ok(html.includes('Te mostramos solo las funciones que se entregaron.'));
+      assert.ok(html.includes(`rel="canonical" href="${site}/servicios/${slug}"`));
+      assert.equal((bodyOf(html).match(/data-service-closing/g) || []).length, 1, 'one service closing');
+      assert.ok(!html.includes('id="closing-title"'), 'compact closing: no shared "Lo que sigue" band');
+      assert.ok(html.includes('id="ejemplos"') && html.includes('href="#ejemplos"'), 'examples anchor');
+      return;
+    }
     const back = (html.match(/<a\b[^>]*href="\/servicios#categorias"[^>]*>[\s\S]*?<\/a>/) || [''])[0];
     assert.ok(back.replace(/<[^>]+>/g, '').includes('Volver a servicios'), 'back link');
     assertNoPlans(html, [firstPlan]);
@@ -156,6 +169,7 @@ test('category illustrations sit on tilting 3D stages', async () => {
     if (slug === 'soporte-tecnico') { assert.ok(!html.includes('data-tilt')); continue; }
     if (slug === 'infraestructura') { assert.ok(!html.includes('data-tilt')); continue; }
     if (slug === 'logistica') { assert.ok(!html.includes('data-tilt')); continue; }
+    if (slug === 'sitios-web') { assert.ok(!html.includes('data-tilt')); continue; }
     if (['ecommerce', 'datos-y-analitica', 'sistemas-de-gestion', 'reservas-y-citas'].includes(slug)) { assert.ok(!html.includes('data-tilt')); continue; }
     for (const art of ['hero', 'concept']) {
       const stage = html.match(new RegExp(`<div[^>]*data-art-3d="${art}"[^>]*>[\\s\\S]*?<\\/div>`))?.[0] ?? '';

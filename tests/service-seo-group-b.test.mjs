@@ -105,8 +105,18 @@ const PAGES = {
     concept: /Vista ilustrativa · Datos de ejemplo/,
     ids: ['base-title', 'sostiene-title', 'entornos-title', 'modalidades-title', 'process-title', 'preguntas-servicio-title', 'relacionados-title', 'quote-title'],
   },
+  // corporativos-service S1-S4: the updated mockup copy replaced the generic template (corporativos-layout.test.mjs);
+  // metadata, the WhatsApp message, related links, references and provenance stay; the FAQ shows three mockup questions
+  // answered by data items 0, 1 and 3, and the source accessibility caveat stays visible.
   'sitios-web': {
-    h1: 'Diseño de sitios web corporativos e institucionales',
+    h1: 'Que tu web explique lo que haces. Y dé ganas de conocerte.',
+    isolated: '#ejemplos',
+    quote: [/público/, /idiomas/],
+    faq: [['¿Qué materiales necesito?', 0], ['¿Podré actualizar el contenido?', 1], ['¿Puede estar en varios idiomas?', 3]],
+    concept: /Diseños ilustrativos · Contenido de ejemplo/,
+    ids: ['clara-title', 'organizacion-title', 'secciones-title', 'pantallas-title', 'references-title', 'incluye-title', 'process-title', 'preguntas-servicio-title', 'relacionados-title', 'quote-title'],
+    // S4: the one authorized guarantee wording is this exact SEO negation; every other guarantee check still applies.
+    seoNegation: 'Las posiciones en buscadores no se garantizan.',
     whatsapp: 'Hola, quiero cotizar un sitio web corporativo. Mi organización es ___ y necesito ___.',
     related: ['ecommerce', 'redes-sociales'],
     references: ['equipo-bendita-gracia', 'equipo-la-lupe'],
@@ -324,7 +334,9 @@ for (const [slug, copy] of Object.entries(PAGES)) {
   });
 
   test(`S11-S16 /servicios/${slug} keeps the confirmed service scope and invents no prices, plazos, %, guarantees or plans`, async () => {
-    const tree = await render(slug), body = clean(tree), category = serviceCategory(slug);
+    const tree = await render(slug), full = clean(tree), category = serviceCategory(slug);
+    if (copy.seoNegation) assert.ok(full.includes(copy.seoNegation), 'exact SEO negation present');
+    const body = copy.seoNegation ? full.split(copy.seoNegation).join(' ') : full;
     for (const [pattern, what] of FORBIDDEN) assert.doesNotMatch(body, pattern, `no ${what}`);
     for (const pattern of copy.must) assert.match(body, pattern, `service content ${pattern}`);
     for (const pattern of copy.mustNot) assert.doesNotMatch(body, pattern, `no unconfirmed claim ${pattern}`);
